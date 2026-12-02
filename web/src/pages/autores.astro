@@ -1,0 +1,46 @@
+---
+import Cabecera from "../components/CabeceraLanding.astro";
+import Base from "../layouts/Base.astro";
+import { TEXTOS_PLUS } from "../lib/landing-plus";
+import { contexto } from "../lib/api";
+import "../styles/landing.css";
+const ctx = await contexto(Astro);
+const { t } = ctx;
+// Dirección donde los autores piden la retirada de su sitio (se configura con CONTACTO_AUTORES)
+const contacto = process.env.CONTACTO_AUTORES ?? "";
+const planesNav = (TEXTOS_PLUS[ctx.idioma] ?? TEXTOS_PLUS.es).nav;
+---
+<Base title={`${t.autoresEnlace} · Gacetín`} ctx={ctx} descripcion="Qué hace Gacetín con los blogs que lee, cómo ver las visitas que te enviamos y cómo pedir que tu sitio no aparezca." indexar={true} marketing>
+  <div class="lpx">
+    <Cabecera t={ctx.t} planes={planesNav} />
+  <article class="legal lpx-doc">
+    <h1>{t.autoresEnlace}</h1>
+    <p>Gacetín es un lector de feeds RSS. Tu blog nos importa porque sin tu trabajo no habría nada que leer.</p>
+
+    <h2>Qué hacemos</h2>
+    <p>Leemos el feed RSS que tú publicas y lo mostramos a los lectores que decidieron seguirte, con tu nombre, el de tu sitio y el enlace a tu artículo. Mostramos lo que tu feed contiene: si publicas solo un resumen, solo mostramos el resumen.</p>
+
+    <h2>Qué no hacemos</h2>
+    <p>No raspamos tu sitio web ni descargamos páginas que no estén en tu feed. No quitamos tu firma ni tus enlaces. Las páginas de lectura son privadas, requieren una cuenta y no se indexan en buscadores, así que no compiten con tu sitio.</p>
+
+    <h2>Las visitas que te enviamos</h2>
+    <p>Todos los enlaces a tu original llevan los parámetros <code>utm_source=gacetin</code> y <code>utm_medium=lector</code>, para que veas esas visitas en tus analíticas. En la web, las imágenes se cargan desde tu propio servidor. Al terminar cada artículo ofrecemos un botón destacado para seguir leyendo en tu sitio.</p>
+
+    <h2>Cómo nos identificamos</h2>
+    <p>Nuestro lector se presenta en tus registros como <code>Gacetín</code> y apunta a esta página.</p>
+
+    <h2>Las ediciones para Kindle</h2>
+    <p>Cada lector puede generar para sí mismo una edición en EPUB con los artículos de los blogs que sigue, para leerla en su propio dispositivo. Para generarla guardamos en el servidor una copia de las imágenes en caché.</p>
+
+    <h2>Quiero que mi sitio no aparezca</h2>
+    {
+      contacto ? (
+        <p>Escríbenos a <a href={`mailto:${contacto}`}>{contacto}</a> indicando tu sitio. Retiramos tu feed y todos sus artículos y no volvemos a aceptarlo. También puedes publicar solo resúmenes en tu feed.</p>
+      ) : (
+        <p>Indícanos tu sitio por el canal de contacto de Gacetín y retiraremos tu feed y todos sus artículos. También puedes publicar solo resúmenes en tu feed.</p>
+      )
+    }
+    <p><a href="/">{t.volver}</a></p>
+  </article>
+  </div>
+</Base>

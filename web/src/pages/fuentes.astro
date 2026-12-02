@@ -1,0 +1,111 @@
+---
+import Base from "../layouts/Base.astro";
+import Paginas from "../components/Paginas.astro";
+import { api, contexto } from "../lib/api";
+import { cuenta, fmt } from "../lib/i18n";
+
+const ctx = await contexto(Astro);
+const { user, t, idioma } = ctx;
+if (!user) return Astro.redirect("/");
+const q = (Astro.url.searchParams.get("q") ?? "").trim();
+const pagina = Number(Astro.url.searchParams.get("pagina") ?? 1) || 1;
+const d = await api(Astro, `/api/fuentes?q=${encodeURIComponent(q)}&pagina=${pagina}`);
+---
+<Base title={`${t.nav.fuentes} · Gacetín`} ctx={ctx}>
+  <h2 class="seccion">{t.anadirFuente}</h2>
+  <form data-astro-reload class="linea" id="nueva-fuente">
+    <label style="flex:1 1 20rem">{t.direccionBlog}
+      <input type="text" name="url" required placeholder={t.urlFuenteEjemplo} inputmode="url" autocapitalize="none" autocomplete="off" />
+    </label>
+    <button class="boton" type="submit">{t.suscribirme}</button>
+  </form>
+
+  <details class="desplegable importar">
+    <summary>{t.importarVarias}</summary>
+    <form data-astro-reload class="importar-form" id="importar-fuentes">
+      <p class="tenue aclaracion">{t.importarAyuda}</p>
+      <div class="importar-fila">
+        <label class="boton secundario elegir-archivo">
+          {t.archivo} (TXT, CSV, OPML)
+          <input class="oculto-visual" type="file" name="archivo" accept=".txt,.csv,.opml,.xml,text/plain,text/csv" />
+        </label>
+        <span class="firma" id="importar-cuenta" aria-live="polite"></span>
+        <button class="boton" type="submit" hidden>{t.importar}</button>
+      </div>
+      <ul class="importar-resultados" id="importar-resultados" aria-live="polite"></ul>
+    </form>
+  </details>
+
+  <h2 class="seccion" style="margin-top:2.5rem">{t.misFuentes} ({d.total})</h2>
+  {
+    (d.total > 6 || q) && (
+      <search>
+        <form class="linea buscador" method="get" action="/fuentes">
+          <label style="flex:1 1 20rem">{t.buscarEnFuentes}
+            <input type="search" name="q" value={q} placeholder={t.nombreODireccion} autocomplete="off" />
+          </label>
+          <button class="boton secundario" type="submit">{t.buscar}</button>
+          {q && <a class="enlace-quitar" href="/fuentes">{t.verTodas}</a>}
+        </form>
+      </search>
+    )
+  }
+  {
+    d.mias.length ? (
+      <ul class="fichas cascada">
+        {d.mias.map((f: any) => (
+          <li id={`fuente-${f.id}`}>
+            <h3>{f.site_url ? <a href={f.site_url} rel="noopener">{f.title ?? f.url}</a> : (f.title ?? f.url)}</h3>
+            {f.description && <p class="entradilla tenue">{f.description}</p>}
+            <p class="firma">
+              {cuenta(idioma, f.n, t.articuloN)} · {cuenta(idioma, f.lectores, t.lectorN)}
+              {f.last_error && <> · <span class="alerta">{t.errorActualizar}</span></>}
+            </p>
+            <div class="acciones">
+              <details class="desplegable filtros-fuente">
+                <summary>{t.noMostrarPosts}</summary>
+                <form data-astro-reload class="filtros" data-filtros={f.id}>
+                  <label class="casilla">
+                    <input type="checkbox" name="video" checked={f.ocultar_video} /> {t.video} <span class="tenue">({f.n_video} {t.de} {f.n})</span>
+                  </label>
+                  <label class="casilla">
+                    <input type="checkbox" name="audio" checked={f.ocultar_audio} /> {t.audio} <span class="tenue">({f.n_audio} {t.de} {f.n})</span>
+                  </label>
+                  <div><button class="boton secundario" type="submit">{t.guardarFiltros}</button></div>
+                </form>
+              </details>
+              <button class="enlace" type="button" data-api={`POST /api/fuentes/${f.id}/quitar`} data-confirmar={fmt(t.confirmarDejar, { x: f.title ?? f.url })} data-ok={t.fuenteQuitada} data-recargar>
+                {t.dejarSeguir}
+              </button>
+            </div>
+          </li>
+        ))}
+      </ul>
+    ) : (
+      <p class="tenue">{q ? fmt(t.ningunaCoincide, { x: q }) : t.sinFuentes}</p>
+    )
+  }
+  <Paginas pagina={d.pagina} paginas={d.paginas} total={d.total} etiqueta={t.misFuentes} t={t} />
+
+  {
+    d.populares.length > 0 && (
+      <>
+        <h2 class="seccion" style="margin-top:2.5rem">{t.loQueLeenOtros}</h2>
+        <ul class="fichas cascada">
+          {d.populares.map((f: any) => (
+            <li>
+              <h3>{f.site_url ? <a href={f.site_url} rel="noopener">{f.title ?? f.url}</a> : (f.title ?? f.url)}</h3>
+              {f.description && <p class="entradilla tenue">{f.description}</p>}
+              <p class="firma">{cuenta(idioma, f.lectores, t.lectorN)}</p>
+              <div class="acciones">
+                <button class="boton secundario" type="button" data-api={`POST /api/fuentes/${f.id}/seguir`} data-ok={t.suscrito} data-recargar>
+                  {t.suscribirme}
+                </button>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </>
+    )
+  }
+</Base>

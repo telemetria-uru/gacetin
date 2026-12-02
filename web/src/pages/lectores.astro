@@ -1,0 +1,52 @@
+---
+import Retrato from "../components/Retrato.astro";
+import Base from "../layouts/Base.astro";
+import Paginas from "../components/Paginas.astro";
+import { api, contexto } from "../lib/api";
+import { cuenta, fmt } from "../lib/i18n";
+
+const ctx = await contexto(Astro);
+const { user, t, idioma } = ctx;
+if (!user) return Astro.redirect("/");
+const q = (Astro.url.searchParams.get("q") ?? "").trim();
+const pagina = Number(Astro.url.searchParams.get("pagina") ?? 1) || 1;
+const d = await api(Astro, `/api/lectores?q=${encodeURIComponent(q)}&pagina=${pagina}`);
+---
+<Base title={`${t.lectores} · Gacetín`} ctx={ctx}>
+  <h2 class="seccion">{t.lectores}</h2>
+  <search>
+    <form class="linea buscador" method="get" action="/lectores">
+      <label style="flex:1 1 20rem">{t.buscarLectores}
+        <input type="search" name="q" value={q} placeholder={t.placeholderLectores} autocomplete="off" />
+      </label>
+      <button class="boton" type="submit">{t.buscar}</button>
+      {q && <a class="enlace-quitar" href="/lectores">{t.verTodas}</a>}
+    </form>
+  </search>
+  {q && <p class="firma resultado">{cuenta(idioma, d.total, t.resultadoN)} {t.para} «{q}»</p>}
+  {
+    d.lectores.length ? (
+      <ul class="fichas cascada">
+        {d.lectores.map((p: any) => (
+          <li>
+            <h3 class="con-retrato"><Retrato username={p.username} nombre={p.display_name} tam="medio" /><a href={`/u/${p.username}`}>{p.display_name}</a>{p.pro && <span class="insignia-pro">{t.soloPro}</span>}</h3>
+            <p class="firma">@{p.username} · {cuenta(idioma, p.seguidores, t.seguidorN)} · {cuenta(idioma, p.recs, t.recomendacion)}</p>
+            {p.bio && <p class="entradilla">{p.bio}</p>}
+            <div class="acciones">
+              {p.sigo ? (
+                <button class="boton secundario" type="button" data-api={`POST /api/dejar/${p.username}`} data-recargar>{t.siguiendoDejar}</button>
+              ) : (
+                <button class="boton" type="button" data-api={`POST /api/seguir/${p.username}`} data-ok={fmt(t.ahoraSigues, { x: p.display_name })} data-recargar>{t.seguir}</button>
+              )}
+            </div>
+          </li>
+        ))}
+      </ul>
+    ) : q ? (
+      <p class="tenue">{fmt(t.nadieCoincide1, { x: q })} <a href="/lectores">{t.nadieCoincide2}</a>.</p>
+    ) : (
+      <p class="tenue">{t.primerLector}</p>
+    )
+  }
+  <Paginas pagina={d.pagina} paginas={d.paginas} total={d.total} etiqueta={t.lectores} t={t} />
+</Base>

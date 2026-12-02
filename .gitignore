@@ -1,0 +1,10 @@
+data/
+target/
+web/node_modules/
+web/dist/
+web/.astro/
+*.db*
+.DS_Store
+.env
+despliegue/laboratorio/.env
+informes/

@@ -1,0 +1,56 @@
+/* La Revista (tema deco) en el Kindle: mucho blanco, cabecera didona espaciada, títulos en cursiva grande,
+   etiquetas en versalitas muy espaciadas. Sin color ni rejillas: solo tipografía, aire y filetes finos.
+   Fuentes: BodoniModa.ttf y BodoniModa-Italic.ttf (assets/temas/, hay que incrustarlas en temas.rs) y
+   JosefinSans.ttf (ya incrustada). Si faltan, el lector cae en su serif, que también funciona. */
+@font-face { font-family: "Bodoni Moda"; font-style: normal; font-weight: normal; src: url("fonts/BodoniModa.ttf"); }
+@font-face { font-family: "Bodoni Moda"; font-style: italic; font-weight: normal; src: url("fonts/BodoniModa-Italic.ttf"); }
+@font-face { font-family: "Josefin"; src: url("fonts/JosefinSans.ttf"); }
+
+.logo { font-family: "Bodoni Moda", serif !important; font-weight: normal; letter-spacing: 0.3em; }
+
+/* Cintillo de cada artículo: el nombre pequeño y muy espaciado, sin filete */
+.cintillo { font-size: 0.9em; letter-spacing: 0.45em; border-bottom: none; margin: 0 0 1.6em; }
+
+/* Portada: como la cubierta de una revista, todo centrado y con aire */
+.cabecera { border-bottom: none; padding: 1.2em 0 0.6em; margin-bottom: 1.6em; }
+.cabecera .nombre { font-size: 3em; letter-spacing: 0.12em; line-height: 1; margin: 0.4em 0 0.25em; }
+.cabecera .lema { font-family: "Bodoni Moda", serif; font-style: italic; font-size: 0.95em; margin: 0.5em 0 1.2em; }
+.franja { border-top: 1px solid black; border-bottom: none; font-family: "Josefin", sans-serif; font-size: 0.62em;
+          letter-spacing: 0.3em; padding: 0.9em 0 0; text-align: center; }
+
+h2.seccion { font-family: "Bodoni Moda", serif; font-style: italic; font-weight: normal; text-transform: none;
+             letter-spacing: 0; font-size: 1.8em; text-align: center; border-bottom: none; margin: 1.6em 0 1em; }
+h2.seccion:after { content: ""; display: block; width: 2em; margin: 0.45em auto 0; border-bottom: 1px solid black; }
+
+.sumario { border-bottom: none; margin: 0 0 1.5em; padding-bottom: 0; }
+.sumario .firma { font-family: "Josefin", sans-serif; font-size: 0.58em; letter-spacing: 0.3em; }
+.titular { font-family: "Bodoni Moda", serif; font-weight: normal; font-size: 1.2em; line-height: 1.2; }
+.sumario.principal { text-align: center; margin-bottom: 2.2em; padding-bottom: 1.6em; border-bottom: 1px solid black; }
+.sumario.principal p { text-align: center !important; text-indent: 0 !important; }
+.sumario.principal .titular { font-style: italic; font-size: 2em; line-height: 1.1; margin: 0.2em 0 0.4em; }
+.sumario.principal .entradilla { font-style: italic; }
+.entradilla { font-size: 0.92em; }
+.amigo { font-family: "Josefin", sans-serif; font-style: normal; font-size: 0.6em; letter-spacing: 0.25em; text-transform: uppercase; margin-top: 0.5em; }
+
+/* Artículo: como un reportaje */
+article .antetitulo { font-family: "Josefin", sans-serif; text-align: center; text-indent: 0; border-bottom: none;
+                      font-size: 0.6em; letter-spacing: 0.4em; margin: 0.6em 0 1em; }
+article h1 { font-family: "Bodoni Moda", serif; font-style: italic; font-weight: normal; text-align: center;
+             font-size: 2.1em; line-height: 1.08; margin: 0 0 0.6em; }
+article .firma { font-family: "Josefin", sans-serif; text-align: center; text-indent: 0; font-size: 0.58em; letter-spacing: 0.3em;
+                 margin-bottom: 1.8em; }
+article .firma:after { content: ""; display: block; width: 2em; margin: 1.2em auto 0; border-bottom: 1px solid black; }
+.foto.principal-foto { border: none; padding: 0; margin-bottom: 1.6em; }
+article p { line-height: 1.55; }
+article h2, article h3, article h4 { font-family: "Bodoni Moda", serif; font-style: italic; font-weight: normal; margin: 1.4em 0 0.5em; }
+article blockquote { font-family: "Bodoni Moda", serif; font-size: 1.15em; text-align: center; margin: 1.4em 0.6em;
+                     padding: 0.7em 0; border-top: 1px solid black; border-bottom: 1px solid black; }
+article blockquote p { text-align: center !important; text-indent: 0 !important; }
+.fin { letter-spacing: 0.6em; margin: 2em 0; }
+.fuente { font-family: "Josefin", sans-serif; font-size: 0.55em; letter-spacing: 0.2em; border-top: none; text-align: center; }
+
+/* Lo que dicen los amigos: citas destacadas */
+.lectores h2.seccion { font-size: 1.4em; }
+blockquote.subrayado { font-family: "Bodoni Moda", serif; border-left: none; padding: 0; margin: 1em 0.8em 0.3em;
+                       text-align: center; font-size: 1.05em; }
+.lectores .firma { font-family: "Josefin", sans-serif; text-align: center; font-size: 0.55em; letter-spacing: 0.3em; }

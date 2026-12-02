@@ -1,0 +1,45 @@
+---
+import Base from "../../layouts/Base.astro";
+import { api, contexto } from "../../lib/api";
+import { fmt } from "../../lib/i18n";
+import "../../styles/landing.css";
+
+const ctx = await contexto(Astro);
+const { user, t } = ctx;
+if (!user) return Astro.redirect("/");
+const pago = await api(Astro, `/api/plan/pago/${encodeURIComponent(Astro.params.id ?? "")}`);
+if (!pago) return Astro.rewrite("/404");
+---
+<Base title={`${t.pagoTitulo} · Gacetín`} ctx={ctx}>
+  <section class="pago">
+    <h1>{t.pagoTitulo}</h1>
+    <p class="borrador" role="note">{t.pagoAviso}</p>
+    <p class="pago-resumen">
+      <span>{t.pagoResumen}, {pago.periodo === "anual" ? t.pagoAnual : t.pagoMensual}</span>
+      <strong>{pago.monto}</strong>
+    </p>
+    {
+      pago.estado !== "pendiente" ? (
+        <p>{t.pagoYaProcesado} <a href="/ajustes">{t.pagoCancelar}</a></p>
+      ) : (
+        <form id="form-pago" data-astro-reload data-pago={pago.id} data-procesando={t.pagoProcesando} novalidate>
+          <label>{t.pagoNumero}
+            <input type="text" name="numero" inputmode="numeric" autocomplete="cc-number" placeholder="4242 4242 4242 4242" maxlength="23" required />
+          </label>
+          <div class="fila-2">
+            <label>{t.pagoVence}
+              <input type="text" name="vence" inputmode="numeric" autocomplete="cc-exp" placeholder="12/30" maxlength="7" required />
+            </label>
+            <label>{t.pagoCvc}
+              <input type="text" name="cvc" inputmode="numeric" autocomplete="cc-csc" placeholder="123" maxlength="4" required />
+            </label>
+          </div>
+          <p class="linea">
+            <button class="boton" type="submit">{fmt(t.pagoPagar, { x: pago.monto })}</button>
+            <a class="enlace-simple" href="/ajustes">{t.pagoCancelar}</a>
+          </p>
+        </form>
+      )
+    }
+  </section>
+</Base>

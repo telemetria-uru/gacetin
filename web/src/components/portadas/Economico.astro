@@ -1,0 +1,393 @@
+---
+/**
+ * Portada de El Económico (tema salmon): diario salmón de negocios.
+ * Máxima densidad ordenada: teletipo de «actividad de tus fuentes» bajo la cabecera, cinco columnas estrechas
+ * (índice por fuentes y resumen de cifras · noticia principal y piezas breves · opinión de los amigos y citas del día).
+ * Todas las cifras salen de `d` (contar y agrupar); nada se inventa. Estilos en styles/temas/salmon.css.
+ */
+import Retrato from "../Retrato.astro";
+import { fechaCorta } from "../../lib/api";
+
+interface Props {
+  /** Respuesta de /api/portada: articles[], recs[], hls[], n_feeds */
+  d: any;
+  t: any;
+  locale: string;
+}
+const { d, t, locale } = Astro.props;
+const articulos: any[] = d.articles ?? [];
+const recs: any[] = d.recs ?? [];
+const hls: any[] = d.hls ?? [];
+const [principal, ...resto] = articulos;
+// Tres piezas con foto pequeña bajo la principal; el resto, breves sin foto (titulares densos)
+const segundas = resto.slice(0, 3);
+const breves = resto.slice(3);
+
+// Textos propios de este medio (no están en i18n.ts), en los 7 idiomas
+const TEXTOS = {
+  es: {
+    actividad: "Actividad de tus fuentes",
+    actividadNota: "Artículos en portada. Flecha: publicados en los últimos 7 días frente a los 7 anteriores. No son cotizaciones.",
+    todas: "Todas",
+    enEsteNumero: "En este número",
+    mas: "y {n} más",
+    resumen: "Resumen de la jornada",
+    concepto: "Concepto",
+    cifra: "Cifra",
+    filaArticulos: "Artículos en portada",
+    fila24: "Publicados en 24 h",
+    filaFuentes: "Fuentes con artículos",
+    filaAmigos: "Amigos que recomiendan",
+    filaRecs: "Recomendaciones",
+    filaSubs: "Subrayados",
+    de: "de",
+    opinion: "Opinión",
+    opinionSub: "Lo que recomiendan tus amigos",
+    sobre: "Sobre",
+    citas: "Citas del día",
+    sube: "sube {n} frente a la semana anterior",
+    baja: "baja {n} frente a la semana anterior",
+    igual: "igual que la semana anterior",
+    articulosN: "{n} artículos en portada",
+  },
+  en: {
+    actividad: "Your sources’ activity",
+    actividadNota: "Articles on the front page. Arrow: published in the last 7 days vs the previous 7. Not stock prices.",
+    todas: "All",
+    enEsteNumero: "In this issue",
+    mas: "and {n} more",
+    resumen: "The day in figures",
+    concepto: "Item",
+    cifra: "Figure",
+    filaArticulos: "Front-page articles",
+    fila24: "Published in 24 h",
+    filaFuentes: "Sources with articles",
+    filaAmigos: "Friends recommending",
+    filaRecs: "Recommendations",
+    filaSubs: "Highlights",
+    de: "of",
+    opinion: "Opinion",
+    opinionSub: "What your friends recommend",
+    sobre: "On",
+    citas: "Quotes of the day",
+    sube: "up {n} on the previous week",
+    baja: "down {n} on the previous week",
+    igual: "unchanged on the previous week",
+    articulosN: "{n} front-page articles",
+  },
+  pt: {
+    actividad: "Atividade das suas fontes",
+    actividadNota: "Artigos na capa. Seta: publicados nos últimos 7 dias contra os 7 anteriores. Não são cotações.",
+    todas: "Todas",
+    enEsteNumero: "Nesta edição",
+    mas: "e mais {n}",
+    resumen: "Resumo do dia",
+    concepto: "Item",
+    cifra: "Número",
+    filaArticulos: "Artigos na capa",
+    fila24: "Publicados em 24 h",
+    filaFuentes: "Fontes com artigos",
+    filaAmigos: "Amigos que recomendam",
+    filaRecs: "Recomendações",
+    filaSubs: "Destaques",
+    de: "de",
+    opinion: "Opinião",
+    opinionSub: "O que seus amigos recomendam",
+    sobre: "Sobre",
+    citas: "Citações do dia",
+    sube: "sobe {n} em relação à semana anterior",
+    baja: "desce {n} em relação à semana anterior",
+    igual: "igual à semana anterior",
+    articulosN: "{n} artigos na capa",
+  },
+  fr: {
+    actividad: "Activité de vos sources",
+    actividadNota: "Articles à la une. Flèche : publiés ces 7 derniers jours contre les 7 précédents. Ce ne sont pas des cours.",
+    todas: "Toutes",
+    enEsteNumero: "Dans ce numéro",
+    mas: "et {n} de plus",
+    resumen: "La journée en chiffres",
+    concepto: "Poste",
+    cifra: "Chiffre",
+    filaArticulos: "Articles à la une",
+    fila24: "Publiés en 24 h",
+    filaFuentes: "Sources avec articles",
+    filaAmigos: "Amis qui recommandent",
+    filaRecs: "Recommandations",
+    filaSubs: "Passages surlignés",
+    de: "sur",
+    opinion: "Opinion",
+    opinionSub: "Ce que recommandent vos amis",
+    sobre: "Sur",
+    citas: "Citations du jour",
+    sube: "en hausse de {n} sur la semaine précédente",
+    baja: "en baisse de {n} sur la semaine précédente",
+    igual: "stable sur la semaine précédente",
+    articulosN: "{n} articles à la une",
+  },
+  it: {
+    actividad: "Attività delle tue fonti",
+    actividadNota: "Articoli in prima pagina. Freccia: pubblicati negli ultimi 7 giorni rispetto ai 7 precedenti. Non sono quotazioni.",
+    todas: "Tutte",
+    enEsteNumero: "In questo numero",
+    mas: "e altri {n}",
+    resumen: "La giornata in cifre",
+    concepto: "Voce",
+    cifra: "Cifra",
+    filaArticulos: "Articoli in prima pagina",
+    fila24: "Pubblicati in 24 h",
+    filaFuentes: "Fonti con articoli",
+    filaAmigos: "Amici che consigliano",
+    filaRecs: "Consigli",
+    filaSubs: "Sottolineature",
+    de: "su",
+    opinion: "Opinioni",
+    opinionSub: "Cosa consigliano i tuoi amici",
+    sobre: "Su",
+    citas: "Citazioni del giorno",
+    sube: "in rialzo di {n} rispetto alla settimana precedente",
+    baja: "in calo di {n} rispetto alla settimana precedente",
+    igual: "invariato rispetto alla settimana precedente",
+    articulosN: "{n} articoli in prima pagina",
+  },
+  ja: {
+    actividad: "購読元の動き",
+    actividadNota: "一面の記事数。矢印は直近7日間とその前の7日間の公開数の比較です。株価ではありません。",
+    todas: "全体",
+    enEsteNumero: "今号の内容",
+    mas: "ほか{n}件",
+    resumen: "本日の数字",
+    concepto: "項目",
+    cifra: "数",
+    filaArticulos: "一面の記事",
+    fila24: "24時間以内の公開",
+    filaFuentes: "記事のある購読元",
+    filaAmigos: "推薦している友人",
+    filaRecs: "推薦",
+    filaSubs: "ハイライト",
+    de: "/",
+    opinion: "オピニオン",
+    opinionSub: "友人のおすすめ",
+    sobre: "記事",
+    citas: "今日の引用",
+    sube: "前週より{n}件増",
+    baja: "前週より{n}件減",
+    igual: "前週と同じ",
+    articulosN: "一面に{n}件",
+  },
+  zh: {
+    actividad: "你的订阅源动态",
+    actividadNota: "头版文章数。箭头：最近 7 天与此前 7 天的发布数对比。并非股价。",
+    todas: "全部",
+    enEsteNumero: "本期目录",
+    mas: "另有 {n} 篇",
+    resumen: "今日数字",
+    concepto: "项目",
+    cifra: "数字",
+    filaArticulos: "头版文章",
+    fila24: "24 小时内发布",
+    filaFuentes: "有文章的订阅源",
+    filaAmigos: "推荐的好友",
+    filaRecs: "推荐",
+    filaSubs: "划线",
+    de: "/",
+    opinion: "观点",
+    opinionSub: "好友推荐",
+    sobre: "关于",
+    citas: "今日摘句",
+    sube: "比上周多 {n} 篇",
+    baja: "比上周少 {n} 篇",
+    igual: "与上周持平",
+    articulosN: "头版 {n} 篇",
+  },
+};
+type Clave = keyof typeof TEXTOS;
+const idioma = (locale ?? "es").slice(0, 2) as Clave;
+const x = TEXTOS[idioma] ?? TEXTOS.es;
+const nf = new Intl.NumberFormat(locale);
+const con = (s: string, n: number) => s.replace("{n}", nf.format(n));
+
+// ---- Cifras derivadas de los datos reales ----
+const ahora = Date.now();
+const DIA = 86_400_000;
+const edad = (iso?: string) => {
+  const ms = iso ? Date.parse(iso) : NaN;
+  return Number.isNaN(ms) ? Infinity : ahora - ms;
+};
+const ult24 = articulos.filter((a) => edad(a.published) <= DIA).length;
+
+/** Fuentes de la portada agrupadas, de más a menos artículos */
+type Fuente = { nombre: string; arts: any[]; sem: number; ant: number };
+const porFuente = new Map<string, Fuente>();
+for (const a of articulos) {
+  const nombre = a.feed_title || "—";
+  const f = porFuente.get(nombre) ?? { nombre, arts: [], sem: 0, ant: 0 };
+  f.arts.push(a);
+  const e = edad(a.published);
+  if (e <= 7 * DIA) f.sem++;
+  else if (e <= 14 * DIA) f.ant++;
+  porFuente.set(nombre, f);
+}
+const fuentes = [...porFuente.values()].sort((a, b) => b.arts.length - a.arts.length || a.nombre.localeCompare(b.nombre, locale));
+const total: Fuente = {
+  nombre: x.todas,
+  arts: articulos,
+  sem: fuentes.reduce((s, f) => s + f.sem, 0),
+  ant: fuentes.reduce((s, f) => s + f.ant, 0),
+};
+const tendencia = (f: Fuente) => {
+  const dif = f.sem - f.ant;
+  if (dif > 0) return { clase: "sube", signo: "▲", texto: `+${nf.format(dif)}`, lectura: con(x.sube, dif) };
+  if (dif < 0) return { clase: "baja", signo: "▼", texto: `−${nf.format(-dif)}`, lectura: con(x.baja, -dif) };
+  return { clase: "igual", signo: "=", texto: "0", lectura: x.igual };
+};
+const amigos = new Set(recs.map((r) => r.username)).size;
+const slug = (s: string, i: number) => `eco-f${i}-${s.toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`;
+const POR_FUENTE = 5;
+---
+<div class="portada eco">
+  {articulos.length > 0 && (
+    <section class="eco-mercados" aria-labelledby="eco-mercados-t">
+      <h2 class="eco-mercados-t" id="eco-mercados-t">{x.actividad}</h2>
+      <div class="eco-teletipo" tabindex="0" role="region" aria-label={x.actividad}>
+        <ul>
+          {[total, ...fuentes].map((f, i) => {
+            const tnd = tendencia(f);
+            return (
+              <li class:list={[{ "eco-total": i === 0 }]}>
+                {i === 0 ? <span class="eco-valor">{f.nombre}</span> : <a class="eco-valor" href={`#${slug(f.nombre, i - 1)}`}>{f.nombre}</a>}
+                <span class="eco-cifra" title={con(x.articulosN, f.arts.length)}>{nf.format(f.arts.length)}</span>
+                <span class={`eco-var ${tnd.clase}`}><span aria-hidden="true">{tnd.signo} {tnd.texto}</span><span class="oculto-visual">{tnd.lectura}</span></span>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+      <p class="eco-mercados-nota">{x.actividadNota}</p>
+    </section>
+  )}
+
+  <div class="eco-rejilla">
+    <section class="eco-centro" aria-labelledby="sec-hoy">
+      <h2 class="seccion" id="sec-hoy">{t.portada}</h2>
+      {!principal ? (
+        <div class="principal">
+          <h2>{d.n_feeds ? t.sinArticulos : t.sinRedaccion}</h2>
+          <p class="entradilla">
+            {d.n_feeds ? t.sinArticulosMes : <>{t.anadeBlogs1} <a href="/fuentes">{t.nav.fuentes}</a>{t.anadeBlogs2}</>}
+          </p>
+        </div>
+      ) : (
+        <>
+          <article class:list={["principal", { "sin-foto": !principal.image }]}>
+            <h3 class="eco-titular"><a href={`/articulo/${principal.id}`}>{principal.title}</a></h3>
+            <div class="eco-principal-texto">
+              <p class="entradilla">{principal.entradilla}</p>
+              <p class="firma">
+                {principal.feed_title}{principal.author && <> · {principal.author}</>} · <time datetime={principal.published}>{fechaCorta(principal.published, locale)}</time>
+              </p>
+            </div>
+            {principal.image && <img src={principal.image} alt="" fetchpriority="high" loading="eager" data-espera />}
+          </article>
+
+          {segundas.length > 0 && (
+            <div class="eco-segundas cascada">
+              {segundas.map((a: any) => (
+                <article class="nota">
+                  {a.image && <img src={a.image} alt="" loading="eager" data-espera />}
+                  <p class="firma">{a.feed_title} · <time datetime={a.published}>{fechaCorta(a.published, locale)}</time></p>
+                  <h3><a href={`/articulo/${a.id}`}>{a.title}</a></h3>
+                  <p class="entradilla">{a.entradilla}</p>
+                </article>
+              ))}
+            </div>
+          )}
+
+          {breves.length > 0 && (
+            <div class="columnas eco-breves cascada">
+              {breves.map((a: any) => (
+                <article class="nota">
+                  <h3><a href={`/articulo/${a.id}`}>{a.title}</a></h3>
+                  <p class="entradilla">{a.entradilla}</p>
+                  <p class="firma">{a.feed_title} · <time datetime={a.published}>{fechaCorta(a.published, locale)}</time></p>
+                </article>
+              ))}
+            </div>
+          )}
+        </>
+      )}
+      {hls.length > 0 && (
+        <section class="recuadro eco-citas" aria-labelledby="sec-hls">
+          <h2 class="seccion" id="sec-hls">{x.citas}</h2>
+          <ul class="cascada">
+            {hls.map((h: any) => (
+              <li>
+                <blockquote class="subrayado"><mark>{h.text}</mark></blockquote>
+                <p class="firma firma-subrayado"><Retrato username={h.username} nombre={h.name} /><a class="quien" href={`/u/${h.username}`}>{h.name}</a><span class="donde">{t.en} <a href={`/articulo/${h.id}`}>{h.title}</a></span></p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </section>
+
+    {articulos.length > 0 && (
+      <nav class="eco-indice" aria-labelledby="eco-indice-t">
+        <h2 class="seccion" id="eco-indice-t">{x.enEsteNumero}</h2>
+        {fuentes.map((f, i) => (
+          <section class="eco-indice-fuente" id={slug(f.nombre, i)} aria-labelledby={`${slug(f.nombre, i)}-t`}>
+            <h3 id={`${slug(f.nombre, i)}-t`}><span>{f.nombre}</span><span class="eco-cifra">{nf.format(f.arts.length)}</span></h3>
+            <ol>
+              {f.arts.slice(0, POR_FUENTE).map((a: any) => (
+                <li><a href={`/articulo/${a.id}`}>{a.title}</a></li>
+              ))}
+            </ol>
+            {f.arts.length > POR_FUENTE && <p class="eco-mas">{con(x.mas, f.arts.length - POR_FUENTE)}</p>}
+          </section>
+        ))}
+
+        <table class="eco-resumen">
+          <caption>{x.resumen}</caption>
+          <thead>
+            <tr><th scope="col">{x.concepto}</th><th scope="col">{x.cifra}</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">{x.filaArticulos}</th><td>{nf.format(articulos.length)}</td></tr>
+            <tr><th scope="row">{x.fila24}</th><td>{nf.format(ult24)}</td></tr>
+            <tr><th scope="row">{x.filaFuentes}</th><td>{nf.format(fuentes.length)}{d.n_feeds ? <span class="eco-de"> {x.de} {nf.format(d.n_feeds)}</span> : null}</td></tr>
+            <tr><th scope="row">{x.filaAmigos}</th><td>{nf.format(amigos)}</td></tr>
+            <tr><th scope="row">{x.filaRecs}</th><td>{nf.format(recs.length)}</td></tr>
+            <tr><th scope="row">{x.filaSubs}</th><td>{nf.format(hls.length)}</td></tr>
+          </tbody>
+        </table>
+      </nav>
+    )}
+
+    <aside class="eco-opinion" aria-label={t.recomiendanAmigos}>
+      <section class="recuadro" aria-labelledby="sec-recs">
+        <h2 class="seccion" id="sec-recs">{x.opinion}</h2>
+        <p class="eco-opinion-sub">{x.opinionSub}</p>
+        {recs.length ? (
+          <ol class="cascada">
+            {recs.map((r: any) => (
+              <li>
+                <p class="quien"><Retrato username={r.username} nombre={r.name} tam="medio" /><a href={`/u/${r.username}`}>{r.name}</a></p>
+                {r.comment ? (
+                  <>
+                    <p class="cita">{r.comment}</p>
+                    <h3><span class="eco-sobre">{x.sobre}</span> <a href={`/articulo/${r.id}`}>{r.title}</a></h3>
+                  </>
+                ) : (
+                  <h3 class="eco-sin-comentario"><a href={`/articulo/${r.id}`}>{r.title}</a></h3>
+                )}
+                <p class="firma">{r.feed_title}</p>
+              </li>
+            ))}
+          </ol>
+        ) : (
+          <p class="tenue">{t.cuandoSigas1} <a href="/lectores">{t.cuandoSigas2}</a>{t.cuandoSigas3}</p>
+        )}
+      </section>
+    </aside>
+  </div>
+</div>

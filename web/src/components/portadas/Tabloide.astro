@@ -1,0 +1,245 @@
+---
+/**
+ * Portada de El Tabloide (tema noir): prensa popular sensacionalista de imprenta industrial.
+ * Un único titular gigante a todo el ancho manda sobre la página; debajo, un mosaico apretado de cajas
+ * con filetes negros gruesos (algunas en negativo o en rojo), una columna con «las más recomendadas»
+ * por tus amigos y, al final, «lo que dice la calle» (recomendaciones con ficha policial) y los subrayados
+ * entre comillas gigantes. Las cifras de los estallidos son reales: se cuentan de los datos.
+ */
+import Retrato from "../Retrato.astro";
+import { fechaCorta } from "../../lib/api";
+
+interface Props {
+  /** Respuesta de /api/portada: articles[], recs[], hls[], n_feeds */
+  d: any;
+  t: any;
+  locale: string;
+}
+const { d, t, locale } = Astro.props;
+const [principal, ...resto] = d.articles ?? [];
+const recs: any[] = d.recs ?? [];
+const hls: any[] = d.hls ?? [];
+
+// Textos propios del tabloide (no están en i18n.ts), en los 7 idiomas
+const TEXTOS: Record<string, any> = {
+  es: {
+    historias: (n: number) => ({ grande: `¡${n}!`, linea: n === 1 ? "historia" : "historias", sub: "en portada" }),
+    amigos: (n: number) => ({ grande: `${n}`, linea: n === 1 ? "amigo opina" : "amigos opinan" }),
+    masNoticias: "Más noticias",
+    masRecomendadas: "Las más recomendadas",
+    nRecs: (n: number) => (n === 1 ? "1 recomendación" : `${n} recomendaciones`),
+    calle: "Lo que dice la calle",
+  },
+  en: {
+    historias: (n: number) => ({ grande: `${n}!`, linea: n === 1 ? "story" : "stories", sub: "on the front page" }),
+    amigos: (n: number) => ({ grande: `${n}`, linea: n === 1 ? "friend weighs in" : "friends weigh in" }),
+    masNoticias: "More stories",
+    masRecomendadas: "Most recommended",
+    nRecs: (n: number) => (n === 1 ? "1 recommendation" : `${n} recommendations`),
+    calle: "Word on the street",
+  },
+  pt: {
+    historias: (n: number) => ({ grande: `${n}!`, linea: n === 1 ? "história" : "histórias", sub: "na capa" }),
+    amigos: (n: number) => ({ grande: `${n}`, linea: n === 1 ? "amigo opina" : "amigos opinam" }),
+    masNoticias: "Mais notícias",
+    masRecomendadas: "As mais recomendadas",
+    nRecs: (n: number) => (n === 1 ? "1 recomendação" : `${n} recomendações`),
+    calle: "O que dizem por aí",
+  },
+  fr: {
+    historias: (n: number) => ({ grande: `${n} !`, linea: n === 1 ? "histoire" : "histoires", sub: "à la une" }),
+    amigos: (n: number) => ({ grande: `${n}`, linea: n === 1 ? "ami donne son avis" : "amis donnent leur avis" }),
+    masNoticias: "Autres titres",
+    masRecomendadas: "Les plus recommandés",
+    nRecs: (n: number) => (n === 1 ? "1 recommandation" : `${n} recommandations`),
+    calle: "Ce que dit la rue",
+  },
+  it: {
+    historias: (n: number) => ({ grande: `${n}!`, linea: n === 1 ? "storia" : "storie", sub: "in prima pagina" }),
+    amigos: (n: number) => ({ grande: `${n}`, linea: n === 1 ? "amico dice la sua" : "amici dicono la loro" }),
+    masNoticias: "Altre notizie",
+    masRecomendadas: "I più consigliati",
+    nRecs: (n: number) => (n === 1 ? "1 consiglio" : `${n} consigli`),
+    calle: "Cosa dice la gente",
+  },
+  ja: {
+    historias: (n: number) => ({ grande: `${n}本!`, linea: "の記事", sub: "一面に掲載" }),
+    amigos: (n: number) => ({ grande: `${n}人`, linea: "の友だちの声" }),
+    masNoticias: "その他のニュース",
+    masRecomendadas: "おすすめ上位",
+    nRecs: (n: number) => `おすすめ ${n}件`,
+    calle: "街の声",
+  },
+  zh: {
+    historias: (n: number) => ({ grande: `${n}篇!`, linea: "报道", sub: "登上头版" }),
+    amigos: (n: number) => ({ grande: `${n}位`, linea: "好友发声" }),
+    masNoticias: "更多新闻",
+    masRecomendadas: "最受推荐",
+    nRecs: (n: number) => `${n}次推荐`,
+    calle: "街头巷议",
+  },
+};
+const x = TEXTOS[locale.slice(0, 2)] ?? TEXTOS.es;
+
+// Estallido de la portada: número real de artículos
+const hist = x.historias(d.articles?.length ?? 0);
+// Estallido de «la calle»: cuántos amigos distintos han recomendado o subrayado algo
+const nAmigos = new Set([...recs, ...hls].map((r) => r.username)).size;
+const amig = x.amigos(nAmigos);
+
+// Las más recomendadas: se agrupan las recomendaciones por artículo y se cuentan (máximo 5)
+const ranking = Object.values(
+  recs.reduce((acc: Record<string, any>, r: any) => {
+    acc[r.id] ??= { id: r.id, title: r.title, feed_title: r.feed_title, n: 0, primero: Object.keys(acc).length };
+    acc[r.id].n++;
+    return acc;
+  }, {}),
+)
+  .sort((a: any, b: any) => b.n - a.n || a.primero - b.primero)
+  .slice(0, 5) as any[];
+
+// El titular gigante se ajusta a su largo (cuantas más letras, más pequeño) para quedar en 2-4 líneas
+const largo = Math.max(12, [...(principal?.title ?? "")].length);
+
+// Mosaico: filas de 6 columnas que siempre se llenan. Cada pieza: ancho (columnas), alta (2 filas), tono y si lleva foto.
+type Pieza = { c: number; alta?: boolean; tono: "clara" | "negra" | "roja"; foto: boolean };
+const FILAS: Pieza[][] = [
+  [{ c: 4, alta: true, tono: "clara", foto: true }, { c: 2, tono: "negra", foto: false }, { c: 2, tono: "roja", foto: false }],
+  [{ c: 2, tono: "clara", foto: true }, { c: 2, tono: "clara", foto: true }, { c: 2, tono: "negra", foto: true }],
+  [{ c: 4, tono: "clara", foto: true }, { c: 2, tono: "roja", foto: false }],
+  [{ c: 2, tono: "negra", foto: true }, { c: 2, tono: "clara", foto: true }, { c: 2, tono: "clara", foto: true }],
+];
+// Si al final sobran menos piezas que las de la fila que toca, se usa una fila que las llene igual
+const COLA: Record<number, Pieza[]> = {
+  1: [{ c: 6, tono: "negra", foto: true }],
+  2: [{ c: 3, tono: "clara", foto: true }, { c: 3, tono: "roja", foto: false }],
+};
+const piezas: Pieza[] = [];
+for (let f = 0; piezas.length < resto.length; f++) {
+  const quedan = resto.length - piezas.length;
+  const fila = FILAS[f % FILAS.length];
+  piezas.push(...(quedan < fila.length ? COLA[quedan] : fila));
+}
+// Fotos visibles en el mosaico: solo esas (las 8 primeras) esperan a cargar
+let vistas = 0;
+const mosaico = resto.map((a: any, i: number) => {
+  const p = piezas[i];
+  const conFoto = p.foto && !!a.image;
+  const espera = conFoto && vistas++ < 8;
+  return { a, p, conFoto, espera };
+});
+---
+<div class="portada tabloide">
+<section class="tb-golpe" aria-labelledby="sec-hoy">
+  {!principal ? (
+    <div class="principal">
+      <h2 class="seccion" id="sec-hoy">{t.portada}</h2>
+      <h3 class="tb-titular" style="--largo: 24">{d.n_feeds ? t.sinArticulos : t.sinRedaccion}</h3>
+      <p class="entradilla">
+        {d.n_feeds ? t.sinArticulosMes : <>{t.anadeBlogs1} <a href="/fuentes">{t.nav.fuentes}</a>{t.anadeBlogs2}</>}
+      </p>
+    </div>
+  ) : (
+    <article class="principal">
+      <div class="tb-kicker">
+        <h2 class="seccion" id="sec-hoy">{t.portada}</h2>
+        <p class="tb-fuente">{principal.feed_title}</p>
+      </div>
+      <h3 class="tb-titular" style={`--largo: ${largo}`}><a href={`/articulo/${principal.id}`}>{principal.title}</a></h3>
+      <div class="tb-foto">
+        {principal.image && <img src={principal.image} alt="" fetchpriority="high" loading="eager" data-espera />}
+        <p class="tb-estallido tb-estallido-portada">
+          <span class="tb-e-grande">{hist.grande}</span>
+          <span class="tb-e-linea">{hist.linea}</span>
+          <span class="tb-e-sub">{hist.sub}</span>
+        </p>
+      </div>
+      <div class="tb-pie">
+        <p class="entradilla">{principal.entradilla}</p>
+        <p class="firma">
+          {principal.author && <span class="tb-autor">{t.por} {principal.author}</span>}
+          <span>{fechaCorta(principal.published, locale)}</span>
+        </p>
+      </div>
+    </article>
+  )}
+</section>
+
+{mosaico.length > 0 && (
+  <section class="tb-mosaico" aria-labelledby="sec-mas">
+    <h2 class="seccion" id="sec-mas">{x.masNoticias}</h2>
+    <div class="tb-rejilla cascada">
+      {mosaico.map(({ a, p, conFoto, espera }) => (
+        <article class:list={["nota", `tb-c${p.c}`, `tb-${p.tono}`, { "tb-alta": p.alta, "tb-con-foto": conFoto }]}>
+          {conFoto && <img src={a.image} alt="" loading={espera ? "eager" : "lazy"} data-espera={espera ? "" : undefined} />}
+          <div class="tb-texto">
+            <p class="firma">{a.feed_title} · {fechaCorta(a.published, locale)}</p>
+            <h3><a href={`/articulo/${a.id}`}>{a.title}</a></h3>
+            {a.entradilla && <p class="entradilla">{a.entradilla}</p>}
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+)}
+
+{ranking.length > 0 && (
+  <aside class="tb-rail recuadro" aria-labelledby="sec-top">
+    <h2 class="seccion" id="sec-top">{x.masRecomendadas}</h2>
+    <ol class="tb-top cascada">
+      {ranking.map((r) => (
+        <li>
+          <h3><a href={`/articulo/${r.id}`}>{r.title}</a></h3>
+          <p class="firma">{r.feed_title} · <strong>{x.nRecs(r.n)}</strong></p>
+        </li>
+      ))}
+    </ol>
+  </aside>
+)}
+
+<aside class="tb-calle" aria-label={t.recomiendanAmigos}>
+  <section class="recuadro tb-voces" aria-labelledby="sec-recs">
+    <header class="tb-calle-cab">
+      <h2 class="tb-calle-titulo" id="sec-recs">{x.calle}<span class="tb-calle-sub">{t.recomiendanAmigos}</span></h2>
+      {nAmigos > 0 && (
+        <p class="tb-estallido tb-estallido-calle">
+          <span class="tb-e-grande">{amig.grande}</span>
+          <span class="tb-e-linea">{amig.linea}</span>
+        </p>
+      )}
+    </header>
+    {recs.length ? (
+      <ol class="tb-fichas cascada">
+        {recs.map((r: any) => (
+          <li class="tb-ficha">
+            <a class="tb-reo" href={`/u/${r.username}`}>
+              <Retrato username={r.username} nombre={r.name} tam="medio" />
+              <span class="tb-placa">{r.name}</span>
+            </a>
+            <div class="tb-dicho">
+              {r.comment && <p class="cita">{r.comment}</p>}
+              <h3><a href={`/articulo/${r.id}`}>{r.title}</a></h3>
+              <p class="firma">{r.feed_title}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    ) : (
+      <p class="tenue">{t.cuandoSigas1} <a href="/lectores">{t.cuandoSigas2}</a>{t.cuandoSigas3}</p>
+    )}
+  </section>
+  {hls.length > 0 && (
+    <section class="recuadro tb-frases" aria-labelledby="sec-hls">
+      <h2 class="seccion" id="sec-hls">{t.subrayadoAmigos}</h2>
+      <ul class="cascada">
+        {hls.map((h: any) => (
+          <li>
+            <blockquote class="subrayado"><mark>{h.text}</mark></blockquote>
+            <p class="firma firma-subrayado"><Retrato username={h.username} nombre={h.name} /><a class="quien" href={`/u/${h.username}`}>{h.name}</a><span class="donde">{t.en} <a href={`/articulo/${h.id}`}>{h.title}</a></span></p>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
+</aside>
+</div>

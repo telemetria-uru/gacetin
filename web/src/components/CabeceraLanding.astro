@@ -1,0 +1,22 @@
+---
+/** Barra de las páginas públicas: la portada («/») y los planes («/planes») */
+interface Props { t: any; planes: string }
+const { t, planes } = Astro.props;
+const ruta = Astro.url.pathname;
+---
+<header class="lpx-nav">
+  <a class="lpx-logo" href="/">
+    <img src="/icono.svg" width="40" height="40" alt="" />
+    <span>Gacetín</span>
+  </a>
+  <nav class="lpx-nav-links" aria-label={t.menuNavegacion}>
+    <a href="/#como-funciona">{t.landingNavComo}</a>
+    <a href="/#temas">{t.landingNavTemas}</a>
+    <a href="/planes" aria-current={ruta.startsWith("/planes") ? "page" : undefined}>{planes}</a>
+    <a href="/planes#faq">{t.landingNavFaq}</a>
+  </nav>
+  <div class="lpx-nav-cta">
+    <a class="lpx-btn lpx-btn--linea" href="/entrar">{t.yaTengoCuenta}</a>
+    <a class="lpx-btn lpx-btn--oscuro" href="/entrar?nuevo">{t.crearCuenta}</a>
+  </div>
+</header>

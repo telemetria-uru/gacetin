@@ -1,0 +1,62 @@
+---
+/** Ajustes → PDF por correo (plan Plus). Primero se confirma la dirección con un código. */
+import { fechaCorta, type Contexto } from "../lib/api";
+import { TEXTOS_PDF } from "../lib/textos-pdf";
+
+interface Props { ctx: Contexto; plan: any; token: string }
+const { ctx, plan, token } = Astro.props;
+const { t, locale } = ctx;
+const x = TEXTOS_PDF[ctx.idioma] ?? TEXTOS_PDF.es;
+const pdf = plan.pdf ?? { email: "", verificado: false, pendiente: false, activo: false, hora: 6, tipo: "dia" };
+const tipos = [["dia", t.edicionDia], ["semana", t.deLaSemana], ["mes", t.delMes]];
+---
+<section aria-labelledby="aj-pdf-t" id="aj-pdf">
+  <h2 class="seccion" id="aj-pdf-t">{x.titulo}</h2>
+  {!plan.pro ? (
+    <p class="tenue">{t.soloProCorto}</p>
+  ) : (
+    <>
+      <p>{x.intro}</p>
+      <form class="envio-form" id="form-pdf-correo" data-ok={x.codigoEnviado}>
+        <label>{x.correo}
+          <input type="email" name="email" value={pdf.email} autocomplete="email" required maxlength="120" />
+        </label>
+        <p class="linea"><button class="boton secundario" type="submit">{x.enviarCodigo}</button></p>
+      </form>
+      {pdf.pendiente && (
+        <form class="envio-form" id="form-pdf-codigo" data-ok={x.confirmado}>
+          <label>{x.codigo}
+            <input type="text" name="codigo" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" required maxlength="6" />
+          </label>
+          <p class="linea"><button class="boton" type="submit">{x.confirmar}</button></p>
+        </form>
+      )}
+      {pdf.verificado && (
+        <form class="envio-form" id="form-pdf" data-ok={x.guardado}>
+          <p>{x.verificado} <code class="token">{pdf.email}</code></p>
+          <label class="casilla"><input type="checkbox" name="activo" checked={pdf.activo} /> {x.activar}</label>
+          <label>{t.envioHora}
+            <select name="hora">
+              {Array.from({ length: 24 }, (_, h) => <option value={h} selected={h === pdf.hora}>{String(h).padStart(2, "0")}:00</option>)}
+            </select>
+          </label>
+          <label>{t.envioTipo}
+            <select name="tipo">
+              {tipos.map(([v, n]) => <option value={v} selected={v === pdf.tipo}>{n}</option>)}
+            </select>
+          </label>
+          {pdf.ultimo && <p class="tenue">{t.envioUltimo} {fechaCorta(pdf.ultimo, locale)}</p>}
+          {pdf.error && <p class="error-envio" role="alert">{t.envioFallo} {pdf.error}</p>}
+          <p class="linea">
+            <button class="boton" type="submit">{x.guardar}</button>
+            <button class="boton secundario" type="button" data-api="POST /api/pdf/probar" data-ok={x.probado}>{x.probar}</button>
+          </p>
+        </form>
+      )}
+      <h3 class="subseccion">{x.descargar}</h3>
+      <p class="linea">
+        {tipos.map(([v, n]) => <a class="boton secundario" data-astro-reload href={`/api/edicion.pdf?tipo=${v}&token=${token}`}>{n}</a>)}
+      </p>
+    </>
+  )}
+</section>

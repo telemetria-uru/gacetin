@@ -1,0 +1,32 @@
+---
+import Cabecera from "../components/CabeceraLanding.astro";
+import Base from "../layouts/Base.astro";
+import { TEXTOS_PLUS } from "../lib/landing-plus";
+import { contexto } from "../lib/api";
+import "../styles/landing.css";
+const ctx = await contexto(Astro);
+const { t } = ctx;
+const tipografias = [
+  "UnifrakturMaguntia", "Playfair Display", "Source Serif 4", "Libre Franklin", "Anton", "Lora", "Rubik Mono One", "Special Elite",
+  "Permanent Marker", "Oswald", "PT Serif", "Inter",
+];
+const planesNav = (TEXTOS_PLUS[ctx.idioma] ?? TEXTOS_PLUS.es).nav;
+---
+<Base title={`${t.agradecimientos} · Gacetín`} ctx={ctx} descripcion="Las personas y proyectos que hacen posible Gacetín" indexar={true} marketing>
+  <div class="lpx">
+    <Cabecera t={ctx.t} planes={planesNav} />
+  <article class="legal lpx-doc">
+    <h1>{t.agradecimientos}</h1>
+    <p>Gacetín existe gracias al trabajo de otras personas. Gracias a todas ellas.</p>
+
+    <h2>Tipografías</h2>
+    <p>Los temas del periódico usan tipografías libres, publicadas con licencia abierta (SIL Open Font License) a través de Google Fonts:</p>
+    <p>{tipografias.join(", ")}.</p>
+
+    <h2>Blogs y sus autores</h2>
+    <p>Todo lo que se lee aquí lo escriben autores que publican en sus propios sitios. Cada artículo enlaza a su original: visítalos y apóyalos.</p>
+
+    <p><a href="/">{t.volver}</a></p>
+  </article>
+  </div>
+</Base>

@@ -1,0 +1,99 @@
+/* Perfil como ficha de columnista: iniciales, nombre, bio en cursiva y cifras destacadas */
+.columnista {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: start; gap: 1.25rem;
+  padding-block-end: 1.25rem; border-block-end: 1px solid var(--regla);
+}
+.columnista .firma { margin: 0; }
+.columnista .perfil-nombre { margin: 0.15rem 0 0; line-height: 1.05; }
+.columnista-acciones {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 0.5rem;
+  padding-block-start: 0.15rem;
+}
+.columnista-acciones .boton { white-space: nowrap; }
+.columnista-bio {
+  margin: 0.6rem 0 0; font-family: var(--f-texto); font-style: italic;
+  font-size: 1.15rem; color: var(--tenue); max-inline-size: 38rem;
+}
+
+.cifras {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(6.5rem, 1fr));
+  margin: 0; padding-block: 1rem; border-block-end: 3px double var(--regla);
+}
+.cifras > div { display: flex; flex-direction: column-reverse; padding-inline: 0.75rem; }
+.cifras > div + div { border-inline-start: 1px solid color-mix(in srgb, var(--regla) 45%, transparent); }
+.cifras dd { margin: 0; font-family: var(--f-titular); font-size: 2rem; line-height: 1; font-weight: 700; }
+.cifras dt { margin-block-start: 0.35rem; font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--tenue); }
+
+@media (max-width: 30rem) {
+  .columnista {
+    grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "retrato texto" "acciones acciones";
+  }
+  .columnista > .retrato { grid-area: retrato; }
+  .columnista-texto { grid-area: texto; }
+  .columnista-acciones {
+    grid-area: acciones; justify-content: stretch; padding-block-start: 0; margin-block-start: 0.25rem;
+  }
+  .columnista-acciones .boton { flex: 1 1 auto; justify-content: center; }
+  .cifras > div:nth-child(odd) { border-inline-start: 0; }
+}
+
+/* Diálogo «Editar perfil» */
+.dialogo-perfil {
+  inline-size: min(34rem, calc(100vw - 2rem)); max-block-size: calc(100dvh - 2rem);
+  padding: 1.5rem; border: 1px solid var(--regla); background: var(--papel); color: var(--tinta);
+}
+.dialogo-perfil:modal { overscroll-behavior: contain; }
+.dialogo-perfil::backdrop {
+  background: color-mix(in srgb, var(--tinta) 45%, transparent);
+  overflow: hidden; overscroll-behavior: contain;
+}
+.dialogo-perfil h1 { font-family: var(--f-titular); font-size: 1.5rem; margin: 0 0 1.25rem; }
+.foto-editor {
+  display: grid; grid-template-columns: auto 1fr; gap: 1.25rem; align-items: center;
+  padding-block-end: 1.25rem; margin-block-end: 1.25rem; border-block-end: 1px solid var(--regla);
+}
+.foto-acciones { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+.foto-t { inline-size: 100%; margin: 0; font-weight: 600; }
+.foto-ayuda { inline-size: 100%; margin: 0; font-size: 0.85rem; }
+.subir-foto { cursor: pointer; }
+.subir-foto:has(input:focus-visible) { outline: 3px solid var(--acento); outline-offset: 2px; }
+.visualmente-oculto {
+  position: absolute; inline-size: 1px; block-size: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0;
+}
+.dialogo-botones { display: flex; justify-content: flex-end; gap: 0.5rem; margin-block-start: 0.5rem; }
+
+@media (max-width: 30rem) {
+  .foto-editor { grid-template-columns: 1fr; justify-items: center; text-align: center; }
+  .foto-acciones { justify-content: center; }
+}
+
+/* Encuadre de la foto: marco circular con la vista previa ya en «grabado» */
+.encuadre { margin: 0; }
+.encuadre:not([hidden]) ~ form, .dialogo-perfil:has(.encuadre:not([hidden])) .foto-editor { display: none; }
+.encuadre-marco {
+  --s: min(16rem, 70vw);
+  position: relative; inline-size: var(--s); aspect-ratio: 1; margin: 1rem auto;
+  overflow: hidden; cursor: grab; touch-action: none; user-select: none;
+  background: color-mix(in srgb, var(--tinta) 8%, var(--papel));
+  outline: 1px solid var(--regla); outline-offset: 4px;
+}
+.encuadre-marco:active { cursor: grabbing; }
+.encuadre-marco:focus-visible { outline: 3px solid var(--acento); }
+.encuadre-marco img {
+  position: absolute; inset-block-start: 0; inset-inline-start: 0; transform-origin: 0 0; max-inline-size: none;
+  filter: contrast(1.15) brightness(1.04) saturate(1.05); pointer-events: none;
+}
+/* Máscara: fuera del círculo, papel translúcido; dentro, trama de imprenta */
+.encuadre-marco::before {
+  content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: radial-gradient(circle closest-side, transparent 98%, color-mix(in srgb, var(--papel) 78%, transparent) 100%);
+}
+.encuadre-marco::after {
+  content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none; border-radius: 50%;
+  border: 1px solid var(--tinta);
+  background-image: radial-gradient(circle, color-mix(in srgb, var(--papel) 55%, transparent) 0.45px, transparent 0.9px);
+  background-size: 3px 3px;
+}
+.encuadre-zoom { display: grid; gap: 0.3rem; max-inline-size: 16rem; margin-inline: auto; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.1em; }
+.encuadre-zoom input { accent-color: var(--acento); }

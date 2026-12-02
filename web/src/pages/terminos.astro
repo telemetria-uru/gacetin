@@ -1,0 +1,27 @@
+---
+import Cabecera from "../components/CabeceraLanding.astro";
+import Base from "../layouts/Base.astro";
+import { TEXTOS_PLUS } from "../lib/landing-plus";
+import { contexto } from "../lib/api";
+import { LEGAL_ACTUALIZADO, TERMINOS as doc } from "../lib/legal";
+import "../styles/landing.css";
+const ctx = await contexto(Astro);
+const { t } = ctx;
+const planesNav = (TEXTOS_PLUS[ctx.idioma] ?? TEXTOS_PLUS.es).nav;
+---
+<Base title={`${doc.titulo} · Gacetín`} ctx={ctx} descripcion="Términos de uso de Gacetín" indexar={true} marketing>
+  <div class="lpx">
+    <Cabecera t={ctx.t} planes={planesNav} />
+  <article class="legal lpx-doc">
+    <h1>{doc.titulo}</h1>
+    <p class="lpx-doc-fecha">Última actualización: {LEGAL_ACTUALIZADO}.</p>
+    <p class="borrador">{t.legalAviso}</p>
+    {doc.secciones.map(([titulo, texto], i) => (
+      <Fragment>
+        <h2>{i + 1}. {titulo}</h2>
+        <p>{texto}</p>
+      </Fragment>
+    ))}
+  </article>
+  </div>
+</Base>

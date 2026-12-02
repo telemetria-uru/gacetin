@@ -1,0 +1,43 @@
+[package]
+name = "nucleo"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+axum.workspace = true
+tokio.workspace = true
+tower.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sqlx.workspace = true
+reqwest.workspace = true
+tonic.workspace = true
+tonic-prost.workspace = true
+tonic-health.workspace = true
+prost.workspace = true
+http.workspace = true
+anyhow.workspace = true
+chrono.workspace = true
+futures.workspace = true
+rand.workspace = true
+url.workspace = true
+uuid.workspace = true
+feed-rs = "2"
+scraper = "0.24"
+ego-tree = "0.10"
+image = { version = "0.25", default-features = false, features = ["jpeg", "png", "webp", "gif"] }
+zip = { version = "2", default-features = false, features = ["deflate"] }
+scrypt = { version = "0.11", default-features = false, features = ["std"] }
+hex = "0.4"
+base64 = "0.22"
+regex = "1"
+sha1 = "0.10"
+unicode-normalization = "0.1"
+html-escape = "0.2"
+lettre = { version = "0.11", default-features = false, features = ["builder", "smtp-transport", "tokio1-rustls-tls", "tokio1"] }
+
+[build-dependencies]
+tonic-prost-build = "0.14"
+protox = "0.10"

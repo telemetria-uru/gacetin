@@ -1,0 +1,35 @@
+/* Retratos de lectores: trama de puntos y filete; la foto va a color con un ligero realce */
+.retrato {
+  --lado: 2.25rem;
+  position: relative; display: inline-grid; place-items: center; flex: none;
+  inline-size: var(--lado); aspect-ratio: 1; border-radius: 50%; overflow: hidden;
+  background: color-mix(in srgb, var(--tinta) 6%, var(--papel));
+  border: 1px solid var(--tinta);
+  box-shadow: 0 0 0 2px var(--papel), 0 0 0 3px color-mix(in srgb, var(--tinta) 55%, transparent);
+  vertical-align: middle;
+  /* El doble filete (3px de sombra) no ocupa sitio: se reserva para que no se salga de la columna ni pise lo de abajo */
+  margin: 3px;
+}
+.retrato-mini { --lado: 1.75rem; }
+.retrato-medio { --lado: 4rem; }
+.retrato-grande { --lado: clamp(5.5rem, 4rem + 4vw, 8rem); }
+.retrato-iniciales {
+  font-family: var(--f-titular); font-weight: 700; color: var(--tinta);
+  font-size: calc(var(--lado) * 0.4); line-height: 1; letter-spacing: 0.02em;
+}
+.retrato img {
+  position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: cover;
+  filter: contrast(1.18) brightness(1.04) saturate(1.05);
+}
+/* Trama de semitono por encima de la foto */
+.retrato:has(img)::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background-image: radial-gradient(circle, color-mix(in srgb, var(--papel) 55%, transparent) 0.45px, transparent 0.9px);
+  background-size: 3px 3px;
+}
+/* Con foto, las iniciales no deben asomar (fotos con transparencia o filtros de fusión) */
+.retrato:has(img) .retrato-iniciales { visibility: hidden; }
+.retrato[aria-busy="true"] { opacity: 0.5; }
+
+/* Firma con retrato (listas de recomendaciones y cartas) */
+.con-retrato { display: inline-flex; align-items: center; gap: 0.5rem; }

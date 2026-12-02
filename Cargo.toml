@@ -1,0 +1,40 @@
+[workspace]
+resolver = "3"
+members = ["crates/nucleo", "servicios/lectores", "servicios/fuentes", "servicios/imagenes", "servicios/ediciones", "servicios/pasarela", "herramientas/migrar-sqlite", "herramientas/carga"]
+
+[workspace.package]
+version = "0.3.0"
+edition = "2024"
+
+[workspace.dependencies]
+nucleo = { path = "crates/nucleo" }
+axum = { version = "0.8", features = ["macros", "form", "query"] }
+tokio = { version = "1", features = ["full"] }
+tower = { version = "0.5", features = ["util"] }
+tower-http = { version = "0.6", features = ["trace", "fs"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "json"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sqlx = { version = "0.8", default-features = false, features = ["postgres", "runtime-tokio", "macros", "derive"] }
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "gzip", "brotli", "json"] }
+tonic = "0.14"
+tonic-prost = "0.14"
+tonic-health = "0.14"
+prost = "0.14"
+http = "1"
+anyhow = "1"
+chrono = { version = "0.4", features = ["serde", "unstable-locales"] }
+futures = "0.3"
+rand = "0.8"
+url = "2"
+uuid = { version = "1", features = ["v4"] }
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+strip = true
+
+# en macOS, strip rompe las librerías de macros (dylib)
+[profile.release.build-override]
+strip = false

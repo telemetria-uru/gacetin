@@ -1,0 +1,116 @@
+---
+import Diario from "../components/portadas/Diario.astro";
+import Tabloide from "../components/portadas/Tabloide.astro";
+import Fanzine from "../components/portadas/Fanzine.astro";
+import Digital from "../components/portadas/Digital.astro";
+import Base from "../layouts/Base.astro";
+import { api, contexto } from "../lib/api";
+import Cabecera from "../components/CabeceraLanding.astro";
+import IconoDestacado from "../components/IconoDestacado.astro";
+import { TEXTOS_PLUS } from "../lib/landing-plus";
+import "../styles/landing.css";
+
+const ctx = await contexto(Astro);
+const { user, t, locale } = ctx;
+// La API devuelve los errores de los formularios a «/?error=…»: se muestran en la página que corresponde
+const error = Astro.url.searchParams.get("error");
+if (error && !user) return Astro.redirect(`/entrar?error=${encodeURIComponent(error)}`);
+const d = user ? await api(Astro, "/api/portada") : null;
+const PORTADAS: Record<string, any> = { clasico: Diario, noir: Tabloide, punk: Fanzine, contemporaneo: Digital };
+const Portada = PORTADAS[ctx.tema] ?? Diario;
+
+// Tres columnas con icono bajo la portada
+const pasos = [
+  { title: t.landingCap1Titulo, text: t.landingCap1Texto, icono: "direccion" as const },
+  { title: t.landingCap2Titulo, text: t.landingCap2Texto, icono: "compania" as const },
+  { title: t.landingCap3Titulo, text: t.landingCap3Texto, icono: "bolsillo" as const },
+];
+
+
+const x = TEXTOS_PLUS[ctx.idioma] ?? TEXTOS_PLUS.es;
+---
+<Base title="Gacetín" ctx={ctx} esqueleto={user ? "portada" : "lista"} descripcion={t.metaDescripcion} indexar={!user} marketing={!user}>
+  {
+    !user && (
+      <div class="lpx">
+        <Cabecera t={t} planes={x.nav} />
+
+        <section class="lpx-hero" aria-labelledby="lpx-hero-title">
+          <div class="lpx-hero-card">
+            <div class="lpx-hero-copy">
+              <p class="lpx-recorte">{t.lema}</p>
+              <h1 id="lpx-hero-title">{t.heroTitulo}</h1>
+              <p class="lpx-lead">{t.heroSub}</p>
+              <div class="lpx-hero-actions">
+                <a class="lpx-btn lpx-btn--sol" href="/entrar?nuevo">{t.heroCta}</a>
+                <a class="lpx-btn lpx-btn--contorno" href="#como-funciona">{t.heroCtaSec}</a>
+              </div>
+              <p class="lpx-micro">{t.heroMicro}</p>
+            </div>
+            <div class="lpx-bodegon">
+              <img class="foto foto-portatil" src="/landing/foto-portatil.webp" width="936" height="1026" alt={t.capturaPortada} fetchpriority="high" />
+              <img class="foto foto-movil" src="/landing/foto-movil-noir.webp" width="866" height="1077" alt="" />
+            </div>
+          </div>
+        </section>
+
+        <ul class="lpx-cinta">
+          {t.landingPruebaSocial.map((item) => <li>{item}</li>)}
+        </ul>
+
+        <section class="lpx-steps" id="como-funciona" aria-labelledby="lpx-steps-h">
+          <h2 id="lpx-steps-h" class="oculto-visual">{t.landingPasosTitulo}</h2>
+          <ol class="lpx-wrap lpx-steps-list">
+            {pasos.map((p) => (
+              <li>
+                <IconoDestacado nombre={p.icono} />
+                <h3>{p.title}</h3>
+                <p>{p.text}</p>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        <section class="lpx-porque" id="beneficios" aria-labelledby="lpx-porque-h">
+          <div class="lpx-wrap lpx-porque-grid">
+            <div>
+              <h2 id="lpx-porque-h">{t.landingContrasteTitulo}</h2>
+              <p>{t.landingContrasteAntes}</p>
+              <p>{t.landingContrasteDespues}</p>
+              <a class="lpx-btn lpx-btn--azul" href="/planes">{x.nav} <span aria-hidden="true">→</span></a>
+            </div>
+            <div class="lpx-figura">
+              <span class="lpx-ficha" aria-hidden="true"></span>
+              <img class="foto" src="/landing/foto-movil-punk.webp" width="866" height="1077" alt="" loading="lazy" />
+            </div>
+          </div>
+        </section>
+
+        <section class="lpx-medios" id="temas" aria-labelledby="lpx-medios-h">
+          <div class="lpx-wrap">
+            <h2 id="lpx-medios-h">{t.landingTemasTitulo}</h2>
+            <p>{t.landingTemasTexto}</p>
+            <ul>
+              {["clasico", "noir", "punk", "contemporaneo"].map((id) => (
+                <li>
+                  <figure>
+                    <img src={`/landing/web-${id}.webp`} width="1920" height="1200" alt="" loading="lazy" />
+                    <figcaption><strong>{t.temas[id][0]}</strong></figcaption>
+                  </figure>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
+        <section class="lpx-lema" aria-labelledby="lpx-lema-h">
+          <img class="lpx-lema-marca" src="/marca.svg" width="240" height="240" alt="" loading="lazy" />
+          <h2 id="lpx-lema-h">«{t.lema}»</h2>
+          <a class="lpx-btn lpx-btn--sol" href="/entrar?nuevo">{t.heroCta}</a>
+        </section>
+
+      </div>
+    )
+  }
+  {d && <Portada d={d} t={t} locale={locale} />}
+</Base>

@@ -1,0 +1,41 @@
+/* El Digital — EPUB para Kindle: limpio, sans, sin adornos. Jerarquía por peso y aire, no por filetes:
+   nada de mayúsculas espaciadas, nada de dobles líneas ni de florones. (Se añade tras edicion.css.) */
+body { font-family: sans-serif; line-height: 1.5; }
+.logo { font-family: sans-serif !important; font-weight: bold; letter-spacing: -0.03em; }
+
+/* Cabecera: barra compacta alineada a la izquierda */
+.cabecera { text-align: left !important; border-bottom: 1px solid #999; padding-bottom: 0.5em; margin-bottom: 1em; }
+.cabecera p { text-align: left !important; }
+.cabecera .nombre { font-size: 1.9em; margin: 0.1em 0 0; }
+.cabecera .lema { font-family: sans-serif; font-style: normal; font-size: 0.85em; margin: 0.1em 0 0.3em; }
+.franja { border: none; padding: 0; margin-top: 0.2em; font-family: sans-serif; font-size: 0.8em;
+          text-transform: none; letter-spacing: 0; font-weight: bold; }
+p.cintillo { text-align: left !important; font-size: 1em; border-bottom: 1px solid #999; padding-bottom: 0.2em; }
+
+/* Secciones como encabezados de app */
+h2.seccion { font-family: sans-serif; font-size: 1.15em; font-weight: bold; text-transform: none; letter-spacing: 0;
+             border-bottom: none; margin: 1.6em 0 0.5em; padding: 0; }
+
+/* Sumarios: bloques separados por aire y un filete fino gris */
+.sumario { border-bottom: 1px solid #ccc; padding-bottom: 0.8em; margin-bottom: 0.8em; }
+.sumario.principal { border: 2px solid black; padding: 0.7em 0.8em; margin-bottom: 1.2em; }
+.sumario.principal .titular { font-size: 1.6em; line-height: 1.1; }
+.titular, article h1, .antetitulo, .firma, .amigo, .fuente { font-family: sans-serif; }
+.titular { letter-spacing: -0.01em; }
+.firma, article .antetitulo { text-transform: none; letter-spacing: 0; font-size: 0.8em; font-weight: bold; }
+.entradilla { font-size: 0.95em; }
+.amigo { font-style: normal; font-weight: bold; }
+
+/* Artículo: columna de lectura sin justificar */
+article h1 { font-size: 1.75em; letter-spacing: -0.02em; line-height: 1.1; }
+article .antetitulo { border-bottom: none; padding: 0; margin-bottom: 0.2em; }
+article p { text-align: left; line-height: 1.55; margin-bottom: 0.75em; }
+article blockquote { font-style: normal; border-left: 3px solid black; padding-left: 0.7em; margin: 0.8em 0; }
+.foto.principal-foto { border: none; padding: 0; }
+figcaption, .pie-foto { font-style: normal; border-bottom: none; }
+
+/* Lo que dicen tus amigos: como comentarios */
+.lectores { border-top: 2px solid black; padding-top: 0.4em; }
+blockquote.subrayado { font-style: normal; border-left: 3px solid black; padding-left: 0.6em; }
+.fuente { border-top: 1px solid #999; }
+.fin { display: none; }

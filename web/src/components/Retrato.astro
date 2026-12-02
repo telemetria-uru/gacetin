@@ -1,0 +1,22 @@
+---
+/**
+ * Retrato de un lector con estética de periódico: foto en blanco y negro con trama de imprenta,
+ * o sus iniciales en tinta si no tiene foto. La foto se pide por nombre de usuario; si no existe
+ * (404), app.js quita la <img> y quedan las iniciales.
+ */
+interface Props {
+  username: string;
+  nombre?: string;
+  /** URL con ?v= (perfil propio): se cachea para siempre */
+  src?: string | null;
+  tam?: "mini" | "medio" | "grande";
+}
+const { username, nombre = "", src, tam = "mini" } = Astro.props;
+const iniciales = (nombre || username).split(/\s+/).filter(Boolean).slice(0, 2).map((w) => [...w][0]).join("").toUpperCase();
+const url = src === undefined ? `/api/avatar/${encodeURIComponent(username)}` : src;
+const px = tam === "grande" ? 256 : tam === "medio" ? 96 : 48;
+---
+<span class={`retrato retrato-${tam}`} aria-hidden="true" data-avatar data-iniciales={iniciales}>
+  <span class="retrato-iniciales">{iniciales}</span>
+  {url && <img src={url} alt="" width={px} height={px} loading="lazy" decoding="async" onerror="this.remove()" />}
+</span>

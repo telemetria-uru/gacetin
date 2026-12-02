@@ -1,0 +1,220 @@
+---
+/**
+ * Portada de La Revista (tema deco): una revista mensual de lujo.
+ * Orden: cubierta a sangre (foto del principal, cabecera gigante encima, «llamadas de portada» y titular enorme)
+ * → Sumario (índice numerado de todas las piezas) → Reportajes (foto grande alternando lados) → Citas (subrayados
+ * de los amigos como citas destacadas) → Breves de la redacción (retícula) → Los elegidos (lo que recomiendan los amigos).
+ * La numeración (01, 02…) es la del orden de la portada y es la misma en la cubierta, el sumario y las piezas.
+ * Los estilos viven en styles/temas/deco.css.
+ */
+import Retrato from "../Retrato.astro";
+import { fechaCorta } from "../../lib/api";
+
+interface Props {
+  /** Respuesta de /api/portada: articles[], recs[], hls[], n_feeds */
+  d: any;
+  t: any;
+  locale: string;
+}
+const { d, t, locale } = Astro.props;
+const articulos: any[] = d.articles ?? [];
+const [principal, ...resto] = articulos;
+const reportajes = resto.slice(0, 4);
+const breves = resto.slice(4);
+const [citaDestacada, ...citas] = d.hls ?? [];
+const recs: any[] = d.recs ?? [];
+
+// Textos propios de La Revista (no están en i18n.ts)
+const TEXTOS: Record<string, Record<string, any>> = {
+  es: { sumario: "Sumario", reportajes: "Reportajes", breves: "Breves de la redacción", elegidos: "Los elegidos", citas: "Citas", enEsteNumero: "En este número",
+        piezas: (n: number) => `${n} ${n === 1 ? "pieza" : "piezas"}`, fuentes: (n: number) => `${n} ${n === 1 ? "fuente" : "fuentes"}`, de: "de" },
+  en: { sumario: "Contents", reportajes: "Features", breves: "Briefs from the newsroom", elegidos: "The selection", citas: "Quotes", enEsteNumero: "In this issue",
+        piezas: (n: number) => `${n} ${n === 1 ? "piece" : "pieces"}`, fuentes: (n: number) => `${n} ${n === 1 ? "source" : "sources"}`, de: "from" },
+  pt: { sumario: "Sumário", reportajes: "Reportagens", breves: "Notas da redação", elegidos: "Os escolhidos", citas: "Citações", enEsteNumero: "Nesta edição",
+        piezas: (n: number) => `${n} ${n === 1 ? "peça" : "peças"}`, fuentes: (n: number) => `${n} ${n === 1 ? "fonte" : "fontes"}`, de: "de" },
+  fr: { sumario: "Sommaire", reportajes: "Reportages", breves: "Brèves de la rédaction", elegidos: "La sélection", citas: "Citations", enEsteNumero: "Dans ce numéro",
+        piezas: (n: number) => `${n} ${n === 1 ? "article" : "articles"}`, fuentes: (n: number) => `${n} ${n === 1 ? "source" : "sources"}`, de: "de" },
+  it: { sumario: "Sommario", reportajes: "Reportage", breves: "Brevi dalla redazione", elegidos: "La selezione", citas: "Citazioni", enEsteNumero: "In questo numero",
+        piezas: (n: number) => `${n} ${n === 1 ? "articolo" : "articoli"}`, fuentes: (n: number) => `${n} ${n === 1 ? "fonte" : "fonti"}`, de: "da" },
+  ja: { sumario: "目次", reportajes: "特集", breves: "編集部の短信", elegidos: "選りすぐり", citas: "引用", enEsteNumero: "今号の内容",
+        piezas: (n: number) => `${n}本`, fuentes: (n: number) => `${n}ソース`, de: "・" },
+  zh: { sumario: "目录", reportajes: "专题", breves: "编辑部简讯", elegidos: "精选", citas: "摘录", enEsteNumero: "本期内容",
+        piezas: (n: number) => `${n}篇`, fuentes: (n: number) => `${n}个来源`, de: "·" },
+};
+const x = TEXTOS[locale.slice(0, 2)] ?? TEXTOS.es;
+
+const num = (i: number) => String(i + 1).padStart(2, "0");
+// El «mes de la edición»: el de hoy (como el número de una mensual), con mayúscula inicial
+const mes = new Intl.DateTimeFormat(locale, { month: "long", year: "numeric" }).format(new Date());
+const mesTitulo = mes.charAt(0).toLocaleUpperCase(locale) + mes.slice(1);
+// Imágenes que la página espera antes de mostrarse: cubierta + las 8 siguientes que se ven (reportajes y primeras breves)
+let esperas = 0;
+const espera = () => (esperas++ < 8 ? "" : undefined);
+const cargaEspera = (img: any) => (img === "" ? "eager" : "lazy");
+---
+<div class="revista">
+  {!principal ? (
+    <section class="cubierta cubierta--tipo" aria-labelledby="rv-cubierta">
+      <div class="cubierta-interior">
+        <div class="principal cubierta-principal">
+          <h2 id="rv-cubierta">{d.n_feeds ? t.sinArticulos : t.sinRedaccion}</h2>
+          <p class="entradilla">
+            {d.n_feeds ? t.sinArticulosMes : <>{t.anadeBlogs1} <a href="/fuentes">{t.nav.fuentes}</a>{t.anadeBlogs2}</>}
+          </p>
+        </div>
+      </div>
+    </section>
+  ) : (
+    <>
+      {/* ---- Cubierta ---- */}
+      <section class:list={["cubierta", principal.image ? "cubierta--foto" : "cubierta--tipo"]} aria-labelledby="rv-cubierta">
+        {principal.image && <img class="cubierta-foto" src={principal.image} alt="" fetchpriority="high" loading="eager" data-espera />}
+        <div class="cubierta-interior">
+          {reportajes.length > 0 && (
+            <nav class="llamadas" aria-label={x.enEsteNumero}>
+              <p class="llamadas-cab">{x.enEsteNumero}</p>
+              <ol>
+                {reportajes.map((a, i) => (
+                  <li>
+                    <a href={`/articulo/${a.id}`}>
+                      <span class="llamada-num" aria-hidden="true">{num(i + 1)}</span>
+                      <span class="llamada-fuente">{a.feed_title}</span>
+                      <span class="llamada-titulo">{a.title}</span>
+                    </a>
+                  </li>
+                ))}
+              </ol>
+            </nav>
+          )}
+          <article class="principal cubierta-principal">
+            <p class="firma">
+              <span class="cubierta-num" aria-hidden="true">{num(0)}</span>
+              {principal.feed_title}{principal.author && ` · ${principal.author}`}
+            </p>
+            <h2 id="rv-cubierta"><a href={`/articulo/${principal.id}`}>{principal.title}</a></h2>
+            {principal.entradilla && <p class="entradilla">{principal.entradilla}</p>}
+          </article>
+        </div>
+      </section>
+
+      {/* ---- Sumario ---- */}
+      <section class="sumario" aria-labelledby="rv-sumario">
+        <header class="sumario-cab">
+          <h2 id="rv-sumario">{x.sumario}</h2>
+          <p class="sumario-mes">{mesTitulo}</p>
+          <p class="firma">{x.piezas(articulos.length)}{d.n_feeds ? ` ${x.de} ${x.fuentes(d.n_feeds)}` : ""}</p>
+        </header>
+        <ol class="sumario-lista">
+          {articulos.map((a, i) => (
+            <li>
+              <span class="sumario-num" aria-hidden="true">{num(i)}</span>
+              <span class="sumario-texto">
+                <a href={`/articulo/${a.id}`}>{a.title}</a>
+                <span class="firma">{a.feed_title} · {fechaCorta(a.published, locale)}</span>
+              </span>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      {/* ---- Reportajes ---- */}
+      {reportajes.length > 0 && (
+        <section class="reportajes" aria-labelledby="rv-reportajes">
+          <h2 class="rv-titulo" id="rv-reportajes">{x.reportajes}</h2>
+          {reportajes.map((a, i) => {
+            const e = a.image ? espera() : undefined;
+            return (
+              <article class:list={["reportaje", { "sin-foto": !a.image }]}>
+                {a.image && (
+                  <a class="reportaje-foto" href={`/articulo/${a.id}`} tabindex="-1" aria-hidden="true">
+                    <img src={a.image} alt="" loading={cargaEspera(e)} data-espera={e} />
+                  </a>
+                )}
+                <div class="reportaje-texto">
+                  <p class="reportaje-num"><span aria-hidden="true">Nº</span> {num(i + 1)}</p>
+                  <p class="firma">{a.feed_title}</p>
+                  <h3><a href={`/articulo/${a.id}`}>{a.title}</a></h3>
+                  {a.entradilla && <p class="entradilla">{a.entradilla}</p>}
+                  <p class="firma reportaje-pie">{a.author && `${t.por ?? ""} ${a.author} · `}{fechaCorta(a.published, locale)}</p>
+                </div>
+              </article>
+            );
+          })}
+        </section>
+      )}
+
+      {/* ---- Citas: lo que subrayan los amigos ---- */}
+      {citaDestacada && (
+        <section class="citas" aria-labelledby="rv-citas">
+          <h2 class="rv-titulo rv-titulo--peque" id="rv-citas"><span>{x.citas}</span> <span class="firma">{t.subrayadoAmigos}</span></h2>
+          <figure class:list={["cita-destacada", { larga: citaDestacada.text.length > 220 }]}>
+            <blockquote class="subrayado"><p><mark>{citaDestacada.text}</mark></p></blockquote>
+            <figcaption class="firma firma-subrayado">
+              <Retrato username={citaDestacada.username} nombre={citaDestacada.name} />
+              <a class="quien" href={`/u/${citaDestacada.username}`}>{citaDestacada.name}</a>
+              <span class="donde">{t.en} <a href={`/articulo/${citaDestacada.id}`}>{citaDestacada.title}</a></span>
+            </figcaption>
+          </figure>
+          {citas.length > 0 && (
+            <ul class="citas-mas cascada">
+              {citas.map((h: any) => (
+                <li>
+                  <figure>
+                    <blockquote class="subrayado"><p><mark>{h.text}</mark></p></blockquote>
+                    <figcaption class="firma firma-subrayado">
+                      <Retrato username={h.username} nombre={h.name} />
+                      <a class="quien" href={`/u/${h.username}`}>{h.name}</a>
+                      <span class="donde">{t.en} <a href={`/articulo/${h.id}`}>{h.title}</a></span>
+                    </figcaption>
+                  </figure>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      )}
+
+      {/* ---- Breves ---- */}
+      {breves.length > 0 && (
+        <section class="breves" aria-labelledby="rv-breves">
+          <h2 class="rv-titulo rv-titulo--peque" id="rv-breves">{x.breves}</h2>
+          <div class="breves-reticula cascada">
+            {breves.map((a, i) => {
+              const e = a.image ? espera() : undefined;
+              return (
+                <article class="nota">
+                  {a.image && <img src={a.image} alt="" loading={cargaEspera(e)} data-espera={e} />}
+                  <p class="firma"><span class="breve-num" aria-hidden="true">{num(i + 5)}</span> {a.feed_title}</p>
+                  <h3><a href={`/articulo/${a.id}`}>{a.title}</a></h3>
+                  <p class="firma breve-fecha">{fechaCorta(a.published, locale)}</p>
+                </article>
+              );
+            })}
+          </div>
+        </section>
+      )}
+    </>
+  )}
+
+  {/* ---- Los elegidos: lo que recomiendan los amigos ---- */}
+  <section class="recuadro elegidos" aria-labelledby="rv-elegidos">
+    <header class="elegidos-cab">
+      <h2 class="rv-titulo" id="rv-elegidos">{x.elegidos}</h2>
+      <p class="firma">{t.recomiendanAmigos}</p>
+    </header>
+    {recs.length ? (
+      <ol class="elegidos-lista cascada">
+        {recs.map((r: any) => (
+          <li>
+            <p class="quien con-retrato"><Retrato username={r.username} nombre={r.name} tam="medio" /><a href={`/u/${r.username}`}>{r.name}</a></p>
+            {r.comment && <p class="cita">{r.comment}</p>}
+            <h3><a href={`/articulo/${r.id}`}>{r.title}</a></h3>
+            <p class="firma">{r.feed_title}</p>
+          </li>
+        ))}
+      </ol>
+    ) : (
+      <p class="tenue elegidos-vacio">{t.cuandoSigas1} <a href="/lectores">{t.cuandoSigas2}</a>{t.cuandoSigas3}</p>
+    )}
+  </section>
+</div>

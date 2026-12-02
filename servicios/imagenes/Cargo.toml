@@ -1,0 +1,19 @@
+[package]
+name = "imagenes"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+nucleo.workspace = true
+tokio.workspace = true
+tonic.workspace = true
+tracing.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sqlx.workspace = true
+axum.workspace = true
+chrono.workspace = true
+rand.workspace = true
+anyhow.workspace = true
+url.workspace = true
+image = { version = "0.25", default-features = false, features = ["jpeg", "png", "webp", "gif"] }
