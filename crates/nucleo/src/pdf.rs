@@ -247,13 +247,16 @@ mod tests {
             comment: None,
         };
         let articulos: Vec<Item> = (1..=8).map(articulo).collect();
+        let http = reqwest::Client::new();
+        let dir = std::env::temp_dir().join("gacetin-img");
+        let imagenes = crate::images::Local { http: &http, dir: &dir };
         for tema in epub::TEMAS {
-            let pdf = build(&reqwest::Client::new(), &std::env::temp_dir().join("gacetin-img"), "Elena", &articulos, &[], &HashMap::new(), "dia", tema, "es")
+            let pdf = build(&imagenes, "Elena", &articulos, &[], &HashMap::new(), "dia", tema, "es")
                 .await
                 .unwrap_or_else(|e| panic!("{tema}: {e}"));
             assert!(pdf.starts_with(b"%PDF"));
             if let Ok(d) = std::env::var("GACETIN_PDF_MUESTRAS") {
-                std::fs::write(Path::new(&d).join(format!("{tema}.pdf")), &pdf).unwrap();
+                std::fs::write(PathBuf::from(&d).join(format!("{tema}.pdf")), &pdf).unwrap();
             }
         }
     }

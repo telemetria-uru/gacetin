@@ -1,6 +1,6 @@
 # Gacetín
 
-> **Esta es la versión distribuida de Gacetín** para el trabajo especial de grado (aplicación observada por el sistema de telemetría). La API en Rust está partida en pasarela + 4 servicios gRPC sobre PostgreSQL: ver [DISTRIBUIDO.md](DISTRIBUIDO.md). Las secciones de despliegue de abajo describen la versión de un solo nodo.
+> **Esta es la versión distribuida de Gacetín** para el trabajo especial de grado (aplicación observada por el sistema de telemetría). La API en Rust está partida en pasarela + 4 servicios gRPC sobre PostgreSQL: ver [DISTRIBUIDO.md](DISTRIBUIDO.md). Las menciones a `api/` de abajo describen la versión de un solo nodo.
 
 
 Lector RSS social con aspecto de periódico y edición para Kindle (KOReader).
@@ -11,8 +11,6 @@ Lector RSS social con aspecto de periódico y edición para Kindle (KOReader).
   «Cartas al director», fuentes, lectores y perfiles, con transiciones entre páginas y animaciones.
 - **`koreader/gacetin.koplugin`** — plugin de KOReader: todo lo de la web desde el Kindle.
 
-En producción, Caddy envía `/api/*` a la API y el resto a la web.
-
 ## Desarrollo
 
 ```sh
@@ -20,17 +18,9 @@ cd api && GACETIN_DB=../data/gacetin.db GACETIN_ADDR=127.0.0.1:8090 cargo run
 cd web && npm install && npx astro dev   # el proxy de Vite manda /api a :8090
 ```
 
-## Despliegue (mpc-server)
+## Despliegue
 
-La web se compila en el Mac: las herramientas de Astro necesitan AVX y el procesador del servidor no lo tiene.
-
-```sh
-(cd web && npm run build)
-rsync -a --exclude target --exclude node_modules --exclude .astro --exclude data ./ mpc-server:docker/gacetin/
-ssh mpc-server 'cd ~/docker/gacetin && docker compose up -d --build'
-```
-
-Puertos: API 8051, web 8052. Variables de la API: `GACETIN_DB`, `GACETIN_SECURE_COOKIES`, `GACETIN_ALLOW_SIGNUP`, `GACETIN_NO_REFRESH`.
+Ver «Desplegar» en [DISTRIBUIDO.md](DISTRIBUIDO.md): una máquina o laboratorio de cinco nodos. Esta copia no se despliega en producción.
 
 ## Usuarios de prueba
 
@@ -75,16 +65,3 @@ Variables de la web: `PRECIO_MENSUAL` y `PRECIO_ANUAL` (texto que se muestra en 
 
 Envío automático al Kindle, edición ampliada (hasta el doble de artículos), palabras silenciadas,
 exportación de subrayados en Markdown e insignia Pro en el perfil.
-
-## Migración desde MyBlogs
-
-El producto se llamaba MyBlogs. Todo el código usa ya el nombre Gacetín; estos son los pasos para quien tenga una instalación anterior.
-
-**Servidor** (los datos viven en `./data` dentro de la carpeta de despliegue, así que se mueve la carpeta entera, no se copia vacía):
-1. `ssh mpc-server 'cd ~/docker/myblogs && docker compose down'`
-2. `ssh mpc-server 'mv ~/docker/myblogs ~/docker/gacetin'`
-3. Sincronizar el código nuevo y `docker compose up -d --build` en `~/docker/gacetin`. Al arrancar, la API renombra sola `data/myblogs.db` a `data/gacetin.db` (junto con `-wal` y `-shm`).
-4. Las variables de entorno cambiaron de prefijo: `MYBLOGS_*` es ahora `GACETIN_*` (el `docker-compose.yml` ya lo trae). Si se arranca a mano, hay que renombrarlas.
-5. Los contenedores pasan a llamarse `gacetin-api` y `gacetin-web`: actualizar Caddy y cualquier panel que los nombre.
-
-**Kindle:** borrar `koreader/plugins/myblogs.koplugin` y `koreader/patches/2-myblogs-primero.lua`, copiar `koreader/gacetin.koplugin` y `koreader/patches/2-gacetin-primero.lua` y reiniciar KOReader. El plugin nuevo hereda el servidor y el token que ya estaban guardados; no hace falta configurarlo otra vez.
