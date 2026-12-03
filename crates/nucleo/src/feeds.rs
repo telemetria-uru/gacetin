@@ -47,10 +47,9 @@ static AUDIO_HOSTS: LazyLock<Regex> = LazyLock::new(|| {
 });
 
 pub fn client() -> reqwest::Client {
-    reqwest::Client::builder()
+    crate::red::proteger(reqwest::Client::builder())
         .user_agent(user_agent())
         .timeout(Duration::from_secs(20))
-        .redirect(reqwest::redirect::Policy::limited(8))
         .build()
         .expect("cliente http")
 }
@@ -129,6 +128,10 @@ pub async fn fetch(state: &AppState, feed_id: i64) -> anyhow::Result<usize> {
     };
     let url: String = row.get("url");
     let now = chrono::Utc::now().to_rfc3339();
+    if !crate::red::permitida(&url) {
+        set_error(pool, feed_id, &now, "dirección no permitida").await;
+        return Ok(0);
+    }
     let mut req = state.http.get(&url);
     if let Some(e) = row.get::<Option<String>, _>("etag") {
         req = req.header("If-None-Match", e);
@@ -267,6 +270,9 @@ async fn set_error(pool: &SqlitePool, id: i64, now: &str, err: &str) {
 }
 
 async fn is_feed(http: &reqwest::Client, url: &str) -> Option<String> {
+    if !crate::red::permitida(url) {
+        return None;
+    }
     let res = http.get(url).timeout(Duration::from_secs(8)).send().await.ok()?;
     if !res.status().is_success() {
         return None;
@@ -290,6 +296,9 @@ pub async fn discover(http: &reqwest::Client, input: &str) -> Option<String> {
     let mut url = input.trim().to_string();
     if !url.contains("://") {
         url = format!("https://{url}");
+    }
+    if !crate::red::permitida(&url) {
+        return None;
     }
     let res = http.get(&url).send().await.ok();
     let mut base = url.clone();

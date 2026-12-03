@@ -26,6 +26,8 @@ x-base: &base
     FALLO_LATENCIA_MS: ${FALLO_LATENCIA_MS:-0}
     LIMITE_REGISTRO_IP: ${LIMITE_REGISTRO_IP:-10}
     LIMITE_ENTRAR_IP: ${LIMITE_ENTRAR_IP:-30}
+    # Únicas direcciones internas que se pueden descargar: los feeds sintéticos de la carga.
+    GACETIN_HOSTS_INTERNOS: ${NODO1_IP}:8099
     LECTORES_URLS: http://${NODO2_IP}:50051,http://${NODO3_IP}:50051
     FUENTES_URLS: http://${NODO3_IP}:50052,http://${NODO2_IP}:50052
     EDICIONES_URLS: http://${NODO4_IP}:50053,http://${NODO5_IP}:50053
