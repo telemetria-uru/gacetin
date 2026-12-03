@@ -11,6 +11,7 @@ pub mod feeds;
 pub mod images;
 pub mod pdf;
 pub mod portada;
+pub mod red;
 pub mod servidor;
 pub mod temas;
 

@@ -101,6 +101,13 @@ repositorio y `.env.ejemplo` como `.env` (mismo contenido) en cada nodo, constru
 (`docker build -t gacetin-distribuido:latest .`) y en el nodo N ejecuta `docker compose --profile nodoN up -d`.
 Arranca primero el nodo 1 (base de datos).
 
+## Direcciones internas
+
+Gacetín descarga las direcciones que escriben los usuarios, así que solo acepta IP públicas: también lo comprueba al
+resolver el nombre y en cada redirección. La excepción son los feeds sintéticos, que se indican como `host:puerto` en
+`GACETIN_HOSTS_INTERNOS` (los dos `docker-compose.yml` ya lo traen). En el laboratorio, `--feeds-url` debe llevar la
+misma IP: `http://<NODO1_IP>:8099`.
+
 ## Datos
 
 La base arranca vacía. Para partir de una copia de la versión de un solo nodo:

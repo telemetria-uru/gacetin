@@ -22,6 +22,8 @@ x-servicio: &servicio
     FALLO_GRPC_CODIGO: ${FALLO_GRPC_CODIGO:-UNAVAILABLE}
     FALLO_LATENCIA_MS: ${FALLO_LATENCIA_MS:-0}
     GACETIN_PUBLIC_URL: ${GACETIN_PUBLIC_URL:-}
+    # Únicas direcciones internas que se pueden descargar: los feeds sintéticos de la carga.
+    GACETIN_HOSTS_INTERNOS: ${GACETIN_HOSTS_INTERNOS:-feeds:8099}
   depends_on:
     postgres:
       condition: service_healthy

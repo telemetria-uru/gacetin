@@ -111,6 +111,9 @@ async fn get(http: &reqwest::Client, dir: &Path, url: &str, color: bool) -> Opti
         return None;
     }
     let result = async {
+        if !crate::red::permitida(url) {
+            return None;
+        }
         let res = http.get(url).timeout(std::time::Duration::from_secs(15)).send().await.ok()?;
         if !res.status().is_success() {
             return None;
