@@ -22,6 +22,28 @@ cd web && npm install && npx astro dev   # el proxy de Vite manda /api a :8090
 
 Ver «Desplegar» en [DISTRIBUIDO.md](DISTRIBUIDO.md): una máquina o laboratorio de cinco nodos. Esta copia no se despliega en producción.
 
+## Reparto en el laboratorio
+
+Los cinco nodos no son copias iguales: cada uno ejecuta una parte de Gacetín.
+
+| Nodo | Qué ejecuta |
+|---|---|
+| 1 | Frontend de Gacetín, pasarela (la entrada a los servicios) y PostgreSQL |
+| 2 | Lectores y segunda copia de fuentes |
+| 3 | Fuentes y segunda copia de lectores |
+| 4 | Ediciones |
+| 5 | Imágenes y segunda copia de ediciones |
+
+El nodo 1 también sirve los feeds sintéticos de la carga. El reparto está definido en
+[`despliegue/laboratorio/docker-compose.yml`](despliegue/laboratorio/docker-compose.yml).
+
+**Qué se replica:** lectores, fuentes y ediciones tienen dos copias en nodos distintos. Si cae una, la otra puede seguir
+atendiendo.
+
+**Qué no se replica:** el frontend, la pasarela, imágenes y PostgreSQL. La alta disponibilidad de Gacetín está fuera del
+alcance del trabajo: aquí es la aplicación observada. Replicar solo el frontend tampoco evitaría una caída, porque haría
+falta un balanceador y la pasarela y la base de datos seguirían siendo únicas. Si cae el nodo 1, Gacetín deja de funcionar.
+
 ## Usuarios de prueba
 
 `lucia_lee`, `tomas_cine`, `vale_tech` y `diego_ink` (bio con «(cuenta de prueba)»). Para borrarlos con todo lo suyo:
