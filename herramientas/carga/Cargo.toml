@@ -1,0 +1,17 @@
+[package]
+name = "carga"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+nucleo.workspace = true
+tokio.workspace = true
+tonic.workspace = true
+axum.workspace = true
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "json", "cookies"] }
+serde.workspace = true
+serde_json.workspace = true
+anyhow.workspace = true
+rand.workspace = true
+chrono.workspace = true
+image = { version = "0.25", default-features = false, features = ["jpeg"] }

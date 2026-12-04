@@ -1,0 +1,115 @@
+/* Guía «Cómo recibir Gacetín en tu Kindle»: pasos numerados + ilustraciones hechas con HTML/CSS */
+.guia .entradilla { font-size: 1.1rem; }
+.guia h3 { font-family: var(--f-titular); font-size: 1.1rem; margin: 1.5rem 0 0.4rem; }
+.guia code { font-size: 0.92em; padding: 0.05rem 0.3rem; border: 1px dashed var(--regla); word-break: break-all; }
+
+.guia .aviso, .guia .indice {
+  border: 1px solid var(--regla); padding: 0.75rem 1.1rem; margin-block: 1.25rem;
+}
+.guia .aviso ul, .guia .indice ol { margin: 0.3rem 0 0; padding-inline-start: 1.3rem; }
+.guia .indice h2 { margin: 0 0 0.3rem; font-size: 1.05rem; }
+
+.guia .paso { margin-block-start: 2.75rem; scroll-margin-block-start: 1rem; }
+.guia .paso h2 { display: flex; align-items: center; gap: 0.6rem; }
+.guia .num {
+  display: inline-grid; place-items: center; flex: none;
+  inline-size: 2rem; block-size: 2rem; border-radius: 50%;
+  background: var(--acento); color: var(--papel); font-size: 1.05rem;
+}
+.guia .pasos li { margin-block-end: 0.55rem; }
+.guia .consejo { border-inline-start: 3px solid var(--acento); padding: 0.4rem 0.8rem; }
+
+/* Dirección del remitente con botón «Copiar» */
+.guia .remitente {
+  display: grid; gap: 0.5rem; margin-block: 1.25rem; padding: 1rem 1.1rem;
+  border: 2px solid var(--acento);
+}
+.guia .copiable { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; }
+.guia .copiable code { font-size: 1.1rem; padding: 0.35rem 0.6rem; }
+.guia .copy { position: relative; display: inline-flex; align-items: center; gap: 0.5rem; }
+.guia .copiar { min-inline-size: 24px; min-block-size: 24px; }
+.guia .copiar[data-copied]::before { content: "✓ "; }
+.guia .tip { font-size: 0.9rem; color: var(--tenue); opacity: 0; transition: opacity 0.2s; }
+.guia .copiar:is([data-copied], [data-failed]) + .tip { opacity: 1; }
+.guia .copiar[data-failed] + .tip { color: var(--acento); }
+
+/* Ilustraciones de pantallas */
+.guia .maqueta { margin: 1.5rem 0; }
+.guia figcaption { font-size: 0.9rem; color: var(--tenue); margin-block-start: 0.5rem; }
+.guia .pantalla {
+  --borde: color-mix(in srgb, var(--tinta) 25%, transparent);
+  font-family: system-ui, sans-serif; font-size: 0.88rem; line-height: 1.35;
+  border: 1px solid var(--borde); border-radius: 10px; overflow: hidden;
+  background: color-mix(in srgb, var(--papel) 92%, var(--tinta));
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--tinta) 14%, transparent);
+  max-inline-size: 34rem;
+}
+.guia .pantalla p { margin: 0; }
+.guia .tenue { color: var(--tenue); }
+.guia .resaltada {
+  outline: 3px solid var(--acento); outline-offset: -3px; border-radius: 6px;
+  background: color-mix(in srgb, var(--acento) 10%, transparent);
+}
+
+/* Kindle: pantalla en escala de grises con marco grueso */
+.guia .kindle {
+  border: 14px solid #2b2b2b; border-block-end-width: 26px; border-radius: 18px;
+  background: #f4f4f1; color: #1b1b1b; max-inline-size: 24rem;
+}
+.guia .kindle .tenue { color: #6b6b6b; }
+.guia .kindle .resaltada { outline-color: #1b1b1b; background: #e3e3df; }
+.guia .barra-kindle { padding: 0.6rem 0.8rem; font-weight: 600; border-block-end: 1px solid #ccc; }
+.guia .fila {
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.3rem 1rem;
+  padding: 0.7rem 0.8rem; border-block-end: 1px solid #ddd;
+}
+.guia .fila .dato { font-weight: 600; }
+
+/* Web genérica (navegador) */
+.guia .navegador {
+  display: flex; align-items: center; gap: 0.35rem; padding: 0.45rem 0.6rem;
+  background: color-mix(in srgb, var(--tinta) 10%, var(--papel)); border-block-end: 1px solid var(--borde);
+}
+.guia .punto { inline-size: 0.6rem; block-size: 0.6rem; border-radius: 50%; background: var(--borde); }
+.guia .url {
+  margin-inline-start: 0.5rem; flex: 1; padding: 0.15rem 0.6rem; border-radius: 99px; font-size: 0.8rem;
+  background: var(--papel); color: var(--tenue); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.guia .pestanas { display: flex; flex-wrap: wrap; gap: 0.2rem 1rem; padding: 0.6rem 0.9rem 0; border-block-end: 1px solid var(--borde); }
+.guia .pestanas span { padding-block-end: 0.45rem; color: var(--tenue); }
+.guia .pestanas .activa { color: var(--tinta); font-weight: 600; border-block-end: 3px solid var(--acento); }
+.guia .cuerpo-web { padding: 0.7rem 0.9rem 0.9rem; display: grid; gap: 0.4rem; }
+.guia .acordeon { padding: 0.5rem 0.6rem; border: 1px solid var(--borde); border-radius: 6px; }
+.guia .acordeon.abierto { font-weight: 600; }
+.guia .sub { padding: 0.5rem 0.6rem 0.2rem 1.2rem; display: grid; gap: 0.45rem; }
+.guia .mini-t { font-weight: 600; }
+.guia .mini.enlace { color: var(--acento); padding: 0.3rem 0.4rem; }
+
+/* Formularios simulados */
+.guia .dialogo, .guia .gacetin { padding: 1rem; display: grid; gap: 0.6rem; }
+/* Ilustración de Ajustes: mismos papel, tinta y letra que el tema activo */
+.guia .pantalla.gacetin { background: var(--papel); color: var(--tinta); font-family: inherit; border-radius: 0; box-shadow: none; }
+.guia .gacetin .seccion { margin: 0; }
+.guia .campo {
+  padding: 0.45rem 0.6rem; border: 1px solid var(--borde); border-radius: 6px; background: var(--papel);
+  font-family: ui-monospace, monospace; word-break: break-all;
+}
+.guia .dos { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+.guia .casilla-m {
+  display: inline-grid; place-items: center; inline-size: 1.05rem; block-size: 1.05rem; margin-inline-end: 0.35rem;
+  background: var(--acento); color: var(--papel); border-radius: 3px; font-size: 0.75rem;
+}
+.guia .botones { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.5rem; }
+.guia .botones.izq { justify-content: flex-start; }
+.guia .btn-pri, .guia .btn-sec { padding: 0.4rem 0.8rem; border-radius: 6px; border: 1px solid var(--borde); }
+.guia .btn-pri { background: var(--acento); color: var(--papel); border-color: var(--acento); }
+
+/* Problemas frecuentes */
+.guia details { border-block-end: 1px solid var(--regla); padding-block: 0.6rem; }
+.guia summary { cursor: pointer; font-weight: 600; }
+.guia details p { margin-block: 0.5rem 0.2rem; }
+.guia .nota-maquetas { font-size: 0.85rem; color: var(--tenue); margin-block-start: 2.5rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  .guia .tip { transition: none; }
+}

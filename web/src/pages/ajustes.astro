@@ -1,0 +1,171 @@
+---
+import { TEMAS } from "../lib/temas";
+import Base from "../layouts/Base.astro";
+import AjustesPdf from "../components/AjustesPdf.astro";
+import { TEXTOS_PDF } from "../lib/textos-pdf";
+import { api, contexto } from "../lib/api";
+import { IDIOMAS } from "../lib/i18n";
+import "../styles/landing.css";
+
+const ctx = await contexto(Astro);
+const { user, t, idioma, tema } = ctx;
+if (!user) return Astro.redirect("/");
+const k = await api(Astro, "/api/kindle");
+const plan = await api(Astro, "/api/plan");
+const envio = plan.envio;
+// Dirección pública (detrás del proxy, Astro.url.origin es la interna, p. ej. http://localhost:4321)
+const reenviado = Astro.request.headers.get("x-forwarded-host");
+const base = (process.env.GACETIN_PUBLIC_URL || (reenviado ? `${Astro.request.headers.get("x-forwarded-proto") || "https"}://${reenviado}` : Astro.url.origin)).replace(/\/$/, "");
+const secciones = [
+  ["aj-apariencia", t.apariencia],
+  ["aj-idioma", t.idioma],
+  ["aj-edicion", t.edicionTitulo],
+  ["aj-envio", t.envioCorto],
+  ["aj-pdf", (TEXTOS_PDF[idioma] ?? TEXTOS_PDF.es).titulo],
+  ["aj-kindle", t.kindle],
+  ["aj-cuenta", t.cuentaTitulo],
+];
+const modos = [["auto", t.modoAuto], ["claro", t.modoClaro], ["oscuro", t.modoOscuro]];
+const textos = [["normal", t.textoNormal], ["grande", t.textoGrande], ["muygrande", t.textoMuyGrande]];
+const temas = TEMAS;
+---
+<Base title={`${t.ajustes} · Gacetín`} ctx={ctx}>
+  <div class="ajustes-layout">
+    <nav class="ajustes-nav" aria-label={t.ajustesSecciones}>
+      <ul>
+        {secciones.map(([id, nombre]) => <li><a href={`#${id}`}>{nombre}</a></li>)}
+      </ul>
+    </nav>
+    <div class="ajustes">
+    <section aria-labelledby="aj-apariencia-t" id="aj-apariencia">
+      <h2 class="seccion" id="aj-apariencia-t">{t.apariencia}</h2>
+      <h3 class="subseccion">{t.tema}</h3>
+      <p class="tenue aclaracion">{t.temaAyuda}</p>
+      <form data-astro-reload class="temas" id="elegir-tema">
+        {
+          temas.map((id) => (
+            <label class="tema-tarjeta" data-tema={id}>
+              <input class="oculto-visual" type="radio" name="tema" value={id} checked={id === tema} />
+              {/* Captura real de la portada de cada tema */}
+              <img class="tema-muestra" src={`/temas/${id}.webp`} width="960" height="600" alt="" loading="lazy" />
+              <span class="tema-texto">
+                <strong>{t.temas[id][0]}</strong>
+                <span class="tenue">{t.temas[id][1]}</span>
+              </span>
+            </label>
+          ))
+        }
+      </form>
+
+      <h3 class="subseccion">{t.modo}</h3>
+      <div class="opciones-radio" role="radiogroup" aria-label={t.modo}>
+        {modos.map(([v, n]) => <label class="opcion"><input class="oculto-visual" type="radio" name="modo" value={v} data-pref="modo" checked={v === "auto"} /><span>{n}</span></label>)}
+      </div>
+      <h3 class="subseccion">{t.textoTam}</h3>
+      <div class="opciones-radio" role="radiogroup" aria-label={t.textoTam}>
+        {textos.map(([v, n]) => <label class="opcion"><input class="oculto-visual" type="radio" name="texto" value={v} data-pref="texto" checked={v === "normal"} /><span>{n}</span></label>)}
+      </div>
+    </section>
+
+    <section aria-labelledby="aj-idioma-t" id="aj-idioma">
+      <h2 class="seccion" id="aj-idioma-t">{t.idioma}</h2>
+      <form data-astro-reload class="linea" id="elegir-idioma">
+        <label style="flex:1 1 16rem">{t.idiomaAyuda}
+          <select name="idioma">
+            {IDIOMAS.map(([id, nombre]) => <option value={id} selected={id === idioma} lang={id}>{nombre}</option>)}
+          </select>
+        </label>
+      </form>
+    </section>
+
+    <section aria-labelledby="aj-edicion-t" id="aj-edicion">
+      <h2 class="seccion" id="aj-edicion-t">{t.edicionTitulo}</h2>
+      <label class="casilla">
+        <input type="checkbox" id="edicion-amigos" checked={plan.edicion_amigos} data-ok={t.guardado} />
+        {t.edicionAmigos}
+      </label>
+      <p class="tenue aclaracion">{t.edicionAmigosAyuda}</p>
+
+      <h3 class="subseccion">{t.edicionAmpliada}</h3>
+      <label class="casilla">
+        <input type="checkbox" id="edicion-ampliada" checked={plan.edicion_ampliada} data-ok={t.guardado} />
+        {t.edicionAmpliada}
+      </label>
+      <p class="tenue aclaracion">{t.edicionAmpliadaAyuda}</p>
+
+      <h3 class="subseccion">{t.palabrasSilenciadas}</h3>
+      <form id="form-palabras" data-astro-reload class="envio-form" data-ok={t.palabrasGuardadas}>
+        <label class="oculto-visual" for="palabras">{t.palabrasSilenciadas}</label>
+        <textarea id="palabras" name="palabras" rows="2" maxlength="600">{plan.palabras_silenciadas}</textarea>
+        <p class="tenue aclaracion">{t.palabrasAyuda}</p>
+        <p class="linea"><button class="boton secundario" type="submit">{t.palabrasGuardar}</button></p>
+      </form>
+    </section>
+
+    <section aria-labelledby="aj-envio-t" id="aj-envio">
+      <h2 class="seccion" id="aj-envio-t">{t.envioTitulo}</h2>
+          <form class="envio-form" id="form-envio" data-ok={t.envioGuardado}>
+            {plan.remitente && <p>{t.envioIntro} <code class="token">{plan.remitente.match(/<([^>]+)>/)?.[1] ?? plan.remitente}</code></p>}
+            <p><a href="/guia-kindle">{t.envioVerGuia} →</a></p>
+            <label>{t.envioEmail}
+              <input type="email" name="email" value={envio.email} placeholder="nombre@kindle.com" autocomplete="off" maxlength="120" />
+            </label>
+            <label class="casilla"><input type="checkbox" name="activo" checked={envio.activo} /> {t.envioActivo}</label>
+            <label>{t.envioHora}
+              <select name="hora">
+                {Array.from({ length: 24 }, (_, h) => <option value={h} selected={h === envio.hora}>{String(h).padStart(2, "0")}:00</option>)}
+              </select>
+            </label>
+            <label>{t.envioTipo}
+              <select name="tipo">
+                <option value="dia" selected={envio.tipo === "dia"}>{t.edicionDia}</option>
+                <option value="semana" selected={envio.tipo === "semana"}>{t.deLaSemana}</option>
+                <option value="mes" selected={envio.tipo === "mes"}>{t.delMes}</option>
+              </select>
+            </label>
+            {envio.ultimo && <p class="tenue">{t.envioUltimo} {envio.ultimo}</p>}
+            {envio.error && <p class="error-envio" role="alert">{t.envioFallo} {envio.error}</p>}
+            <p class="linea">
+              <button class="boton" type="submit">{t.envioGuardar}</button>
+              <button class="boton secundario" type="button" data-api="POST /api/envio/probar" data-ok={t.envioPruebaOk}>{t.envioProbar}</button>
+            </p>
+          </form>
+    </section>
+
+    <AjustesPdf ctx={ctx} plan={plan} token={k.token} />
+
+    <section aria-labelledby="aj-kindle-t" id="aj-kindle">
+      <h2 class="seccion" id="aj-kindle-t">{t.kindle}</h2>
+      <p>{t.kindleIntro}</p>
+      <ol class="pasos">
+        <li>{t.kindlePaso1}</li>
+        <li>{t.kindlePaso2}</li>
+        <li>{t.kindlePaso3} <code class="token">{base}</code></li>
+        <li>{t.kindlePaso4} <code class="token">{k.token}</code></li>
+        <li>{t.kindlePaso5}</li>
+      </ol>
+      <button class="boton secundario" type="button" data-api="POST /api/kindle/nuevo-token" data-confirmar={t.confirmarToken} data-ok={t.tokenNuevo} data-recargar>
+        {t.generarToken}
+      </button>
+      <h3 class="seccion" style="margin-top:1.75rem">{t.descargarMano}</h3>
+      <p class="linea">
+        <a class="boton" data-astro-reload href={`/api/edicion.epub?tipo=dia&token=${k.token}`}>{t.edicionDia}</a>
+        <a class="boton secundario" data-astro-reload href={`/api/edicion.epub?tipo=semana&token=${k.token}`}>{t.deLaSemana}</a>
+        <a class="boton secundario" data-astro-reload href={`/api/edicion.epub?tipo=mes&token=${k.token}`}>{t.delMes}</a>
+      </p>
+    </section>
+    <section aria-labelledby="aj-cuenta-t" id="aj-cuenta">
+      <h2 class="seccion" id="aj-cuenta-t">{t.cuentaTitulo}</h2>
+      <p class="linea">
+        <a class="boton secundario" href={`/u/${user.username}`}>{t.verPerfil}</a>
+      </p>
+      <h3 class="subseccion">{t.exportarSubrayados}</h3>
+      <p class="tenue aclaracion">{t.exportarAyuda}</p>
+      <p class="linea"><a class="boton secundario" data-astro-reload href={`/api/subrayados/exportar?token=${k.token}`}>{t.exportarSubrayados}</a></p>
+      <form method="post" action="/api/auth/salir" data-astro-reload>
+        <button class="boton secundario" type="submit">{t.salir}</button>
+      </form>
+    </section>
+    </div>
+  </div>
+</Base>

@@ -1,0 +1,120 @@
+---
+import Retrato from "../../components/Retrato.astro";
+import Base from "../../layouts/Base.astro";
+import { api, contexto, dominio, fechaCorta } from "../../lib/api";
+import { cuenta, fmt } from "../../lib/i18n";
+
+const ctx = await contexto(Astro);
+const { user, t, idioma, locale } = ctx;
+if (!user) return Astro.redirect("/");
+const d = await api(Astro, `/api/articulo/${Number(Astro.params.id)}`);
+if (!d) return Astro.rewrite("/404");
+const a = d.article;
+const otros = d.recs.filter((r: any) => r.username !== user.username);
+const marcas = d.hls.map((h: any) => ({ text: h.text, mine: h.mine, name: h.name }));
+---
+<Base title={`${a.title} · Gacetín`} ctx={ctx} esqueleto="articulo">
+  <article class="lectura">
+    <p class="antetitulo">{a.feed_title}</p>
+    <h1>{a.title}</h1>
+    <p class="firma">
+      {a.author && `${t.por} ${a.author} · `}{fechaCorta(a.published, locale)} · <a href={a.link_utm ?? a.link} rel="noopener">{t.verOriginal}</a>
+    </p>
+    <p class="pista tenue">{t.pista}</p>
+    <div class="cuerpo" id="cuerpo" data-articulo={a.id} set:html={a.html} />
+    <p class="fin" aria-hidden="true">❦</p>
+    {
+      a.link && (
+        <p class="seguir-original">
+          <a class="boton" href={a.link_utm ?? a.link} rel="noopener">{fmt(t.leerEnOriginal, { x: a.feed_title ?? dominio(a.link) })}</a>
+          <span class="tenue">{t.leerEnOriginalNota}</span>
+        </p>
+      )
+    }
+  </article>
+
+  <aside class="cartas-director" aria-labelledby="cartas-titulo">
+    <header class="cartas-cab">
+      <h2 id="cartas-titulo">{t.cartas}</h2>
+      <p class="firma">{cuenta(idioma, d.recs.length, t.recomendacion)} · {cuenta(idioma, d.hls.length, t.subrayadoN)}</p>
+    </header>
+
+    <div class="cartas-cuerpo" id="lista-frases" data-subrayo={t.subrayo} data-nota={t.nota}>
+      {
+        otros.map((r: any) => (
+          <article class="carta-d">
+            <h3 class="con-retrato"><Retrato username={r.username} nombre={r.name} /><a href={`/u/${r.username}`}>{r.name}</a></h3>
+            {r.comment ? <p class="carta-texto">«{r.comment}»</p> : <p class="carta-texto tenue">{t.recomiendaSinComentario}</p>}
+          </article>
+        ))
+      }
+      {
+        d.hls.map((h: any) => (
+          <article class="carta-d">
+            <h3 class="con-retrato"><Retrato username={h.username} nombre={h.name} /><a href={`/u/${h.username}`}>{h.name}</a>{h.source === "kindle" && <span class="desde"> · {t.desdeKindle}</span>}</h3>
+            <p class="carta-texto">{t.subrayo} <mark>“{h.text}”</mark></p>
+            {h.note && <p class="carta-nota">{t.nota} {h.note}</p>}
+            {h.mine && (
+              <button class="enlace carta-borrar" type="button" data-api={`DELETE /api/subrayado/${h.id}`} data-recargar>
+                {t.borrar}
+              </button>
+            )}
+          </article>
+        ))
+      }
+      {!otros.length && !d.hls.length && <p class="carta-texto tenue" id="sin-frases">{t.nadieEscribio}</p>}
+
+      <article class="carta-d carta-tuya" id="tu-voz" data-articulo={a.id}>
+        {
+          d.mine ? (
+            <>
+              <h3 id="tu-voz-titulo" class="carta-tuya-cab">
+                <span class="sello">{t.loRecomiendas}</span>
+                <button
+                  class="boton secundario carta-quitar"
+                  type="button"
+                  data-api={`POST /api/articulo/${a.id}/no-recomendar`}
+                  data-recargar
+                >
+                  {t.quitarRecomendacion}
+                </button>
+              </h3>
+              {d.mine.comment ? <p class="carta-texto">«{d.mine.comment}»</p> : <p class="carta-texto tenue">{t.sinComentario}</p>}
+              <details class="desplegable">
+                <summary>{t.editarComentario}</summary>
+                <form data-astro-reload class="apilado" data-recomendar data-sello={t.loRecomiendas}>
+                  <label class="oculto-visual" for="comentario">{t.comentario}</label>
+                  <textarea id="comentario" name="comment" maxlength="280">{d.mine.comment}</textarea>
+                  <div><button class="boton" type="submit">{t.guardar}</button></div>
+                </form>
+              </details>
+            </>
+          ) : (
+            <>
+              <h3 id="tu-voz-titulo">{t.yTu}</h3>
+              <form data-astro-reload class="apilado" data-recomendar data-sello={t.loRecomiendas}>
+                <label class="oculto-visual" for="comentario">{t.porQueRecomiendas}</label>
+                <textarea id="comentario" name="comment" maxlength="280" placeholder={t.escribePorQue} />
+                <div><button class="boton" type="submit">{t.recomendar}</button></div>
+              </form>
+            </>
+          )
+        }
+      </article>
+    </div>
+  </aside>
+
+  <div id="barra-subrayado" class="barra-subrayado" popover="manual" role="toolbar" aria-label={t.subrayarSeleccion}>
+    <div class="barra-acciones">
+      <button type="button" data-accion="subrayar">{t.subrayar}</button>
+      <button type="button" data-accion="nota">{t.subrayarConNota}</button>
+    </div>
+    <form data-astro-reload class="barra-nota" hidden>
+      <label class="oculto-visual" for="barra-nota-texto">{t.tuNota}</label>
+      <input id="barra-nota-texto" type="text" maxlength="500" placeholder={t.tuNota} />
+      <button type="submit">{t.guardar}</button>
+    </form>
+    <p class="barra-estado" role="status"></p>
+  </div>
+  <script type="application/json" id="datos-subrayados" set:html={JSON.stringify(marcas).replace(/</g, "\\u003c")} />
+</Base>

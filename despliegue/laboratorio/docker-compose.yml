@@ -1,0 +1,120 @@
+# Gacetín distribuido en los cinco nodos del laboratorio.
+# En cada nodo:   docker compose --profile nodoN up -d      (N = 1…5, con el mismo .env en todos)
+#
+# Reparto (cada servicio crítico tiene una réplica en otro nodo):
+#   nodo 1  PostgreSQL · pasarela HTTP/1.1 :8080 · web :4321 · feeds sintéticos :8099
+#   nodo 2  lectores :50051                · fuentes (réplica B) :50052
+#   nodo 3  fuentes :50052                 · lectores (réplica B) :50051
+#   nodo 4  ediciones :50053
+#   nodo 5  imágenes :50054                · ediciones (réplica B) :50053
+#
+# Red del host: el tráfico HTTP/1.1 y gRPC (h2c, sin TLS) pasa por la interfaz de cada nodo, donde lo ve el agente.
+# Puertos auxiliares HTTP de cada servicio (salud y /admin/fallos): lectores 9051, fuentes 9052, ediciones 9053, imágenes 9054.
+name: gacetin-lab
+
+x-base: &base
+  image: gacetin-distribuido:latest
+  restart: unless-stopped
+  network_mode: host
+  environment: &entorno
+    DATABASE_URL: postgres://gacetin:${POSTGRES_PASSWORD}@${NODO1_IP}:5432/gacetin
+    ADMIN_TOKEN: ${ADMIN_TOKEN:-}
+    GRPC_REINTENTOS: ${GRPC_REINTENTOS:-2}
+    FALLO_HTTP_500: ${FALLO_HTTP_500:-0}
+    FALLO_GRPC: ${FALLO_GRPC:-0}
+    FALLO_GRPC_CODIGO: ${FALLO_GRPC_CODIGO:-UNAVAILABLE}
+    FALLO_LATENCIA_MS: ${FALLO_LATENCIA_MS:-0}
+    LIMITE_REGISTRO_IP: ${LIMITE_REGISTRO_IP:-10}
+    LIMITE_ENTRAR_IP: ${LIMITE_ENTRAR_IP:-30}
+    # Únicas direcciones internas que se pueden descargar: los feeds sintéticos de la carga.
+    GACETIN_HOSTS_INTERNOS: ${NODO1_IP}:8099
+    LECTORES_URLS: http://${NODO2_IP}:50051,http://${NODO3_IP}:50051
+    FUENTES_URLS: http://${NODO3_IP}:50052,http://${NODO2_IP}:50052
+    EDICIONES_URLS: http://${NODO4_IP}:50053,http://${NODO5_IP}:50053
+    IMAGENES_URLS: http://${NODO5_IP}:50054
+
+services:
+  # ---------- nodo 1 ----------
+  postgres:
+    image: postgres:17-alpine
+    profiles: ["nodo1"]
+    restart: unless-stopped
+    network_mode: host
+    environment:
+      POSTGRES_USER: gacetin
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: gacetin
+    command: postgres -c max_connections=300 -c listen_addresses=*
+    volumes:
+      - ./data/postgres:/var/lib/postgresql/data
+  pasarela:
+    <<: *base
+    profiles: ["nodo1"]
+    command: pasarela
+    environment:
+      <<: *entorno
+      NODO: nodo1
+      GACETIN_ADDR: 0.0.0.0:8080
+  web:
+    build: ../../web
+    profiles: ["nodo1"]
+    restart: unless-stopped
+    network_mode: host
+    environment:
+      API_URL: http://127.0.0.1:8080
+      # Dirección que ven los lectores en Ajustes; vacía, sale la interna.
+      GACETIN_PUBLIC_URL: ${GACETIN_PUBLIC_URL:-}
+  feeds:
+    <<: *base
+    profiles: ["nodo1"]
+    command: carga feeds --escuchar 0.0.0.0:8099 --feeds 40
+
+  # ---------- nodo 2 ----------
+  lectores-a:
+    <<: *base
+    profiles: ["nodo2"]
+    command: lectores
+    environment: { <<: *entorno, NODO: nodo2 }
+  fuentes-b:
+    <<: *base
+    profiles: ["nodo2"]
+    command: fuentes
+    environment: { <<: *entorno, NODO: nodo2 }
+
+  # ---------- nodo 3 ----------
+  fuentes-a:
+    <<: *base
+    profiles: ["nodo3"]
+    command: fuentes
+    environment: { <<: *entorno, NODO: nodo3 }
+  lectores-b:
+    <<: *base
+    profiles: ["nodo3"]
+    command: lectores
+    environment: { <<: *entorno, NODO: nodo3 }
+
+  # ---------- nodo 4 ----------
+  ediciones-a:
+    <<: *base
+    profiles: ["nodo4"]
+    command: ediciones
+    environment: { <<: *entorno, NODO: nodo4 }
+    volumes:
+      - cache-img:/cache
+
+  # ---------- nodo 5 ----------
+  imagenes:
+    <<: *base
+    profiles: ["nodo5"]
+    command: imagenes
+    environment: { <<: *entorno, NODO: nodo5 }
+    volumes:
+      - cache-img:/cache
+  ediciones-b:
+    <<: *base
+    profiles: ["nodo5"]
+    command: ediciones
+    environment: { <<: *entorno, NODO: nodo5 }
+
+volumes:
+  cache-img:

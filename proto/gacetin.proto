@@ -1,0 +1,114 @@
+// Contrato interno de Gacetín distribuido.
+// La pasarela (HTTP/1.1) traduce cada ruta /api/* a una llamada gRPC de uno de estos servicios.
+// Todas las llamadas viajan en claro (h2c) para que el agente de telemetría pueda decodificarlas.
+syntax = "proto3";
+package gacetin;
+
+// Lector autenticado. La pasarela lo obtiene con Lectores.Autenticar y lo adjunta a cada petición.
+message Usuario {
+  int64 id = 1;
+  string username = 2;
+  string display_name = 3;
+  string token = 4;
+  string bio = 5;
+  string tema = 6;
+  string idioma = 7;
+}
+
+// Petición común: parámetros de ruta y de consulta, cuerpo JSON y cuerpo binario (fotos).
+message Peticion {
+  Usuario usuario = 1;
+  map<string, string> parametros = 2;
+  string cuerpo_json = 3;
+  bytes binario = 4;
+  // IP del cliente original (límites de intentos)
+  string ip = 5;
+}
+
+// Respuesta en JSON con el mismo formato que la API HTTP.
+message Vista {
+  string json = 1;
+}
+
+// Respuesta binaria: EPUB, PDF, Markdown o imagen.
+message Archivo {
+  bytes datos = 1;
+  string tipo_mime = 2;
+  string nombre = 3;
+  string cache_control = 4;
+}
+
+message Credencial {
+  string token = 1;
+  string sesion = 2;
+}
+
+message PedidoImagenes {
+  repeated string urls = 1;
+  bool color = 2;
+}
+
+message Imagen {
+  string url = 1;
+  bytes datos = 2;
+}
+
+message Imagenes {
+  repeated Imagen imagenes = 1;
+}
+
+service Lectores {
+  rpc Autenticar(Credencial) returns (Usuario);
+  rpc Registrar(Peticion) returns (Vista);
+  rpc Entrar(Peticion) returns (Vista);
+  rpc Salir(Peticion) returns (Vista);
+  rpc Yo(Peticion) returns (Vista);
+  rpc Ajustes(Peticion) returns (Vista);
+  rpc Portada(Peticion) returns (Vista);
+  rpc Articulo(Peticion) returns (Vista);
+  rpc ArticuloPorTitulo(Peticion) returns (Vista);
+  rpc Recomendar(Peticion) returns (Vista);
+  rpc NoRecomendar(Peticion) returns (Vista);
+  rpc RecomendarKindle(Peticion) returns (Vista);
+  rpc NoRecomendarKindle(Peticion) returns (Vista);
+  rpc Subrayar(Peticion) returns (Vista);
+  rpc BorrarSubrayado(Peticion) returns (Vista);
+  rpc SubrayadosKindle(Peticion) returns (Vista);
+  rpc ExportarSubrayados(Peticion) returns (Archivo);
+  rpc Actividad(Peticion) returns (Vista);
+  rpc ListarLectores(Peticion) returns (Vista);
+  rpc Seguir(Peticion) returns (Vista);
+  rpc Dejar(Peticion) returns (Vista);
+  rpc Perfil(Peticion) returns (Vista);
+  rpc EditarPerfil(Peticion) returns (Vista);
+  rpc Kindle(Peticion) returns (Vista);
+  rpc NuevoToken(Peticion) returns (Vista);
+  rpc Plan(Peticion) returns (Vista);
+  rpc GuardarEnvio(Peticion) returns (Vista);
+  rpc PedirCodigoPdf(Peticion) returns (Vista);
+  rpc ConfirmarCorreoPdf(Peticion) returns (Vista);
+  rpc GuardarPdf(Peticion) returns (Vista);
+}
+
+service Fuentes {
+  rpc Listar(Peticion) returns (Vista);
+  rpc Anadir(Peticion) returns (Vista);
+  rpc Importar(Peticion) returns (Vista);
+  rpc Seguir(Peticion) returns (Vista);
+  rpc Quitar(Peticion) returns (Vista);
+  rpc Filtros(Peticion) returns (Vista);
+}
+
+service Ediciones {
+  rpc Epub(Peticion) returns (Archivo);
+  rpc Pdf(Peticion) returns (Archivo);
+  rpc ProbarEnvio(Peticion) returns (Vista);
+  rpc ProbarPdf(Peticion) returns (Vista);
+}
+
+service ImagenesService {
+  rpc Obtener(PedidoImagenes) returns (Imagenes);
+  rpc SubirAvatar(Peticion) returns (Vista);
+  rpc BorrarAvatar(Peticion) returns (Vista);
+  rpc VerAvatar(Peticion) returns (Archivo);
+}

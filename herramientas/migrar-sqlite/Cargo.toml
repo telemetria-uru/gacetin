@@ -1,0 +1,11 @@
+[package]
+name = "migrar-sqlite"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+nucleo.workspace = true
+tokio.workspace = true
+anyhow.workspace = true
+tracing.workspace = true
+sqlx = { version = "0.8", default-features = false, features = ["postgres", "sqlite", "runtime-tokio"] }

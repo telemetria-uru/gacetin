@@ -1,0 +1,30 @@
+---
+/** 404. Sin sesión: página propia en azul (el calcetín perdido). Con sesión: la del periódico elegido. */
+import Base from "../layouts/Base.astro";
+import { contexto } from "../lib/api";
+import "../styles/acceso.css";
+
+const ctx = await contexto(Astro);
+const { user, t } = ctx;
+Astro.response.status = 404;
+---
+<Base title={`${t.noSalio} · Gacetín`} ctx={ctx} marketing={!user} sinPie={!user}>
+  {user ? (
+    <div class="lectura" style="text-align:center; padding-block:3rem">
+      <p class="antetitulo">{t.feDeErratas}</p>
+      <h1>{t.noSalio}</h1>
+      <p class="tenue">{t.puedeQue}</p>
+      <p><a class="boton" href="/">{t.volverPortada}</a></p>
+    </div>
+  ) : (
+    <div class="acceso perdido">
+      <p class="perdido-cifra" aria-hidden="true">
+        <span>4</span><img src="/icono.svg" width="160" height="160" alt="" /><span>4</span>
+      </p>
+      <p class="acceso-lema">{t.feDeErratas}</p>
+      <h1>{t.noSalio}</h1>
+      <p class="perdido-texto">{t.puedeQue}</p>
+      <a class="perdido-boton" href="/">{t.volverPortada}</a>
+    </div>
+  )}
+</Base>

@@ -1,0 +1,136 @@
+---
+import Base from "../../layouts/Base.astro";
+import { api, contexto, fechaCorta } from "../../lib/api";
+import { fmt } from "../../lib/i18n";
+import "../../styles/perfil.css";
+import Retrato from "../../components/Retrato.astro";
+
+const ctx = await contexto(Astro);
+const { user, t, idioma, locale } = ctx;
+if (!user) return Astro.redirect("/");
+const p = await api(Astro, `/api/u/${encodeURIComponent(Astro.params.username ?? "")}`);
+if (!p) return Astro.rewrite("/404");
+---
+<Base title={`${p.display_name} · Gacetín`} ctx={ctx}>
+  <div class="portada">
+    <section>
+      <header class="columnista">
+        <Retrato username={p.username} nombre={p.display_name} src={p.avatar ?? null} tam="grande" />
+        <div class="columnista-texto">
+          <p class="firma">@{p.username} · {t.perfilKicker}</p>
+          <h1 class="perfil-nombre">{p.display_name}</h1>
+          {p.bio && <p class="columnista-bio">«{p.bio}»</p>}
+        </div>
+        <div class="columnista-acciones">
+          {
+            p.es_yo ? (
+              <button class="boton secundario" type="button" command="show-modal" commandfor="dialogo-perfil">{t.editarPerfilBoton}</button>
+            ) : p.sigo ? (
+              <button class="boton secundario" type="button" data-api={`POST /api/dejar/${p.username}`} data-recargar>{t.siguiendoDejar}</button>
+            ) : (
+              <button class="boton" type="button" data-api={`POST /api/seguir/${p.username}`} data-ok={fmt(t.ahoraSigues, { x: p.display_name })} data-recargar>{t.seguir}</button>
+            )
+          }
+        </div>
+      </header>
+      <dl class="cifras">
+        <div><dt>{t.statSeguidores}</dt><dd>{p.seguidores}</dd></div>
+        <div><dt>{t.statSigue}</dt><dd>{p.siguiendo}</dd></div>
+        <div><dt>{t.statRecomendados}</dt><dd>{p.recs.length}</dd></div>
+        <div><dt>{t.statSubrayados}</dt><dd>{p.hls.length}</dd></div>
+        <div><dt>{t.statFuentes}</dt><dd>{p.lee.length}</dd></div>
+      </dl>
+      {
+        p.es_yo ? (
+          <>
+            <dialog id="dialogo-perfil" class="dialogo-perfil" aria-labelledby="dialogo-perfil-t" closedby="any">
+              <h1 id="dialogo-perfil-t">{t.editarPerfilBoton}</h1>
+              <div class="foto-editor">
+                <Retrato username={p.username} nombre={p.display_name} src={p.avatar ?? null} tam="grande" />
+                <div class="foto-acciones">
+                  <p class="foto-t">{t.fotoPerfil}</p>
+                  <label class="boton secundario subir-foto">
+                    {t.cambiarFoto}
+                    <input type="file" accept="image/jpeg,image/png,image/webp" id="input-foto" class="visualmente-oculto" />
+                  </label>
+                  <button class="boton secundario" type="button" id="quitar-foto" hidden={!p.avatar}>{t.quitarFoto}</button>
+                  <p class="tenue foto-ayuda">{t.fotoAyuda}</p>
+                </div>
+              </div>
+              <section class="encuadre" id="encuadre" aria-labelledby="encuadre-t" hidden>
+                <h2 class="foto-t" id="encuadre-t">{t.encuadreTitulo}</h2>
+                <p class="tenue foto-ayuda" id="encuadre-ayuda">{t.encuadreAyuda}</p>
+                <div class="encuadre-marco" id="encuadre-marco" tabindex="0" role="application" aria-label={t.encuadreTitulo} aria-describedby="encuadre-ayuda">
+                  <img id="encuadre-img" alt="" draggable="false" />
+                </div>
+                <label class="encuadre-zoom">{t.encuadreZoom}
+                  <input type="range" id="encuadre-zoom" min="1" max="4" step="0.01" value="1" />
+                </label>
+                <div class="dialogo-botones">
+                  <button class="boton secundario" type="button" id="encuadre-cancelar">{t.cancelarDialogo}</button>
+                  <button class="boton" type="button" id="encuadre-usar">{t.usarFoto}</button>
+                </div>
+              </section>
+              <form data-astro-reload class="apilado" id="editar-perfil">
+                <label>{t.nombreVisible} <input type="text" name="display_name" value={p.display_name} required maxlength="60" autofocus /></label>
+                <label>{t.bio} <textarea name="bio" maxlength="280" rows="3">{p.bio}</textarea></label>
+                <div class="dialogo-botones">
+                  <button class="boton secundario" type="button" command="close" commandfor="dialogo-perfil">{t.cancelarDialogo}</button>
+                  <button class="boton" type="submit">{t.guardar}</button>
+                </div>
+              </form>
+            </dialog>
+          </>
+        ) : null
+      }
+
+      <h2 class="seccion" style="margin-top:2rem">{t.recomienda}</h2>
+      {
+        p.recs.length ? (
+          <div class="columnas cascada">
+            {p.recs.map((a: any) => (
+              <article class="nota">
+                <p class="firma">{a.feed} · {fechaCorta(a.when, locale)}</p>
+                <h3><a href={`/articulo/${a.id}`}>{a.title}</a></h3>
+                {a.comment && <p class="cita">{a.comment}</p>}
+              </article>
+            ))}
+          </div>
+        ) : (
+          <p class="tenue">{t.nadaRecomendado}</p>
+        )
+      }
+
+      <h2 class="seccion" style="margin-top:2rem">{t.subrayados}</h2>
+      {
+        p.hls.length ? (
+          <ul class="frases">
+            {p.hls.map((h: any) => (
+              <li class="aparece">
+                <blockquote class="frase"><p><mark>{h.text}</mark></p></blockquote>
+                {h.note && <p class="nota-lector">{h.note}</p>}
+                <p class="firma">{t.en} <a href={`/articulo/${h.id}`}>{h.title}</a></p>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p class="tenue">{t.sinSubrayados}</p>
+        )
+      }
+    </section>
+    <aside>
+      <section class="recuadro">
+        <h2 class="seccion">{t.lee}</h2>
+        {
+          p.lee.length ? (
+            <ul class="cascada">
+              {p.lee.map((f: any) => <li>{f.site_url ? <a href={f.site_url} rel="noopener">{f.title}</a> : f.title}</li>)}
+            </ul>
+          ) : (
+            <p class="tenue">{t.sinFuentesPerfil}</p>
+          )
+        }
+      </section>
+    </aside>
+  </div>
+</Base>

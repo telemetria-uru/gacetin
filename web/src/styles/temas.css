@@ -1,0 +1,29 @@
+
+
+/* ---- Ajustes ---- */
+.ajustes { display: grid; gap: 3.5rem; max-width: 62rem; }
+.ajustes .aclaracion { margin: 0.9rem 0 1.5rem; }
+.ajustes > section > .seccion { margin-bottom: 0.5rem; }
+.temas {
+  display: grid; gap: 1.75rem 1.5rem; grid-template-columns: 1fr;
+  max-width: 44rem;
+}
+@media (width >= 34rem) {
+  .temas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.tema-tarjeta {
+  display: grid; gap: 1.1rem; align-content: start; cursor: pointer; padding: 1.1rem;
+  border: 1px solid color-mix(in srgb, currentColor 25%, transparent); color: var(--tinta);
+}
+.tema-tarjeta:has(input:checked) { outline: 3px solid var(--acento); outline-offset: 3px; }
+.tema-tarjeta:has(input:focus-visible) { outline: 3px solid var(--acento); outline-offset: 5px; }
+.tema-tarjeta:hover { border-color: var(--acento); }
+.tema-muestra { display: block; inline-size: 100%; block-size: auto; aspect-ratio: 8 / 5; object-fit: cover; border: 1px solid var(--regla); }
+.tema-texto { display: grid; gap: 0.45rem; font-size: 0.92rem; line-height: 1.45; padding-inline: 0.2rem; }
+.tema-texto strong { font-family: var(--f-etiqueta); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; }
+.ajustes select {
+  font: inherit; font-family: var(--f-texto); font-size: 1rem; color: var(--tinta); background: var(--papel);
+  border: 1px solid var(--regla); padding: 0.55rem 0.7rem; border-radius: 0; min-inline-size: 14rem;
+}
+.ajustes .pasos { margin-block: 1.25rem; }
+.ajustes .pasos li { margin-bottom: 0.7rem; }

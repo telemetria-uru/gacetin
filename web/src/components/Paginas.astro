@@ -1,0 +1,27 @@
+---
+// Paginación de estilo periódico: «← Anteriores · Página 2 de 5 · Siguientes →»
+import { fmt, type Textos } from "../lib/i18n";
+interface Props {
+  pagina: number;
+  paginas: number;
+  total: number;
+  etiqueta: string;
+  t: Textos;
+}
+const { pagina, paginas, total, etiqueta, t } = Astro.props;
+const enlace = (n: number) => {
+  const u = new URL(Astro.url);
+  if (n <= 1) u.searchParams.delete("pagina");
+  else u.searchParams.set("pagina", String(n));
+  return u.pathname + u.search;
+};
+---
+{
+  paginas > 1 && (
+    <nav class="paginas" aria-label={etiqueta}>
+      {pagina > 1 ? <a href={enlace(pagina - 1)} rel="prev">{t.anteriores}</a> : <span aria-hidden="true" />}
+      <span class="firma">{fmt(t.pagina, { a: pagina, b: paginas })} · {total}</span>
+      {pagina < paginas ? <a href={enlace(pagina + 1)} rel="next">{t.siguientes}</a> : <span aria-hidden="true" />}
+    </nav>
+  )
+}
