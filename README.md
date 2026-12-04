@@ -18,11 +18,30 @@ entra lo que escriben las fuentes que cada persona elige.
 > telemetría. Las figuras de abajo son la interfaz del producto, con una edición de muestra. No es el Gacetín de
 > producción.
 
-![Portada en el navegador: la edición del día, con la noticia principal y lo que recomiendan otros lectores](web/public/landing/foto-portatil.webp)
+El mismo día, cuatro temas.
 
-| Tema clásico | Tema noir |
-|---|---|
-| ![Portada con titular en negro sobre papel y la columna de recomendaciones](web/public/landing/web-clasico.webp) | ![La misma portada en el tema noir, con la cabecera en rojo y el titular en mayúsculas](web/public/landing/web-noir.webp) |
+<table>
+<tr>
+<td width="50%" valign="top">
+<strong>Clásico</strong><br>
+<img src="web/public/landing/web-clasico.webp" alt="Portada clásica: titular en negro sobre papel y la columna de recomendaciones">
+</td>
+<td width="50%" valign="top">
+<strong>Noir</strong><br>
+<img src="web/public/landing/web-noir.webp" alt="Portada noir: cabecera en rojo y titular en mayúsculas">
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<strong>Punk</strong><br>
+<img src="web/public/landing/web-punk.webp" alt="Portada punk: el nombre recortado en papeles de colores y las recomendaciones como notas pegadas">
+</td>
+<td width="50%" valign="top">
+<strong>Contemporáneo</strong><br>
+<img src="web/public/landing/web-contemporaneo.webp" alt="Portada contemporánea: la noticia destacada sobre azul y la lista de lo último">
+</td>
+</tr>
+</table>
 
 ## Características
 
@@ -49,17 +68,13 @@ entra lo que escriben las fuentes que cada persona elige.
 ![El navegador y el Kindle llegan a la pasarela. Ella reparte cada petición entre lectores, fuentes, ediciones e imágenes, y todos guardan el estado en PostgreSQL](docs/diagramas/arquitectura.svg)
 
 1. La **pasarela** es la única puerta HTTP/1.1. Conserva las rutas `/api/*` que ya usaban la web y el Kindle.
-2. **Lectores** guarda cuentas, sesiones, la portada, los artículos, los subrayados y el plan.
+2. **Lectores** guarda cuentas, sesiones, la portada, los artículos y los subrayados.
 3. **Fuentes** da de alta los feeds y los refresca. Si hay varias réplicas, se reparten los lotes sin pisarse.
 4. **Ediciones** arma el EPUB y el PDF. **Imágenes** guarda las fotos de los artículos y los retratos.
 
 El contrato está en [`proto/gacetin.proto`](proto/gacetin.proto). El gRPC interno viaja en claro para que el agente
 de telemetría pueda leer las peticiones. El detalle de fallos, réplicas y del generador de carga está en
 [DISTRIBUIDO.md](DISTRIBUIDO.md).
-
-### La edición que viaja
-
-![Edición diaria en un lector de tinta electrónica](web/public/landing/foto-tablet-kindle.webp)
 
 ## Inicio rápido
 
