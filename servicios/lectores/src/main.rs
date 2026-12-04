@@ -1,5 +1,5 @@
 //! Servicio de lectores: cuentas y sesiones, portada, artículos, recomendaciones, subrayados,
-//! lectores que se siguen y plan de pago. Es el dueño de la identidad: la pasarela le pide
+//! lectores que se siguen. Es el dueño de la identidad: la pasarela le pide
 //! `Autenticar` en cada petición y adjunta el usuario a las llamadas a los demás servicios.
 mod plan;
 
@@ -66,10 +66,6 @@ rpcs! {
     kindle => kindle,
     nuevo_token => nuevo_token,
     plan => plan::estado,
-    checkout => plan::checkout,
-    ver_pago => plan::ver_pago,
-    confirmar_pago => plan::confirmar,
-    cancelar_plan => plan::cancelar,
     guardar_envio => plan::guardar_envio,
     pedir_codigo_pdf => plan::pedir_codigo,
     confirmar_correo_pdf => plan::confirmar_correo,
@@ -91,7 +87,7 @@ async fn autenticar(st: &Estado, c: Credencial) -> ApiResult<Usuario> {
     let user = if !c.token.is_empty() {
         sqlx::query_as::<_, User>(&format!("SELECT {USER_COLS} FROM users WHERE token = $1")).bind(&c.token).fetch_optional(&st.db).await?
     } else if !c.sesion.is_empty() {
-        let cols = USER_COLS.replace("id, ", "u.id, ").replace("plan", "u.plan");
+        let cols = USER_COLS.replace("id, ", "u.id, ");
         sqlx::query_as::<_, User>(&format!("SELECT {cols} FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.id = $1"))
             .bind(&c.sesion)
             .fetch_optional(&st.db)
@@ -217,9 +213,6 @@ async fn ajustes(st: &Estado, p: Peticion) -> R {
         sqlx::query("UPDATE users SET tema = $1 WHERE id = $2").bind(t).bind(user.id).execute(&st.db).await?;
     }
     if a.edicion_ampliada.is_some() || a.palabras_silenciadas.is_some() {
-        if !user.es_pro() {
-            return Err(err(StatusCode::PAYMENT_REQUIRED, "Esta opción es del plan de pago"));
-        }
         if let Some(v) = a.edicion_ampliada {
             sqlx::query("UPDATE users SET edicion_ampliada = $1 WHERE id = $2").bind(v as i64).bind(user.id).execute(&st.db).await?;
         }
@@ -459,12 +452,9 @@ async fn subrayados_kindle(st: &Estado, p: Peticion) -> R {
     Ok(json!({"guardados": saved, "sin_articulo": unmatched}))
 }
 
-/// Subrayados y notas del lector en Markdown, agrupados por artículo (plan de pago).
+/// Subrayados y notas del lector en Markdown, agrupados por artículo.
 async fn exportar_subrayados(st: &Estado, p: Peticion) -> ApiResult<(Vec<u8>, String)> {
     let user = p.usuario()?;
-    if !user.es_pro() {
-        return Err(err(StatusCode::PAYMENT_REQUIRED, "Exportar subrayados es del plan de pago"));
-    }
     let rows = sqlx::query(
         "SELECT a.id, a.title, a.link, a.author, f.title AS feed, h.text, h.note, h.created
          FROM highlights h JOIN articles a ON a.id = h.article_id JOIN feeds f ON f.id = a.feed_id
@@ -526,8 +516,7 @@ async fn lectores(st: &Estado, p: Peticion) -> R {
         "SELECT u.username, u.display_name, u.bio,
                 EXISTS(SELECT 1 FROM follows WHERE follower_id = $1 AND followee_id = u.id)::int::int8 AS sigo,
                 (SELECT COUNT(*) FROM recommendations WHERE user_id = u.id) AS recs,
-                (SELECT COUNT(*) FROM follows WHERE followee_id = u.id) AS seguidores,
-                (u.plan = 'pro' AND (u.plan_hasta IS NULL OR u.plan_hasta > ahora_txt()))::int::int8 AS pro
+                (SELECT COUNT(*) FROM follows WHERE followee_id = u.id) AS seguidores
          FROM users u WHERE u.id != $1 ORDER BY sigo DESC, seguidores DESC, u.display_name",
     )
     .bind(user.id)
@@ -540,8 +529,7 @@ async fn lectores(st: &Estado, p: Peticion) -> R {
         .filter(|r| coincide(&terms, &format!("{} {} {}", txt(r, "display_name"), txt(r, "username"), txt(r, "bio"))))
         .map(|r| {
             json!({"username": txt(r, "username"), "display_name": txt(r, "display_name"), "bio": txt(r, "bio"),
-                   "sigo": n(r, "sigo") != 0, "recs": n(r, "recs"), "seguidores": n(r, "seguidores"),
-                   "pro": nucleo::cobro_activo() && n(r, "pro") == 1})
+                   "sigo": n(r, "sigo") != 0, "recs": n(r, "recs"), "seguidores": n(r, "seguidores")})
         })
         .collect();
     match p.param("pagina").and_then(|v| v.parse::<usize>().ok()) {
@@ -576,7 +564,7 @@ async fn dejar(st: &Estado, p: Peticion) -> R {
 async fn perfil(st: &Estado, p: Peticion) -> R {
     let user = p.usuario()?;
     let u = p.param("username").unwrap_or_default();
-    let fila = sqlx::query("SELECT u.id, u.username, u.display_name, u.bio, u.avatar_v, (u.plan = 'pro' AND (u.plan_hasta IS NULL OR u.plan_hasta > ahora_txt()))::int::int8 AS pro FROM users u WHERE u.username = $1")
+    let fila = sqlx::query("SELECT u.id, u.username, u.display_name, u.bio, u.avatar_v FROM users u WHERE u.username = $1")
         .bind(u)
         .fetch_optional(&st.db)
         .await?
@@ -619,7 +607,6 @@ async fn perfil(st: &Estado, p: Peticion) -> R {
     Ok(json!({
         "username": txt(&fila, "username"), "display_name": txt(&fila, "display_name"), "bio": txt(&fila, "bio"),
         "avatar": if n(&fila, "avatar_v") > 0 { Some(format!("/api/avatar/{}?v={}", txt(&fila, "username"), n(&fila, "avatar_v"))) } else { None },
-        "pro": nucleo::cobro_activo() && n(&fila, "pro") == 1,
         "es_yo": pid == user.id, "sigo": sigo, "seguidores": seguidores, "siguiendo": siguiendo,
         "recs": recs, "hls": hls, "lee": lee,
     }))

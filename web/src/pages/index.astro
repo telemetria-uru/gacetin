@@ -7,7 +7,6 @@ import Base from "../layouts/Base.astro";
 import { api, contexto } from "../lib/api";
 import Cabecera from "../components/CabeceraLanding.astro";
 import IconoDestacado from "../components/IconoDestacado.astro";
-import { TEXTOS_PLUS } from "../lib/landing-plus";
 import "../styles/landing.css";
 
 const ctx = await contexto(Astro);
@@ -27,13 +26,12 @@ const pasos = [
 ];
 
 
-const x = TEXTOS_PLUS[ctx.idioma] ?? TEXTOS_PLUS.es;
 ---
 <Base title="Gacetín" ctx={ctx} esqueleto={user ? "portada" : "lista"} descripcion={t.metaDescripcion} indexar={!user} marketing={!user}>
   {
     !user && (
       <div class="lpx">
-        <Cabecera t={t} planes={x.nav} />
+        <Cabecera t={t} />
 
         <section class="lpx-hero" aria-labelledby="lpx-hero-title">
           <div class="lpx-hero-card">
@@ -77,7 +75,7 @@ const x = TEXTOS_PLUS[ctx.idioma] ?? TEXTOS_PLUS.es;
               <h2 id="lpx-porque-h">{t.landingContrasteTitulo}</h2>
               <p>{t.landingContrasteAntes}</p>
               <p>{t.landingContrasteDespues}</p>
-              <a class="lpx-btn lpx-btn--azul" href="/planes">{x.nav} <span aria-hidden="true">→</span></a>
+              <a class="lpx-btn lpx-btn--azul" href="/entrar?nuevo">{t.heroCta} <span aria-hidden="true">→</span></a>
             </div>
             <div class="lpx-figura">
               <span class="lpx-ficha" aria-hidden="true"></span>
@@ -100,6 +98,20 @@ const x = TEXTOS_PLUS[ctx.idioma] ?? TEXTOS_PLUS.es;
                 </li>
               ))}
             </ul>
+          </div>
+        </section>
+
+        <section class="lpx-faq" id="faq" aria-labelledby="lpx-faq-h">
+          <div class="lpx-wrap lpx-faq-layout">
+            <h2 id="lpx-faq-h">{t.landingFaqTitulo}</h2>
+            <div class="lpx-faq-list">
+              {t.landingFaq.map((item) => (
+                <details class="lpx-faq-item">
+                  <summary>{item.p}</summary>
+                  <p>{item.r}</p>
+                </details>
+              ))}
+            </div>
           </div>
         </section>
 

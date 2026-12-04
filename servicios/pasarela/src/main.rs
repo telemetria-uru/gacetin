@@ -243,12 +243,8 @@ fn router(gw: Gw) -> Router {
         .route("/api/subrayados/exportar", get(archivo!(lectores, exportar_subrayados, true, LECTURA)))
         .route("/api/kindle", get(vista!(lectores, kindle, true, LECTURA)))
         .route("/api/kindle/nuevo-token", post(vista!(lectores, nuevo_token, true, ESCRITURA)))
-        // ---- plan, envíos y PDF por correo ----
+        // ---- envíos y PDF por correo ----
         .route("/api/plan", get(vista!(lectores, plan, true, LECTURA)))
-        .route("/api/plan/checkout", post(vista!(lectores, checkout, true, ESCRITURA)))
-        .route("/api/plan/pago/{id}", get(vista!(lectores, ver_pago, true, LECTURA)))
-        .route("/api/plan/pago/{id}/confirmar", post(vista!(lectores, confirmar_pago, true, ESCRITURA)))
-        .route("/api/plan/cancelar", post(vista!(lectores, cancelar_plan, true, ESCRITURA)))
         .route("/api/envio", post(vista!(lectores, guardar_envio, true, ESCRITURA)))
         .route("/api/envio/probar", post(vista!(ediciones, probar_envio, true, LENTA_ESCRITURA)))
         .route("/api/pdf", post(vista!(lectores, guardar_pdf, true, ESCRITURA)))

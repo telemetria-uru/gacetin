@@ -16,7 +16,7 @@ CREATE TABLE IF NOT EXISTS users (
   id BIGSERIAL PRIMARY KEY, username TEXT UNIQUE NOT NULL, display_name TEXT NOT NULL,
   pw_hash TEXT NOT NULL, salt TEXT NOT NULL, token TEXT UNIQUE NOT NULL, bio TEXT DEFAULT '',
   created TEXT DEFAULT ahora_txt(),
-  tema TEXT DEFAULT 'clasico', idioma TEXT DEFAULT 'es', plan TEXT DEFAULT 'gratis', plan_hasta TEXT,
+  tema TEXT DEFAULT 'clasico', idioma TEXT DEFAULT 'es',
   kindle_email TEXT DEFAULT '', envio_activo BIGINT DEFAULT 0, envio_hora BIGINT DEFAULT 6, envio_tipo TEXT DEFAULT 'dia',
   ultimo_envio TEXT, envio_error TEXT, edicion_amigos BIGINT DEFAULT 1, edicion_ampliada BIGINT DEFAULT 0,
   palabras_silenciadas TEXT DEFAULT '', avatar_v BIGINT DEFAULT 0,
@@ -56,10 +56,6 @@ CREATE TABLE IF NOT EXISTS highlights (
   article_id BIGINT NOT NULL REFERENCES articles(id) ON DELETE CASCADE,
   text TEXT NOT NULL, note TEXT DEFAULT '', source TEXT DEFAULT 'web',
   created TEXT DEFAULT ahora_txt(), UNIQUE (user_id, article_id, text));
-CREATE TABLE IF NOT EXISTS pagos (
-  id TEXT PRIMARY KEY, user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-  periodo TEXT NOT NULL, monto_centavos BIGINT NOT NULL, estado TEXT NOT NULL DEFAULT 'pendiente',
-  tarjeta_ultimos4 TEXT, creado TEXT DEFAULT ahora_txt(), pagado TEXT);
 CREATE TABLE IF NOT EXISTS reads (
   user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   article_id BIGINT NOT NULL REFERENCES articles(id) ON DELETE CASCADE,
@@ -71,6 +67,9 @@ CREATE TABLE IF NOT EXISTS avatares (
 ALTER TABLE feeds ADD COLUMN IF NOT EXISTS ultimo_nodo TEXT;
 CREATE TABLE IF NOT EXISTS limites (
   clave TEXT PRIMARY KEY, cuenta BIGINT NOT NULL, desde TIMESTAMPTZ NOT NULL);
+DROP TABLE IF EXISTS pagos;
+ALTER TABLE users DROP COLUMN IF EXISTS plan;
+ALTER TABLE users DROP COLUMN IF EXISTS plan_hasta;
 "#;
 
 /// Identificador del candado consultivo con el que solo una réplica aplica el esquema a la vez.

@@ -1,18 +1,16 @@
 ---
 import Cabecera from "../components/CabeceraLanding.astro";
 import Base from "../layouts/Base.astro";
-import { TEXTOS_PLUS } from "../lib/landing-plus";
 import { contexto } from "../lib/api";
 import "../styles/landing.css";
 const ctx = await contexto(Astro);
 const { t } = ctx;
 // Dirección donde los autores piden la retirada de su sitio (se configura con CONTACTO_AUTORES)
 const contacto = process.env.CONTACTO_AUTORES ?? "";
-const planesNav = (TEXTOS_PLUS[ctx.idioma] ?? TEXTOS_PLUS.es).nav;
 ---
 <Base title={`${t.autoresEnlace} · Gacetín`} ctx={ctx} descripcion="Qué hace Gacetín con los blogs que lee, cómo ver las visitas que te enviamos y cómo pedir que tu sitio no aparezca." indexar={true} marketing>
   <div class="lpx">
-    <Cabecera t={ctx.t} planes={planesNav} />
+    <Cabecera t={ctx.t} />
   <article class="legal lpx-doc">
     <h1>{t.autoresEnlace}</h1>
     <p>Gacetín es un lector de feeds RSS. Tu blog nos importa porque sin tu trabajo no habría nada que leer.</p>

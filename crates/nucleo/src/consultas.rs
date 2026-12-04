@@ -58,18 +58,15 @@ pub fn limpiar_palabras(texto: &str) -> Vec<String> {
     v
 }
 
-/// Palabras silenciadas del usuario (solo cuentan mientras tenga el plan de pago).
+/// Palabras silenciadas del usuario.
 async fn palabras_activas(pool: &PgPool, uid: i64) -> Vec<String> {
-    let fila = sqlx::query("SELECT palabras_silenciadas, (plan = 'pro' AND (plan_hasta IS NULL OR plan_hasta > ahora_txt()))::int::int8 AS pro FROM users WHERE id = $1")
+    let fila = sqlx::query("SELECT palabras_silenciadas FROM users WHERE id = $1")
         .bind(uid)
         .fetch_optional(pool)
         .await
         .ok()
         .flatten();
     let Some(f) = fila else { return vec![] };
-    if crate::cobro_activo() && n(&f, "pro") != 1 {
-        return vec![];
-    }
     limpiar_palabras(&txt(&f, "palabras_silenciadas"))
 }
 
@@ -193,7 +190,7 @@ pub async fn datos_edicion(pool: &PgPool, user: &User, tipo: &str, dias: Option<
     };
     let dias = dias.unwrap_or(dias_tipo).clamp(1, 31);
     let ampliada: i64 = sqlx::query_scalar("SELECT COALESCE(edicion_ampliada, 0) FROM users WHERE id = $1").bind(user.id).fetch_one(pool).await?;
-    let limite = if ampliada == 1 && user.es_pro() { (limite * 2).min(TOPE_KINDLE as i64) } else { limite };
+    let limite = if ampliada == 1 { (limite * 2).min(TOPE_KINDLE as i64) } else { limite };
     let articles = own_articles(pool, user.id, dias, limite).await?;
     let con_amigos: i64 = sqlx::query_scalar("SELECT COALESCE(edicion_amigos, 1) FROM users WHERE id = $1").bind(user.id).fetch_one(pool).await?;
     let friends: Vec<Item> =

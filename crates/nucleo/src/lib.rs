@@ -55,11 +55,6 @@ pub fn nodo() -> String {
     })
 }
 
-/// Con el cobro apagado (`GACETIN_COBRO` distinto de 1) todas las funciones de pago quedan abiertas.
-pub fn cobro_activo() -> bool {
-    std::env::var("GACETIN_COBRO").as_deref() == Ok("1")
-}
-
 /// Error con el formato de la API: {"detail": "..."}. El tercer campo es un código corto para los
 /// formularios sin JavaScript (la pasarela redirige a «/?error=código»).
 #[derive(Debug)]
@@ -169,15 +164,10 @@ pub struct User {
     pub bio: Option<String>,
     pub tema: Option<String>,
     pub idioma: Option<String>,
-    /// 1 si el plan de pago está vigente.
-    pub pro: Option<i64>,
 }
 
 impl User {
-    pub fn es_pro(&self) -> bool {
-        !cobro_activo() || self.pro == Some(1)
-    }
-    /// Los temas son gratis: vale el que haya elegido, tenga el plan que tenga.
+    /// Vale el tema que haya elegido.
     pub fn tema(&self) -> &str {
         self.tema.as_deref().filter(|t| epub::TEMAS.contains(t)).unwrap_or("clasico")
     }
@@ -196,7 +186,6 @@ impl From<rpc::Usuario> for User {
             bio: Some(u.bio),
             tema: Some(u.tema),
             idioma: Some(u.idioma),
-            pro: Some(u.pro as i64),
         }
     }
 }
@@ -211,14 +200,12 @@ impl From<&User> for rpc::Usuario {
             bio: u.bio.clone().unwrap_or_default(),
             tema: u.tema.clone().unwrap_or_default(),
             idioma: u.idioma.clone().unwrap_or_default(),
-            pro: u.pro == Some(1),
         }
     }
 }
 
-/// Columnas del usuario con el plan calculado en el momento.
-pub const USER_COLS: &str =
-    "id, username, display_name, token, bio, tema, idioma, (plan = 'pro' AND (plan_hasta IS NULL OR plan_hasta > ahora_txt()))::int::int8 AS pro";
+/// Columnas del usuario que viajan en cada petición.
+pub const USER_COLS: &str = "id, username, display_name, token, bio, tema, idioma";
 
 /// Lectura cómoda de una petición gRPC.
 pub trait PeticionExt {

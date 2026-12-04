@@ -171,12 +171,7 @@ document.addEventListener("click", async (e) => {
   const [method, path] = b.dataset.api.split(" ");
   b.disabled = true;
   try {
-    const r = await api(method, path, b.dataset.body ? JSON.parse(b.dataset.body) : undefined);
-    // Pago: la API devuelve la dirección de la página de pago y se sale de la página (no se vuelve a habilitar el botón)
-    if ("redirigir" in b.dataset && r.url) {
-      location.href = r.url;
-      return;
-    }
+    await api(method, path, b.dataset.body ? JSON.parse(b.dataset.body) : undefined);
     if (b.dataset.ok) aviso(b.dataset.ok);
     if ("recargar" in b.dataset) await refrescar();
   } catch (err) {
@@ -327,7 +322,7 @@ document.addEventListener("submit", async (e) => {
     return;
   }
 
-  // Palabras silenciadas (plan Pro)
+  // Palabras silenciadas
   if (form.id === "form-palabras") {
     e.preventDefault();
     try {
@@ -340,27 +335,7 @@ document.addEventListener("submit", async (e) => {
     return;
   }
 
-  // Pasarela de pago simulada
-  if (form.id === "form-pago") {
-    e.preventDefault();
-    const boton = form.querySelector("button[type=submit]");
-    boton.disabled = true;
-    aviso(form.dataset.procesando);
-    try {
-      await api("POST", `/api/plan/pago/${form.dataset.pago}/confirmar`, {
-        numero: form.numero.value,
-        vence: form.vence.value,
-        cvc: form.cvc.value,
-      });
-      location.href = "/ajustes?plan=ok";
-    } catch (err) {
-      aviso(err.message);
-      boton.disabled = false;
-    }
-    return;
-  }
-
-  // Envío automático al Kindle (plan Pro)
+  // Envío automático al Kindle
   if (form.id === "form-envio") {
     e.preventDefault();
     try {
@@ -378,7 +353,7 @@ document.addEventListener("submit", async (e) => {
     return;
   }
 
-  // PDF por correo: pedir el código, confirmarlo y guardar el envío (plan Plus)
+  // PDF por correo: pedir el código, confirmarlo y guardar el envío
   if (["form-pdf-correo", "form-pdf-codigo", "form-pdf"].includes(form.id)) {
     e.preventDefault();
     const boton = e.submitter;

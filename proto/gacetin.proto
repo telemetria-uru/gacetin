@@ -13,7 +13,6 @@ message Usuario {
   string bio = 5;
   string tema = 6;
   string idioma = 7;
-  bool pro = 8;
 }
 
 // Petición común: parámetros de ruta y de consulta, cuerpo JSON y cuerpo binario (fotos).
@@ -85,10 +84,6 @@ service Lectores {
   rpc Kindle(Peticion) returns (Vista);
   rpc NuevoToken(Peticion) returns (Vista);
   rpc Plan(Peticion) returns (Vista);
-  rpc Checkout(Peticion) returns (Vista);
-  rpc VerPago(Peticion) returns (Vista);
-  rpc ConfirmarPago(Peticion) returns (Vista);
-  rpc CancelarPlan(Peticion) returns (Vista);
   rpc GuardarEnvio(Peticion) returns (Vista);
   rpc PedirCodigoPdf(Peticion) returns (Vista);
   rpc ConfirmarCorreoPdf(Peticion) returns (Vista);
