@@ -78,7 +78,7 @@ de telemetría pueda leer las peticiones. El detalle de fallos, réplicas y del 
 
 ## Inicio rápido
 
-La web se compila en la máquina local: su imagen de Docker solo copia `dist/`.
+Con Docker, en una sola máquina. La web se compila en local porque su imagen solo copia `dist/`:
 
 ```bash
 git clone https://github.com/telemetria-uru/gacetin.git
@@ -87,58 +87,62 @@ cd web && npm ci && npm run build && cd ..
 docker compose up -d --build
 ```
 
-El periódico queda en **http://localhost:8061**. La pasarela, en el puerto **8060**. La primera vez tarda, porque
-compila los servicios en Rust.
+El periódico queda en **http://localhost:8061** y la pasarela en el puerto **8060** (la primera vez tarda mientras compila los servicios en Rust).
 
 Para detenerlo:
 
 ```bash
-docker compose down      # con -v borra también los datos
+docker compose down      # añade -v para borrar también los datos
 ```
 
 ## Laboratorio
 
-Cinco nodos. No son copias iguales: cada uno ejecuta una parte.
+Cinco nodos con reparto desigual de servicios (no son réplicas idénticas):
 
 | Nodo | Qué ejecuta |
 |---|---|
-| 1 | La web, la pasarela y PostgreSQL |
-| 2 | Lectores, y una segunda copia de fuentes |
-| 3 | Fuentes, y una segunda copia de lectores |
-| 4 | Ediciones |
-| 5 | Imágenes, y una segunda copia de ediciones |
+| `nodo-1` | Web, pasarela, PostgreSQL y feeds de prueba |
+| `nodo-2` | `lectores` y réplica de `fuentes` |
+| `nodo-3` | `fuentes` y réplica de `lectores` |
+| `nodo-4` | `ediciones` |
+| `nodo-5` | `imagenes` y réplica de `ediciones` |
 
-El reparto está en [`despliegue/laboratorio/`](despliegue/laboratorio/docker-compose.yml). Hay que arrancar primero
-el nodo 1, que es quien tiene la base de datos.
+El despliegue está en [`despliegue/laboratorio/`](despliegue/laboratorio/docker-compose.yml). Arranca siempre primero el `nodo-1`, que aloja PostgreSQL.
 
 | Puerto | Servicio | Quién lo necesita |
 |---|---|---|
 | 8061 | Web | Quien lee el periódico |
 | 8060 | Pasarela HTTP | La web, el Kindle y el generador de carga |
-| 50051 | Lectores | La pasarela |
-| 50052 | Fuentes | La pasarela |
-| 50053 | Ediciones | La pasarela |
-| 50054 | Imágenes | La pasarela y ediciones |
+| 50051 | `lectores` | La pasarela y el generador de carga |
+| 50052 | `fuentes` | La pasarela |
+| 50053 | `ediciones` | La pasarela |
+| 50054 | `imagenes` | La pasarela y `ediciones` |
 
 ## Documentación
 
 | Documento | Contenido |
 |---|---|
-| [Edición distribuida](DISTRIBUIDO.md) | Réplicas, fallos, generador de carga y despliegue |
-| [Contrato gRPC](proto/gacetin.proto) | Cada operación es una llamada distinta |
-| [Laboratorio](despliegue/laboratorio/docker-compose.yml) | Qué contenedor corre en cada nodo |
+| [Edición distribuida](DISTRIBUIDO.md) | Réplicas, inyección de fallos, generador de carga y despliegue |
+| [Contrato gRPC](proto/gacetin.proto) | Definición de mensajes y RPC por operación |
+| [Laboratorio](despliegue/laboratorio/docker-compose.yml) | Servicios y perfiles por nodo |
 
 ## Estructura del proyecto
 
 ```
 proto/        contrato gRPC entre la pasarela y los cuatro servicios
-src/          pasarela, lectores, fuentes, ediciones, imágenes y el generador de carga
+crates/       núcleo compartido y acceso a PostgreSQL
+servicios/    pasarela, lectores, fuentes, ediciones e imágenes
+herramientas/ generador de carga y migración desde SQLite
 web/          el periódico en Astro
 koreader/     plugin de KOReader
-despliegue/   laboratorio de cinco nodos
-docs/         logo y diagrama de esta página
+despliegue/   Docker Compose del laboratorio de cinco nodos
+docs/         identidad visual y diagrama de arquitectura
 ```
 
 ## Autores
 
 [Marcelo Perozo](https://marcelopcx.me) y [Andrés Arrias](https://andresarrias.me). Tutor: Ing. Rafael Andrés Mata Ramos.
+
+---
+
+<p align="center"><em>Dedicated to Javier Pérez (@kaucrow)</em></p>
