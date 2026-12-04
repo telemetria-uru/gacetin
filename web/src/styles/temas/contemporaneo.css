@@ -197,7 +197,6 @@
     rotate: 0deg; border: 0; border-radius: 999px; padding: 0.35rem 0.8rem; text-transform: none; letter-spacing: 0;
     font-size: 0.85rem; background: color-mix(in srgb, var(--acento) 14%, var(--superficie)); color: var(--acento);
   }
-  .insignia-pro { border-radius: 999px; padding: 0.05rem 0.55rem; font-size: 0.72rem; font-weight: 700; background: color-mix(in srgb, var(--acento) 12%, transparent); }
   .pie {
     border-block-start: 1px solid var(--regla); text-transform: none; letter-spacing: 0; font-size: 0.8rem;
     margin-block-start: auto;
@@ -671,7 +670,7 @@
   .dg-anillo .retrato { border-color: var(--superficie-2); }
   .dg-burbuja { background: var(--superficie-2); }
 
-  /* Tarjetas planas con filete; al pasar, la sombra desplazada de los planes */
+  /* Tarjetas planas con filete; al pasar, la sombra se desplaza */
   .dg-rec, .nota.dg-tarjeta, .dg-cita { border: 1px solid var(--regla); box-shadow: none; border-radius: 1.25rem; }
   .dg-cita { border-inline-start: 4px solid var(--sol); }
   .dg-cita blockquote::before { background: var(--acento); }

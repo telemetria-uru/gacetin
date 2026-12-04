@@ -6,7 +6,7 @@ use sqlx::{Row, sqlite::SqlitePoolOptions};
 /// Tablas en orden de dependencias, con sus columnas: true = entero, false = texto.
 const TABLAS: &[(&str, &[(&str, bool)])] = &[
     ("users", &[("id", true), ("username", false), ("display_name", false), ("pw_hash", false), ("salt", false), ("token", false), ("bio", false), ("created", false),
-        ("tema", false), ("idioma", false), ("plan", false), ("plan_hasta", false), ("kindle_email", false), ("envio_activo", true), ("envio_hora", true),
+        ("tema", false), ("idioma", false), ("kindle_email", false), ("envio_activo", true), ("envio_hora", true),
         ("envio_tipo", false), ("ultimo_envio", false), ("envio_error", false), ("edicion_amigos", true), ("edicion_ampliada", true), ("palabras_silenciadas", false),
         ("avatar_v", true), ("pdf_email", false), ("pdf_verificado", true), ("pdf_codigo", false), ("pdf_codigo_expira", true), ("pdf_intentos", true),
         ("pdf_activo", true), ("pdf_hora", true), ("pdf_tipo", false), ("pdf_ultimo", false), ("pdf_error", false)]),
@@ -18,7 +18,6 @@ const TABLAS: &[(&str, &[(&str, bool)])] = &[
     ("follows", &[("follower_id", true), ("followee_id", true), ("created", false)]),
     ("recommendations", &[("user_id", true), ("article_id", true), ("comment", false), ("created", false)]),
     ("highlights", &[("id", true), ("user_id", true), ("article_id", true), ("text", false), ("note", false), ("source", false), ("created", false)]),
-    ("pagos", &[("id", false), ("user_id", true), ("periodo", false), ("monto_centavos", true), ("estado", false), ("tarjeta_ultimos4", false), ("creado", false), ("pagado", false)]),
     ("reads", &[("user_id", true), ("article_id", true), ("created", false)]),
 ];
 

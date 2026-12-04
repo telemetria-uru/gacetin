@@ -1,7 +1,6 @@
 ---
 import Cabecera from "../components/CabeceraLanding.astro";
 import Base from "../layouts/Base.astro";
-import { TEXTOS_PLUS } from "../lib/landing-plus";
 import { contexto } from "../lib/api";
 import "../styles/landing.css";
 const ctx = await contexto(Astro);
@@ -10,11 +9,10 @@ const tipografias = [
   "UnifrakturMaguntia", "Playfair Display", "Source Serif 4", "Libre Franklin", "Anton", "Lora", "Rubik Mono One", "Special Elite",
   "Permanent Marker", "Oswald", "PT Serif", "Inter",
 ];
-const planesNav = (TEXTOS_PLUS[ctx.idioma] ?? TEXTOS_PLUS.es).nav;
 ---
 <Base title={`${t.agradecimientos} · Gacetín`} ctx={ctx} descripcion="Las personas y proyectos que hacen posible Gacetín" indexar={true} marketing>
   <div class="lpx">
-    <Cabecera t={ctx.t} planes={planesNav} />
+    <Cabecera t={ctx.t} />
   <article class="legal lpx-doc">
     <h1>{t.agradecimientos}</h1>
     <p>Gacetín existe gracias al trabajo de otras personas. Gracias a todas ellas.</p>

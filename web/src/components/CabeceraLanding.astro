@@ -1,8 +1,7 @@
 ---
-/** Barra de las páginas públicas: la portada («/») y los planes («/planes») */
-interface Props { t: any; planes: string }
-const { t, planes } = Astro.props;
-const ruta = Astro.url.pathname;
+/** Barra de las páginas públicas. */
+interface Props { t: any }
+const { t } = Astro.props;
 ---
 <header class="lpx-nav">
   <a class="lpx-logo" href="/">
@@ -12,8 +11,7 @@ const ruta = Astro.url.pathname;
   <nav class="lpx-nav-links" aria-label={t.menuNavegacion}>
     <a href="/#como-funciona">{t.landingNavComo}</a>
     <a href="/#temas">{t.landingNavTemas}</a>
-    <a href="/planes" aria-current={ruta.startsWith("/planes") ? "page" : undefined}>{planes}</a>
-    <a href="/planes#faq">{t.landingNavFaq}</a>
+    <a href="/#faq">{t.landingNavFaq}</a>
   </nav>
   <div class="lpx-nav-cta">
     <a class="lpx-btn lpx-btn--linea" href="/entrar">{t.yaTengoCuenta}</a>

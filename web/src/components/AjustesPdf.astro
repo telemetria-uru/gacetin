@@ -1,5 +1,5 @@
 ---
-/** Ajustes → PDF por correo (plan Plus). Primero se confirma la dirección con un código. */
+/** Ajustes → PDF por correo. Primero se confirma la dirección con un código. */
 import { fechaCorta, type Contexto } from "../lib/api";
 import { TEXTOS_PDF } from "../lib/textos-pdf";
 
@@ -12,10 +12,6 @@ const tipos = [["dia", t.edicionDia], ["semana", t.deLaSemana], ["mes", t.delMes
 ---
 <section aria-labelledby="aj-pdf-t" id="aj-pdf">
   <h2 class="seccion" id="aj-pdf-t">{x.titulo}</h2>
-  {!plan.pro ? (
-    <p class="tenue">{t.soloProCorto}</p>
-  ) : (
-    <>
       <p>{x.intro}</p>
       <form class="envio-form" id="form-pdf-correo" data-ok={x.codigoEnviado}>
         <label>{x.correo}
@@ -57,6 +53,4 @@ const tipos = [["dia", t.edicionDia], ["semana", t.deLaSemana], ["mes", t.delMes
       <p class="linea">
         {tipos.map(([v, n]) => <a class="boton secundario" data-astro-reload href={`/api/edicion.pdf?tipo=${v}&token=${token}`}>{n}</a>)}
       </p>
-    </>
-  )}
 </section>

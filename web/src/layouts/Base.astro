@@ -9,8 +9,6 @@ import "../styles/temas/punk.css";
 import "../styles/temas/contemporaneo.css";
 import { ClientRouter, fade } from "astro:transitions";
 import { fechaLarga, type Contexto } from "../lib/api";
-import { TEXTOS_PLUS } from "../lib/landing-plus";
-
 interface Props {
   title?: string;
   ctx: Contexto;
@@ -273,8 +271,7 @@ const claveCabecera = `cabecera-${idioma}-${tema}-${user?.username ?? "anon"}`;
               <nav aria-labelledby="pie-explora">
                 <h2 id="pie-explora">{t.landingNavComo}</h2>
                 <ul>
-                  <li><a href="/planes">{(TEXTOS_PLUS[idioma] ?? TEXTOS_PLUS.es).nav}</a></li>
-                  <li><a href="/planes#faq">{t.landingNavFaq}</a></li>
+                  <li><a href="/#faq">{t.landingNavFaq}</a></li>
                 </ul>
               </nav>
               <nav aria-labelledby="pie-legal">

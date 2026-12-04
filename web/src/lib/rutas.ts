@@ -1,13 +1,11 @@
 // Direcciones de las páginas según el idioma: español para «es», inglés para los demás.
 // Los archivos de src/pages usan el nombre en español; la versión inglesa se reescribe en el middleware.
 const PARES: [es: string, en: string][] = [
-  ["planes", "plans"],
   ["entrar", "login"],
   ["fuentes", "sources"],
   ["lectores", "readers"],
   ["ajustes", "settings"],
   ["articulo", "article"],
-  ["pago", "payment"],
   ["terminos", "terms"],
   ["privacidad", "privacy"],
   ["agradecimientos", "thanks"],

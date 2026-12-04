@@ -500,7 +500,6 @@
   .columnista-bio { font-family: var(--f-mano); font-style: normal; }
   .cifras { border-block-end: 2px dashed var(--tinta); }
   .cifras dd { font-weight: 400; }
-  .insignia-pro { border: 0; background: var(--fz-rosa); color: #111; font-family: var(--f-texto); }
   .desplegable > summary { font-family: var(--f-texto); font-weight: 400; }
   .barra-subrayado { font-family: var(--f-texto); box-shadow: 0.25rem 0.25rem 0 var(--fz-rosa); }
   .aviso-flotante { font-family: var(--f-texto); box-shadow: 0.25rem 0.25rem 0 var(--fz-rosa); }

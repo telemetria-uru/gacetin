@@ -107,9 +107,6 @@ impl Ediciones for Servicio {
         let rid = request_id(&r);
         let p = r.into_inner();
         let user = p.usuario()?;
-        if !user.es_pro() {
-            return Err(err(StatusCode::PAYMENT_REQUIRED, "El PDF es del plan de pago").into());
-        }
         if !db::permitir(&self.st.db, &format!("pdf:{}", user.id), 20, Duration::from_secs(3600)).await {
             return Err(err(StatusCode::TOO_MANY_REQUESTS, "Demasiadas descargas. Prueba más tarde").into());
         }
@@ -120,9 +117,6 @@ impl Ediciones for Servicio {
 
     async fn probar_envio(&self, r: Request<Peticion>) -> Result<Response<Vista>, Status> {
         let user = r.get_ref().usuario()?;
-        if !user.es_pro() {
-            return Err(err(StatusCode::PAYMENT_REQUIRED, "El envío automático es del plan de pago").into());
-        }
         if !db::permitir(&self.st.db, &format!("envioprueba:{}", user.id), 1, Duration::from_secs(300)).await {
             return Err(err(StatusCode::TOO_MANY_REQUESTS, "Espera unos minutos antes de volver a probar").into());
         }
@@ -138,9 +132,6 @@ impl Ediciones for Servicio {
 
     async fn probar_pdf(&self, r: Request<Peticion>) -> Result<Response<Vista>, Status> {
         let user = r.get_ref().usuario()?;
-        if !user.es_pro() {
-            return Err(err(StatusCode::PAYMENT_REQUIRED, "El PDF por correo es del plan de pago").into());
-        }
         let email: Option<String> = sqlx::query_scalar("SELECT pdf_email FROM users WHERE id = $1 AND pdf_verificado = 1")
             .bind(user.id)
             .fetch_optional(&self.st.db)
@@ -204,14 +195,12 @@ fn iniciar_envios(sv: Servicio) {
 const CANALES: [(&str, bool); 2] = [
     (
         "SELECT id, kindle_email AS email, envio_tipo AS tipo FROM users WHERE envio_activo = 1 AND kindle_email != '' AND envio_hora <= $1 \
-         AND (ultimo_envio IS NULL OR ultimo_envio != $2) \
-         AND ($3 = 0 OR (plan = 'pro' AND (plan_hasta IS NULL OR plan_hasta > ahora_txt())))",
+         AND (ultimo_envio IS NULL OR ultimo_envio != $2)",
         false,
     ),
     (
         "SELECT id, pdf_email AS email, pdf_tipo AS tipo FROM users WHERE pdf_activo = 1 AND pdf_verificado = 1 AND pdf_hora <= $1 \
-         AND (pdf_ultimo IS NULL OR pdf_ultimo != $2) \
-         AND ($3 = 0 OR (plan = 'pro' AND (plan_hasta IS NULL OR plan_hasta > ahora_txt())))",
+         AND (pdf_ultimo IS NULL OR pdf_ultimo != $2)",
         true,
     ),
 ];
@@ -224,8 +213,6 @@ async fn ronda(sv: &Servicio) -> anyhow::Result<()> {
         let filas = sqlx::query(consulta)
             .bind(ahora.format("%H").to_string().parse::<i64>().unwrap_or(0))
             .bind(&hoy)
-            // con el cobro apagado todos los usuarios cuentan como Pro (igual que `User::es_pro`)
-            .bind(nucleo::cobro_activo() as i64)
             .fetch_all(&sv.st.db)
             .await?;
         let (marcar, anotar) = if en_pdf {

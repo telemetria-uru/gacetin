@@ -29,7 +29,7 @@ const d = await api(Astro, `/api/lectores?q=${encodeURIComponent(q)}&pagina=${pa
       <ul class="fichas cascada">
         {d.lectores.map((p: any) => (
           <li>
-            <h3 class="con-retrato"><Retrato username={p.username} nombre={p.display_name} tam="medio" /><a href={`/u/${p.username}`}>{p.display_name}</a>{p.pro && <span class="insignia-pro">{t.soloPro}</span>}</h3>
+            <h3 class="con-retrato"><Retrato username={p.username} nombre={p.display_name} tam="medio" /><a href={`/u/${p.username}`}>{p.display_name}</a></h3>
             <p class="firma">@{p.username} · {cuenta(idioma, p.seguidores, t.seguidorN)} · {cuenta(idioma, p.recs, t.recomendacion)}</p>
             {p.bio && <p class="entradilla">{p.bio}</p>}
             <div class="acciones">

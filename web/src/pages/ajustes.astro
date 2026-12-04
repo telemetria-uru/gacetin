@@ -3,8 +3,8 @@ import { TEMAS } from "../lib/temas";
 import Base from "../layouts/Base.astro";
 import AjustesPdf from "../components/AjustesPdf.astro";
 import { TEXTOS_PDF } from "../lib/textos-pdf";
-import { api, contexto, fechaCorta } from "../lib/api";
-import { IDIOMAS, fmt } from "../lib/i18n";
+import { api, contexto } from "../lib/api";
+import { IDIOMAS } from "../lib/i18n";
 import "../styles/landing.css";
 
 const ctx = await contexto(Astro);
@@ -13,7 +13,6 @@ if (!user) return Astro.redirect("/");
 const k = await api(Astro, "/api/kindle");
 const plan = await api(Astro, "/api/plan");
 const envio = plan.envio;
-const avisoPlan = Astro.url.searchParams.get("plan");
 // Dirección pública (detrás del proxy, Astro.url.origin es la interna, p. ej. http://localhost:4321)
 const reenviado = Astro.request.headers.get("x-forwarded-host");
 const base = (process.env.GACETIN_PUBLIC_URL || (reenviado ? `${Astro.request.headers.get("x-forwarded-proto") || "https"}://${reenviado}` : Astro.url.origin)).replace(/\/$/, "");
@@ -21,7 +20,6 @@ const secciones = [
   ["aj-apariencia", t.apariencia],
   ["aj-idioma", t.idioma],
   ["aj-edicion", t.edicionTitulo],
-  ["aj-plan", t.planTitulo],
   ["aj-envio", t.envioCorto],
   ["aj-pdf", (TEXTOS_PDF[idioma] ?? TEXTOS_PDF.es).titulo],
   ["aj-kindle", t.kindle],
@@ -39,8 +37,6 @@ const temas = TEMAS;
       </ul>
     </nav>
     <div class="ajustes">
-      {avisoPlan === "ok" && <p class="aviso" role="status">{t.planOk}</p>}
-      {avisoPlan === "cancelado" && <p class="aviso" role="status">{t.planCancelado}</p>}
     <section aria-labelledby="aj-apariencia-t" id="aj-apariencia">
       <h2 class="seccion" id="aj-apariencia-t">{t.apariencia}</h2>
       <h3 class="subseccion">{t.tema}</h3>
@@ -90,77 +86,24 @@ const temas = TEMAS;
       </label>
       <p class="tenue aclaracion">{t.edicionAmigosAyuda}</p>
 
-      <h3 class="subseccion">{t.edicionAmpliada}{!plan.pro && <span class="insignia-pro">{t.soloPro}</span>}</h3>
+      <h3 class="subseccion">{t.edicionAmpliada}</h3>
       <label class="casilla">
-        <input type="checkbox" id="edicion-ampliada" checked={plan.edicion_ampliada} disabled={!plan.pro} data-ok={t.guardado} />
+        <input type="checkbox" id="edicion-ampliada" checked={plan.edicion_ampliada} data-ok={t.guardado} />
         {t.edicionAmpliada}
       </label>
-      <p class="tenue aclaracion">{plan.pro ? t.edicionAmpliadaAyuda : t.soloProCorto}</p>
+      <p class="tenue aclaracion">{t.edicionAmpliadaAyuda}</p>
 
-      <h3 class="subseccion">{t.palabrasSilenciadas}{!plan.pro && <span class="insignia-pro">{t.soloPro}</span>}</h3>
+      <h3 class="subseccion">{t.palabrasSilenciadas}</h3>
       <form id="form-palabras" data-astro-reload class="envio-form" data-ok={t.palabrasGuardadas}>
         <label class="oculto-visual" for="palabras">{t.palabrasSilenciadas}</label>
-        <textarea id="palabras" name="palabras" rows="2" maxlength="600" disabled={!plan.pro}>{plan.palabras_silenciadas}</textarea>
-        <p class="tenue aclaracion">{plan.pro ? t.palabrasAyuda : t.soloProCorto}</p>
-        {plan.pro && <p class="linea"><button class="boton secundario" type="submit">{t.palabrasGuardar}</button></p>}
+        <textarea id="palabras" name="palabras" rows="2" maxlength="600">{plan.palabras_silenciadas}</textarea>
+        <p class="tenue aclaracion">{t.palabrasAyuda}</p>
+        <p class="linea"><button class="boton secundario" type="submit">{t.palabrasGuardar}</button></p>
       </form>
-    </section>
-
-    <section aria-labelledby="aj-plan-t" id="aj-plan">
-      <h2 class="seccion" id="aj-plan-t">{t.planTitulo}</h2>
-      <div class="plan-estado">
-        {
-          !plan.cobro ? (
-            <p>{t.planProActivo}</p>
-          ) : plan.pro ? (
-            <p>{plan.plan_hasta ? fmt(t.planHasta, { x: fechaCorta(plan.plan_hasta.replace(" ", "T") + "Z", ctx.locale) }) : t.planProActivo}</p>
-          ) : (
-            <p>{t.planGratis}</p>
-          )
-        }
-        {!plan.pro && <p class="tenue">{t.planIntro}</p>}
-        {
-          plan.cobro && (
-            <p class="linea">
-              <button class={plan.pro ? "boton secundario" : "boton"} type="button" data-api="POST /api/plan/checkout" data-body='{"periodo":"mensual"}' data-redirigir>{t.planMensual}</button>
-              <button class="boton secundario" type="button" data-api="POST /api/plan/checkout" data-body='{"periodo":"anual"}' data-redirigir>{t.planAnual}</button>
-            </p>
-          )
-        }
-        {
-          plan.cobro && plan.pro && (
-            <p class="linea">
-              <button class="boton secundario" type="button" data-api="POST /api/plan/cancelar" data-confirmar={t.confirmarCancelar} data-ok={t.planCancelado2} data-recargar>{t.cancelarPlan}</button>
-            </p>
-          )
-        }
-        {
-          plan.pagos?.length > 0 && (
-            <>
-              <h3 class="subseccion">{t.historialPagos}</h3>
-              <ul class="historial">
-                {plan.pagos.map((p: any) => (
-                  <li>
-                    <span>{p.periodo === "anual" ? t.pagoAnual : t.pagoMensual}</span>
-                    <span>{p.monto}</span>
-                    <span class="tenue">{p.tarjeta ? `•••• ${p.tarjeta}` : ""}</span>
-                    <span class="tenue">{p.fecha ? fechaCorta(p.fecha.replace(" ", "T") + "Z", ctx.locale) : ""}</span>
-                  </li>
-                ))}
-              </ul>
-            </>
-          )
-        }
-      </div>
     </section>
 
     <section aria-labelledby="aj-envio-t" id="aj-envio">
       <h2 class="seccion" id="aj-envio-t">{t.envioTitulo}</h2>
-      {
-        !plan.pro ? (
-          <p class="tenue">{t.envioSoloPro}</p>
-          <p><a href="/guia-kindle">{t.envioVerGuia} →</a></p>
-        ) : (
           <form class="envio-form" id="form-envio" data-ok={t.envioGuardado}>
             {plan.remitente && <p>{t.envioIntro} <code class="token">{plan.remitente.match(/<([^>]+)>/)?.[1] ?? plan.remitente}</code></p>}
             <p><a href="/guia-kindle">{t.envioVerGuia} →</a></p>
@@ -187,8 +130,6 @@ const temas = TEMAS;
               <button class="boton secundario" type="button" data-api="POST /api/envio/probar" data-ok={t.envioPruebaOk}>{t.envioProbar}</button>
             </p>
           </form>
-        )
-      }
     </section>
 
     <AjustesPdf ctx={ctx} plan={plan} token={k.token} />
@@ -218,9 +159,9 @@ const temas = TEMAS;
       <p class="linea">
         <a class="boton secundario" href={`/u/${user.username}`}>{t.verPerfil}</a>
       </p>
-      {!plan.pro && <h3 class="subseccion">{t.exportarSubrayados}<span class="insignia-pro">{t.soloPro}</span></h3>}
-      <p class="tenue aclaracion">{plan.pro ? t.exportarAyuda : t.soloProCorto}</p>
-      {plan.pro && <p class="linea"><a class="boton secundario" data-astro-reload href={`/api/subrayados/exportar?token=${k.token}`}>{t.exportarSubrayados}</a></p>}
+      <h3 class="subseccion">{t.exportarSubrayados}</h3>
+      <p class="tenue aclaracion">{t.exportarAyuda}</p>
+      <p class="linea"><a class="boton secundario" data-astro-reload href={`/api/subrayados/exportar?token=${k.token}`}>{t.exportarSubrayados}</a></p>
       <form method="post" action="/api/auth/salir" data-astro-reload>
         <button class="boton secundario" type="submit">{t.salir}</button>
       </form>

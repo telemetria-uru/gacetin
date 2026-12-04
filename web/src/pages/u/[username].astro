@@ -18,7 +18,7 @@ if (!p) return Astro.rewrite("/404");
         <Retrato username={p.username} nombre={p.display_name} src={p.avatar ?? null} tam="grande" />
         <div class="columnista-texto">
           <p class="firma">@{p.username} · {t.perfilKicker}</p>
-          <h1 class="perfil-nombre">{p.display_name}{p.pro && <span class="insignia-pro">{t.soloPro}</span>}</h1>
+          <h1 class="perfil-nombre">{p.display_name}</h1>
           {p.bio && <p class="columnista-bio">«{p.bio}»</p>}
         </div>
         <div class="columnista-acciones">
