@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 300" role="img" aria-label="Arquitectura: el navegador y el Kindle hablan con la pasarela, y esta con cuatro servicios que comparten PostgreSQL">
+  <!-- Diagrama de la edición distribuida. Fondo de papel, tinta y el azul de la marca. -->
+  <rect width="960" height="300" fill="#f7f3ea"/>
+  <g fill="#1c1915" font-family="Georgia, 'Times New Roman', serif">
+    <rect x="28" y="78" width="150" height="44" rx="6" fill="#fff" stroke="#1c1915" stroke-width="1.5"/>
+    <text x="103" y="105" text-anchor="middle" font-size="15">Navegador</text>
+    <rect x="28" y="138" width="150" height="44" rx="6" fill="#fff" stroke="#1c1915" stroke-width="1.5"/>
+    <text x="103" y="165" text-anchor="middle" font-size="15">Kindle</text>
+
+    <rect x="268" y="92" width="170" height="76" rx="6" fill="#1d4ed8"/>
+    <text x="353" y="124" text-anchor="middle" fill="#fff" font-size="16">Pasarela</text>
+    <text x="353" y="146" text-anchor="middle" fill="#ffd23f" font-size="13" font-family="ui-sans-serif, sans-serif">HTTP/1.1 · :8080</text>
+
+    <g font-family="ui-sans-serif, sans-serif" font-size="14">
+      <rect x="528" y="36" width="168" height="52" rx="6" fill="#fff" stroke="#1c1915" stroke-width="1.5"/>
+      <text x="612" y="58" text-anchor="middle" font-family="Georgia, serif" font-size="15">Lectores</text>
+      <text x="612" y="76" text-anchor="middle" fill="#5c564c" font-size="12">gRPC · :50051</text>
+
+      <rect x="528" y="100" width="168" height="52" rx="6" fill="#fff" stroke="#1c1915" stroke-width="1.5"/>
+      <text x="612" y="122" text-anchor="middle" font-family="Georgia, serif" font-size="15">Fuentes</text>
+      <text x="612" y="140" text-anchor="middle" fill="#5c564c" font-size="12">gRPC · :50052</text>
+
+      <rect x="528" y="164" width="168" height="52" rx="6" fill="#fff" stroke="#1c1915" stroke-width="1.5"/>
+      <text x="612" y="186" text-anchor="middle" font-family="Georgia, serif" font-size="15">Ediciones</text>
+      <text x="612" y="204" text-anchor="middle" fill="#5c564c" font-size="12">gRPC · :50053</text>
+
+      <rect x="528" y="228" width="168" height="52" rx="6" fill="#fff" stroke="#1c1915" stroke-width="1.5"/>
+      <text x="612" y="250" text-anchor="middle" font-family="Georgia, serif" font-size="15">Imágenes</text>
+      <text x="612" y="268" text-anchor="middle" fill="#5c564c" font-size="12">gRPC · :50054</text>
+    </g>
+
+    <rect x="772" y="108" width="160" height="68" rx="6" fill="#1c1915"/>
+    <text x="852" y="138" text-anchor="middle" fill="#ffd23f" font-size="15">PostgreSQL</text>
+    <text x="852" y="158" text-anchor="middle" fill="#f7f3ea" font-size="12" font-family="ui-sans-serif, sans-serif">estado compartido</text>
+  </g>
+  <g fill="none" stroke="#1c1915" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M178 100 H238"/>
+    <path d="M178 160 H238"/>
+    <path d="M238 130 H268"/>
+    <path d="M438 130 H498"/>
+    <path d="M498 62 H528"/>
+    <path d="M498 126 H528"/>
+    <path d="M498 190 H528"/>
+    <path d="M498 254 H528"/>
+    <path d="M498 62 V254"/>
+    <path d="M696 62 H734 V158 H772"/>
+    <path d="M696 126 H734"/>
+    <path d="M696 190 H734"/>
+    <path d="M696 254 H734"/>
+  </g>
+  <g fill="#1c1915">
+    <path d="M268 130 l-7 -4 v8 z"/>
+    <path d="M528 62 l-7 -4 v8 z"/>
+    <path d="M528 126 l-7 -4 v8 z"/>
+    <path d="M528 190 l-7 -4 v8 z"/>
+    <path d="M528 254 l-7 -4 v8 z"/>
+    <path d="M772 158 l-7 -4 v8 z"/>
+  </g>
+</svg>

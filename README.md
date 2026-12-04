@@ -1,89 +1,129 @@
-# Gacetín
+<p align="center">
+  <img src="docs/identidad/logo.svg" alt="Gacetín" width="120">
+</p>
 
-> **Esta es la versión distribuida de Gacetín** para el trabajo especial de grado (aplicación observada por el sistema de telemetría). La API en Rust está partida en pasarela + 4 servicios gRPC sobre PostgreSQL: ver [DISTRIBUIDO.md](DISTRIBUIDO.md). Las menciones a `api/` de abajo describen la versión de un solo nodo.
+<h1 align="center">Gacetín</h1>
 
+<p align="center">
+  Las noticias de la gente que lees
+  <br>
+  Un periódico diario hecho con los blogs que sigues
+</p>
 
-Lector RSS social con aspecto de periódico y edición para Kindle (KOReader).
+Gacetín reúne feeds RSS y Atom en una portada con cara de periódico. Se lee en el navegador, se subraya, se
+recomienda a otros lectores y se lleva al Kindle como EPUB. Sin anuncios y sin un algoritmo que decida el orden:
+entra lo que escriben las fuentes que cada persona elige.
 
-- **`api/`** — Rust (Axum + SQLite): feeds RSS/Atom con autodescubrimiento, filtros de vídeo/audio,
-  recomendaciones, subrayados, lectores y la edición EPUB (día, semana, mes) con imágenes para e-ink.
-- **`web/`** — Astro con renderizado en servidor (Node): portada, artículos con subrayado al seleccionar,
-  «Cartas al director», fuentes, lectores y perfiles, con transiciones entre páginas y animaciones.
-- **`koreader/gacetin.koplugin`** — plugin de KOReader: todo lo de la web desde el Kindle.
+> **Trabajo Especial de Grado**, Universidad Rafael Urdaneta. Esta es la aplicación que observa el sistema de
+> telemetría. Las figuras de abajo son la interfaz del producto, con una edición de muestra. No es el Gacetín de
+> producción.
 
-## Desarrollo
+![Portada en el navegador: la edición del día, con la noticia principal y lo que recomiendan otros lectores](web/public/landing/foto-portatil.webp)
 
-```sh
-cd api && GACETIN_DB=../data/gacetin.db GACETIN_ADDR=127.0.0.1:8090 cargo run
-cd web && npm install && npx astro dev   # el proxy de Vite manda /api a :8090
+| Tema clásico | Tema noir |
+|---|---|
+| ![Portada con titular en negro sobre papel y la columna de recomendaciones](web/public/landing/web-clasico.webp) | ![La misma portada en el tema noir, con la cabecera en rojo y el titular en mayúsculas](web/public/landing/web-noir.webp) |
+
+## Características
+
+<table width="100%">
+<tr>
+<td valign="top" width="65%">
+
+- **Cuatro temas de portada**: clásico, noir, punk y contemporáneo. El mismo día, cuatro maneras de leerlo.
+- **Feeds RSS y Atom**: alta, importación y filtros. Lo que no trae el feed no se busca en la página del autor.
+- **Lectura social**: subrayados, recomendaciones y lectores a los que se sigue.
+- **Edición para Kindle**: EPUB del día, de la semana o del mes, con imágenes pensadas para tinta electrónica.
+- **Plugin de KOReader**: lo mismo que la web, desde el lector.
+- La entrada HTTP es una sola. Detrás, cuatro servicios en Rust hablan por gRPC y comparten PostgreSQL.
+
+</td>
+<td valign="top" align="center" width="35%">
+<img src="web/public/landing/foto-movil-noir.webp" alt="La portada en un teléfono, con el tema noir" width="240">
+</td>
+</tr>
+</table>
+
+## Cómo funciona
+
+![El navegador y el Kindle llegan a la pasarela. Ella reparte cada petición entre lectores, fuentes, ediciones e imágenes, y todos guardan el estado en PostgreSQL](docs/diagramas/arquitectura.svg)
+
+1. La **pasarela** es la única puerta HTTP/1.1. Conserva las rutas `/api/*` que ya usaban la web y el Kindle.
+2. **Lectores** guarda cuentas, sesiones, la portada, los artículos, los subrayados y el plan.
+3. **Fuentes** da de alta los feeds y los refresca. Si hay varias réplicas, se reparten los lotes sin pisarse.
+4. **Ediciones** arma el EPUB y el PDF. **Imágenes** guarda las fotos de los artículos y los retratos.
+
+El contrato está en [`proto/gacetin.proto`](proto/gacetin.proto). El gRPC interno viaja en claro para que el agente
+de telemetría pueda leer las peticiones. El detalle de fallos, réplicas y del generador de carga está en
+[DISTRIBUIDO.md](DISTRIBUIDO.md).
+
+### La edición que viaja
+
+![Edición diaria en un lector de tinta electrónica](web/public/landing/foto-tablet-kindle.webp)
+
+## Inicio rápido
+
+La web se compila en la máquina local: su imagen de Docker solo copia `dist/`.
+
+```bash
+git clone https://github.com/telemetria-uru/gacetin.git
+cd gacetin
+cd web && npm ci && npm run build && cd ..
+docker compose up -d --build
 ```
 
-## Despliegue
+El periódico queda en **http://localhost:8061**. La pasarela, en el puerto **8060**. La primera vez tarda, porque
+compila los servicios en Rust.
 
-Ver «Desplegar» en [DISTRIBUIDO.md](DISTRIBUIDO.md): una máquina o laboratorio de cinco nodos. Esta copia no se despliega en producción.
+Para detenerlo:
 
-## Reparto en el laboratorio
+```bash
+docker compose down      # con -v borra también los datos
+```
 
-Los cinco nodos no son copias iguales: cada uno ejecuta una parte de Gacetín.
+## Laboratorio
+
+Cinco nodos. No son copias iguales: cada uno ejecuta una parte.
 
 | Nodo | Qué ejecuta |
 |---|---|
-| 1 | Frontend de Gacetín, pasarela (la entrada a los servicios) y PostgreSQL |
-| 2 | Lectores y segunda copia de fuentes |
-| 3 | Fuentes y segunda copia de lectores |
+| 1 | La web, la pasarela y PostgreSQL |
+| 2 | Lectores, y una segunda copia de fuentes |
+| 3 | Fuentes, y una segunda copia de lectores |
 | 4 | Ediciones |
-| 5 | Imágenes y segunda copia de ediciones |
+| 5 | Imágenes, y una segunda copia de ediciones |
 
-El nodo 1 también sirve los feeds sintéticos de la carga. El reparto está definido en
-[`despliegue/laboratorio/docker-compose.yml`](despliegue/laboratorio/docker-compose.yml).
+El reparto está en [`despliegue/laboratorio/`](despliegue/laboratorio/docker-compose.yml). Hay que arrancar primero
+el nodo 1, que es quien tiene la base de datos.
 
-**Qué se replica:** lectores, fuentes y ediciones tienen dos copias en nodos distintos. Si cae una, la otra puede seguir
-atendiendo.
+| Puerto | Servicio | Quién lo necesita |
+|---|---|---|
+| 8061 | Web | Quien lee el periódico |
+| 8060 | Pasarela HTTP | La web, el Kindle y el generador de carga |
+| 50051 | Lectores | La pasarela |
+| 50052 | Fuentes | La pasarela |
+| 50053 | Ediciones | La pasarela |
+| 50054 | Imágenes | La pasarela y ediciones |
 
-**Qué no se replica:** el frontend, la pasarela, imágenes y PostgreSQL. La alta disponibilidad de Gacetín está fuera del
-alcance del trabajo: aquí es la aplicación observada. Replicar solo el frontend tampoco evitaría una caída, porque haría
-falta un balanceador y la pasarela y la base de datos seguirían siendo únicas. Si cae el nodo 1, Gacetín deja de funcionar.
+## Documentación
 
-## Usuarios de prueba
+| Documento | Contenido |
+|---|---|
+| [Edición distribuida](DISTRIBUIDO.md) | Réplicas, fallos, generador de carga y despliegue |
+| [Contrato gRPC](proto/gacetin.proto) | Cada operación es una llamada distinta |
+| [Laboratorio](despliegue/laboratorio/docker-compose.yml) | Qué contenedor corre en cada nodo |
 
-`lucia_lee`, `tomas_cine`, `vale_tech` y `diego_ink` (bio con «(cuenta de prueba)»). Para borrarlos con todo lo suyo:
+## Estructura del proyecto
 
-```sql
-DELETE FROM users WHERE bio LIKE '%(cuenta de prueba)';
+```
+proto/        contrato gRPC entre la pasarela y los cuatro servicios
+src/          pasarela, lectores, fuentes, ediciones, imágenes y el generador de carga
+web/          el periódico en Astro
+koreader/     plugin de KOReader
+despliegue/   laboratorio de cinco nodos
+docs/         logo y diagrama de esta página
 ```
 
-## API usada por el Kindle (token por `Authorization: Bearer` o `?token=`)
+## Autores
 
-`/api/yo`, `/api/edicion.epub?tipo=dia|semana|mes`, `/api/subrayados`, `/api/recomendar`, `/api/no-recomendar`,
-`/api/articulo?titulo=`, `/api/actividad`, `/api/fuentes` (+ `/{id}/seguir|quitar|filtros`), `/api/lectores?q=`,
-`/api/seguir/{u}`, `/api/dejar/{u}`, `/api/u/{u}`, `/api/perfil`.
-
-## Plan de pago (Pro)
-
-Lo que se cobra: envío automático de la edición al Kindle. Los temas son gratis.
-
-Hoy el cobro usa una **pasarela simulada propia** (Stripe no está disponible en Colombia). Sirve para probar todo el flujo,
-pero **no debe usarse en producción**: cualquiera con la tarjeta de prueba obtiene el plan sin pagar. Para cobrar de verdad
-hay que sustituir `checkout` y `confirmar` (en `api/src/plan.rs`) por una pasarela real; la activación del plan es `activar_plan`.
-
-| Variable (API) | Para qué |
-| --- | --- |
-| `GACETIN_COBRO=1` | Enciende el plan de pago. Sin ella todo queda abierto (desarrollo) |
-| `GACETIN_PASARELA_SIMULADA=1` | Habilita la pasarela de pruebas (tarjetas `4242 4242 4242 4242` ok y `4000 0000 0000 0002` rechazada) |
-| `PRECIO_MENSUAL_CENTAVOS`, `PRECIO_ANUAL_CENTAVOS` | Precios en centavos de dólar (por defecto 100 y 1000) |
-| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` | Correo saliente para el envío al Kindle; `SMTP_FROM` es el remitente que cada usuario aprueba en Amazon |
-
-Variables de la web: `PRECIO_MENSUAL` y `PRECIO_ANUAL` (texto que se muestra en la landing, por defecto `1 USD` y `10 USD`).
-
-## Respeto a los autores
-
-- Los enlaces al original llevan `utm_source=gacetin&utm_medium=lector&utm_campaign=…` (web, EPUB y exportación de subrayados), para que el autor vea esas visitas en sus analíticas.
-- El lector se identifica como `Gacetin/0.2 (+<GACETIN_PUBLIC_URL>/autores)`; la página `/autores` explica qué hacemos y cómo pedir la retirada.
-- `GACETIN_BLOQUEADOS=ejemplo.com,otro.org` (API): impide añadir esos sitios (y sus subdominios) y borra sus feeds y artículos en cada ronda de actualización.
-- `CONTACTO_AUTORES=correo@…` (web): dirección que muestra `/autores` para pedir la retirada. **Hay que configurarla antes de abrir al público.**
-- Solo se muestra lo que trae el feed (resumen o contenido); no se raspan las páginas.
-
-## Beneficios del plan Pro
-
-Envío automático al Kindle, edición ampliada (hasta el doble de artículos), palabras silenciadas,
-exportación de subrayados en Markdown e insignia Pro en el perfil.
+[Marcelo Perozo](https://marcelopcx.me) y [Andrés Arrias](https://andresarrias.me). Tutor: Ing. Rafael Andrés Mata Ramos.
