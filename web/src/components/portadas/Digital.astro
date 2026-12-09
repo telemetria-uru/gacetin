@@ -1,0 +1,229 @@
+---
+/**
+ * Portada de El Digital (tema contemporaneo): un medio nativo digital, una app de noticias.
+ * Nada de papel: tarjetas, chips, una historia destacada sobre degradado, «Lo último» con hora relativa,
+ * tus amigos como fila de historias, un feed en rejilla con «Por qué importa» y subrayados como citas.
+ * Todo sale de los datos reales: la hora relativa se deriva de `published`, el color de cada fuente de su nombre
+ * y «Por qué importa» es la primera frase de la entradilla del propio artículo (si no la hay, no se pone).
+ */
+import Retrato from "../Retrato.astro";
+import { fechaCorta } from "../../lib/api";
+
+interface Props {
+  /** Respuesta de /api/portada: articles[], recs[], hls[], n_feeds */
+  d: any;
+  t: any;
+  locale: string;
+}
+const { d, t, locale } = Astro.props;
+const articulos: any[] = d.articles ?? [];
+const recs: any[] = d.recs ?? [];
+const hls: any[] = d.hls ?? [];
+const [principal, ...resto] = articulos;
+// «Lo último»: las seis siguientes en una lista compacta; el resto, al feed de tarjetas
+const ultimas = resto.slice(0, 6);
+const feed = resto.slice(6);
+
+// Textos propios de este medio (no están en i18n.ts)
+const TEXTOS: Record<string, Record<string, string>> = {
+  es: { destacada: "Destacada", loUltimo: "Lo último", tusAmigos: "Tus amigos", recomienda: "recomienda", masHistorias: "Más historias", porQue: "Por qué importa:", ahora: "ahora", fuentes: "fuentes" },
+  en: { destacada: "Top story", loUltimo: "Latest", tusAmigos: "Your friends", recomienda: "recommends", masHistorias: "More stories", porQue: "Why it matters:", ahora: "now", fuentes: "sources" },
+  pt: { destacada: "Destaque", loUltimo: "Últimas", tusAmigos: "Seus amigos", recomienda: "recomenda", masHistorias: "Mais histórias", porQue: "Por que importa:", ahora: "agora", fuentes: "fontes" },
+  fr: { destacada: "À la une", loUltimo: "En continu", tusAmigos: "Vos amis", recomienda: "recommande", masHistorias: "Plus d’articles", porQue: "Pourquoi c’est important :", ahora: "maintenant", fuentes: "sources" },
+  it: { destacada: "In evidenza", loUltimo: "Ultime", tusAmigos: "I tuoi amici", recomienda: "consiglia", masHistorias: "Altre storie", porQue: "Perché conta:", ahora: "ora", fuentes: "fonti" },
+  ja: { destacada: "注目", loUltimo: "最新", tusAmigos: "友だち", recomienda: "がおすすめ", masHistorias: "その他の記事", porQue: "なぜ重要か：", ahora: "たった今", fuentes: "ソース" },
+  zh: { destacada: "头条", loUltimo: "最新", tusAmigos: "你的朋友", recomienda: "推荐", masHistorias: "更多文章", porQue: "为何重要：", ahora: "刚刚", fuentes: "个来源" },
+};
+const x = TEXTOS[locale.slice(0, 2)] ?? TEXTOS.es;
+
+// Hora relativa («hace 2 h», «ayer») a partir de la fecha de publicación; más de una semana: fecha corta
+const rtf = new Intl.RelativeTimeFormat(locale, { numeric: "auto", style: "short" });
+function hace(iso?: string | null) {
+  if (!iso) return "";
+  const ms = new Date(iso).getTime();
+  if (Number.isNaN(ms)) return "";
+  const s = Math.round((ms - Date.now()) / 1000);
+  const a = Math.abs(s);
+  if (a < 60) return x.ahora;
+  if (a < 3600) return rtf.format(Math.round(s / 60), "minute");
+  if (a < 86400) return rtf.format(Math.round(s / 3600), "hour");
+  if (a < 7 * 86400) return rtf.format(Math.round(s / 86400), "day");
+  return fechaCorta(iso, locale);
+}
+
+// Chip de la fuente: iniciales y un tono estable derivado del nombre (hash → hue)
+function tono(nombre = "") {
+  let h = 0;
+  for (const c of nombre) h = (h * 31 + c.codePointAt(0)!) >>> 0;
+  return h % 360;
+}
+function iniciales(nombre = "") {
+  const pal = nombre.replace(/[^\p{L}\p{N}\s]/gu, " ").split(/\s+/).filter((p) => p.length > 1 || /\p{N}/u.test(p));
+  return (pal.length ? pal.slice(0, 2).map((p) => [...p][0]).join("") : [...nombre][0] ?? "·").toUpperCase();
+}
+
+// «Por qué importa»: primera frase de la entradilla (texto real del artículo). Se descarta la coletilla de
+// WordPress («La entrada … se publicó primero en …») y los textos cortados que no llegan a ser una frase.
+function primeraFrase(txt?: string | null) {
+  const limpio = (txt ?? "").replace(/\s+/g, " ").trim();
+  if (!limpio) return "";
+  const m = limpio.match(/^.+?[.!?。！？](?=\s|$)/u);
+  let f = (m ? m[0] : limpio).trim();
+  if (/^(La entrada|The post|O post|L’article|L'articolo)\s/i.test(f)) return "";
+  if (f.length < 40 || /[?¿？]$/.test(f)) return ""; // una pregunta suelta no explica por qué importa
+  if (f.length > 220) f = f.slice(0, 210).replace(/\s+\S*$/, "") + "…";
+  return f;
+}
+
+// Entradilla sin la coletilla automática de WordPress («La entrada X se publicó primero en Y.»)
+const sinColetilla = (txt?: string | null) =>
+  (txt ?? "").replace(/\s*(La entrada|The post|O post)\s.+$/u, "").trim();
+
+// Amigos únicos (de recomendaciones y subrayados) para la fila de «historias»
+const amigos: { username: string; name: string; n: number }[] = [];
+for (const p of [...recs, ...hls]) {
+  const ya = amigos.find((a) => a.username === p.username);
+  if (ya) ya.n++;
+  else amigos.push({ username: p.username, name: p.name, n: 1 });
+}
+
+// Las ~8 primeras fotos visibles tras la destacada esperan antes de revelar la página
+let nFotos = 0;
+const espera = () => (nFotos++ < 8 ? "" : undefined);
+---
+<div class="portada dg">
+  {!principal ? (
+    <section class="dg-vacio" aria-labelledby="dg-vacio-t">
+      <div class="principal">
+        <h2 id="dg-vacio-t">{d.n_feeds ? t.sinArticulos : t.sinRedaccion}</h2>
+        <p class="entradilla">
+          {d.n_feeds ? t.sinArticulosMes : <>{t.anadeBlogs1} <a href="/fuentes">{t.nav.fuentes}</a>{t.anadeBlogs2}</>}
+        </p>
+      </div>
+    </section>
+  ) : (
+    <section class="dg-arriba" aria-labelledby="dg-portada-t">
+      <h2 class="oculto-visual" id="dg-portada-t">{t.portada}</h2>
+
+      <article class:list={["principal", "dg-destacada", { "sin-foto": !principal.image }]}>
+        {principal.image && <img src={principal.image} alt="" fetchpriority="high" loading="eager" data-espera />}
+        <div class="dg-destacada-texto">
+          <p class="dg-meta">
+            <span class="dg-etiqueta">{x.destacada}</span>
+            <span class="dg-fuente" style={`--h:${tono(principal.feed_title)}`}><span class="dg-ini" aria-hidden="true">{iniciales(principal.feed_title)}</span>{principal.feed_title}</span>
+            <time datetime={principal.published}>{hace(principal.published)}</time>
+          </p>
+          <h3><a class="dg-enlace" href={`/articulo/${principal.id}`}>{principal.title}</a></h3>
+          {sinColetilla(principal.entradilla) && <p class="entradilla">{sinColetilla(principal.entradilla)}</p>}
+          {principal.author && <p class="dg-autor">{t.por} {principal.author}</p>}
+        </div>
+      </article>
+
+      {ultimas.length > 0 && (
+        <section class="dg-ultimo" aria-labelledby="dg-ultimo-t">
+          <h3 class="dg-titulo-seccion" id="dg-ultimo-t"><span class="dg-vivo" aria-hidden="true"></span>{x.loUltimo}</h3>
+          <ol class="cascada">
+            {ultimas.map((a) => (
+              <li class="nota dg-fila">
+                <p class="dg-meta">
+                  <span class="dg-fuente" style={`--h:${tono(a.feed_title)}`}><span class="dg-ini" aria-hidden="true">{iniciales(a.feed_title)}</span>{a.feed_title}</span>
+                  <time datetime={a.published}>{hace(a.published)}</time>
+                </p>
+                <h4><a class="dg-enlace" href={`/articulo/${a.id}`}>{a.title}</a></h4>
+                {a.image && <img src={a.image} alt="" loading="eager" data-espera={espera()} />}
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
+    </section>
+  )}
+
+  <section class="dg-amigos" aria-labelledby="dg-amigos-t">
+    <h2 class="dg-titulo-seccion" id="dg-amigos-t">{x.tusAmigos}</h2>
+    {amigos.length > 0 && (
+      <ul class="dg-historias" aria-label={x.tusAmigos}>
+        {amigos.map((a) => (
+          <li>
+            <a href={`/u/${a.username}`}>
+              <span class="dg-anillo"><Retrato username={a.username} nombre={a.name} tam="medio" /></span>
+              <span class="dg-historia-nombre">{a.name.split(/\s+/)[0]}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    )}
+    <section class="recuadro dg-recs" aria-labelledby="dg-recs-t">
+      <h3 class="oculto-visual" id="dg-recs-t">{t.recomiendanAmigos}</h3>
+      {recs.length ? (
+        <ul class="cascada">
+          {recs.map((r) => (
+            <li>
+              <article class="dg-rec">
+                <p class="dg-quien con-retrato">
+                  <Retrato username={r.username} nombre={r.name} />
+                  <span><a href={`/u/${r.username}`}>{r.name}</a> <span class="dg-tenue">{x.recomienda}</span></span>
+                </p>
+                {r.comment && <p class="dg-burbuja">{r.comment}</p>}
+                <h4><a class="dg-enlace" href={`/articulo/${r.id}`}>{r.title}</a></h4>
+                {r.feed_title && (
+                  <p class="dg-meta">
+                    <span class="dg-fuente" style={`--h:${tono(r.feed_title)}`}><span class="dg-ini" aria-hidden="true">{iniciales(r.feed_title)}</span>{r.feed_title}</span>
+                  </p>
+                )}
+              </article>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p class="dg-tenue">{t.cuandoSigas1} <a href="/lectores">{t.cuandoSigas2}</a>{t.cuandoSigas3}</p>
+      )}
+    </section>
+  </section>
+
+  {feed.length > 0 && (
+    <section class="dg-feed" aria-labelledby="dg-feed-t">
+      <h2 class="dg-titulo-seccion" id="dg-feed-t">{x.masHistorias}</h2>
+      <div class="dg-rejilla cascada">
+        {feed.map((a) => {
+          const pq = primeraFrase(a.entradilla);
+          return (
+            <article class:list={["nota", "dg-tarjeta", { "con-foto": a.image }]}>
+              {a.image && <img src={a.image} alt="" loading={nFotos < 8 ? "eager" : "lazy"} data-espera={espera()} />}
+              <header>
+                <p class="dg-meta">
+                  <span class="dg-fuente" style={`--h:${tono(a.feed_title)}`}><span class="dg-ini" aria-hidden="true">{iniciales(a.feed_title)}</span>{a.feed_title}</span>
+                  <time datetime={a.published}>{hace(a.published)}</time>
+                </p>
+                <h3><a class="dg-enlace" href={`/articulo/${a.id}`}>{a.title}</a></h3>
+              </header>
+              {pq && <p class="dg-porque"><strong>{x.porQue}</strong> {pq}</p>}
+            </article>
+          );
+        })}
+      </div>
+    </section>
+  )}
+
+  {hls.length > 0 && (
+    <section class="recuadro dg-citas" aria-labelledby="dg-citas-t">
+      <h2 class="dg-titulo-seccion" id="dg-citas-t">{t.subrayadoAmigos}</h2>
+      <ul class="cascada">
+        {hls.map((h) => (
+          <li>
+            <figure class="dg-cita">
+              <blockquote><p><mark>{h.text}</mark></p></blockquote>
+              <figcaption>
+                <Retrato username={h.username} nombre={h.name} />
+                <span>
+                  <a class="dg-cita-quien" href={`/u/${h.username}`}>{h.name}</a>
+                  <span class="dg-cita-donde">{t.en} <a href={`/articulo/${h.id}`}>{h.title}</a></span>
+                </span>
+              </figcaption>
+            </figure>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
+</div>

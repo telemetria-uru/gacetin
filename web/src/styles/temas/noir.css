@@ -1,0 +1,478 @@
+/* El Tabloide — prensa popular sensacionalista (New York Post, The Sun, El Caso…).
+   Imprenta industrial: blanco de rotativa, negro macizo, rojo de cabecera y amarillo de subrayador.
+   Titulares condensados ultranegros (Anton), antetítulos en Oswald y texto en Lora robusta.
+   Todo lo de este tema vive aquí: variables, detalles de página (@scope … to ([data-tema]) para no
+   contaminar las muestras de otros temas en Ajustes) y retratos. Su portada: components/portadas/Tabloide.astro */
+
+/* Texto: PT Serif, serif de periódico popular con negrita de verdad (Lora solo tiene la 400 alojada).
+   Archivos ya presentes en /fonts (OFL). */
+@font-face { font-family: 'PT Serif'; font-style: normal; font-weight: 400; font-display: block; src: url('/fonts/PTSerif-normal-400.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'PT Serif'; font-style: normal; font-weight: 700; font-display: block; src: url('/fonts/PTSerif-normal-700.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'PT Serif'; font-style: italic; font-weight: 400; font-display: block; src: url('/fonts/PTSerif-italic-400.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+
+[data-tema="noir"] {
+  --papel: light-dark(#fbfaf6, #111111);
+  --tinta: light-dark(#0a0a0a, #f4f2ec);
+  --tenue: light-dark(#4a4a4a, #b5b2aa);
+  --regla: light-dark(#0a0a0a, #f4f2ec);
+  /* Rojo para texto sobre papel (AA en los dos modos) */
+  --acento: light-dark(#c4001a, #ff5a5f);
+  /* Amarillo de subrayador: siempre con texto negro encima */
+  --resalte: #ffe600;
+  /* Rojo de bloque (cabecera, cajas, capitulares): siempre con texto blanco (5,7:1) */
+  --tb-rojo: #d0001c;
+  --tb-blanco: #ffffff;
+  --tb-negro: #0a0a0a;
+  /* Filete grueso de imprenta */
+  --tb-filete: 4px;
+  /* Antetítulos dentro de cajas en negativo: amarillo sobre negro (claro) / rojo sobre blanco roto (oscuro) */
+  --tb-neg-firma: light-dark(#ffe600, #c4001a);
+  --f-cabecera: "Anton", "Impact", "Haettenschweiler", sans-serif;
+  --f-titular: "Anton", "Impact", "Haettenschweiler", sans-serif;
+  --f-texto: "PT Serif", "Lora", Georgia, serif;
+  --f-etiqueta: "Oswald", "Arial Narrow", sans-serif;
+  /* Estrella de cómic de 18 puntas */
+  --tb-estrella: polygon(50% 0%, 56.9% 10.6%, 67.1% 3%, 70% 15.4%, 82.1% 11.7%, 80.6% 24.3%, 93.3% 25%, 87.6% 36.3%, 99.2% 41.3%, 90% 50%, 99.2% 58.7%, 87.6% 63.7%, 93.3% 75%, 80.6% 75.7%, 82.1% 88.3%, 70% 84.6%, 67.1% 97%, 56.9% 89.4%, 50% 100%, 43.1% 89.4%, 32.9% 97%, 30% 84.6%, 17.9% 88.3%, 19.4% 75.7%, 6.7% 75%, 12.4% 63.7%, 0.8% 58.7%, 10% 50%, 0.8% 41.3%, 12.4% 36.3%, 6.7% 25%, 19.4% 24.3%, 17.9% 11.7%, 30% 15.4%, 32.9% 3%, 43.1% 10.6%);
+}
+
+@scope ([data-tema="noir"]) to ([data-tema]) {
+  ::selection { background: var(--resalte); color: var(--tb-negro); }
+  :focus-visible { outline: 3px solid var(--acento); outline-offset: 2px; }
+  a:hover { color: var(--acento); }
+
+  /* ================= Cabecera: bloque rojo a la izquierda + franja negra ================= */
+  .cabecera {
+    display: grid; grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas: "orejas orejas" "nombre lema" "nombre franja";
+    text-align: start; column-gap: 0; padding-top: 0.75rem; margin-bottom: 1.75rem;
+    border-bottom: var(--tb-filete) solid var(--tinta);
+  }
+  .cabecera .orejas {
+    grid-area: orejas; padding-bottom: 0.45rem;
+    font-family: var(--f-etiqueta); font-weight: 500; font-size: 0.72rem; letter-spacing: 0.12em; color: var(--tinta);
+  }
+  .cabecera .fundado::before { content: "■ "; color: var(--acento); }
+  .nombre {
+    grid-area: nombre; align-self: stretch; display: flex; align-items: center;
+    margin: 0; padding: 0.06em 0.22em 0.02em; background: var(--tb-rojo); color: var(--tb-blanco);
+    font-size: clamp(2.6rem, 1rem + 5.4vw, 6.4rem); line-height: 0.92; text-transform: uppercase; letter-spacing: -0.005em;
+  }
+  .nombre a { color: inherit; }
+  .nombre a:hover { color: var(--resalte); }
+  .nombre a:focus-visible { outline-color: var(--resalte); outline-offset: -6px; }
+  .lema {
+    grid-area: lema; align-self: end; margin: 0; padding: 0.3rem 0 0.4rem 1rem;
+    font-family: var(--f-titular); font-style: normal; text-transform: uppercase; color: var(--tinta);
+    font-size: clamp(1rem, 0.6rem + 1.3vw, 1.9rem); line-height: 1; letter-spacing: 0.01em;
+  }
+  .franja {
+    grid-area: franja; align-self: end; margin: 0; outline: 0; border: 0; padding: 0.5rem 1rem;
+    background: var(--tb-negro); color: var(--tb-blanco); align-items: center;
+    border-top: 3px solid var(--tb-rojo);
+    font-family: var(--f-etiqueta); font-weight: 700; font-size: 0.8rem; letter-spacing: 0.14em;
+  }
+  .franja :is(.fecha-larga, .fecha-corta) { color: var(--resalte); }
+  .franja :is(.fecha-larga, .fecha-corta)::before {
+    content: "● "; color: var(--tb-rojo);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .franja :is(.fecha-larga, .fecha-corta)::before { animation: tb-parpadeo 1.6s steps(2, jump-none) infinite; }
+    @keyframes tb-parpadeo { 50% { opacity: 0.15; } }
+  }
+  .franja nav { gap: 0.25rem 0; }
+  .franja nav a { font-weight: 700; padding-inline: 0.7rem; border-inline-start: 1px solid rgb(255 255 255 / 0.35); }
+  .franja nav li:first-child a { border-inline-start: 0; }
+  .franja nav a:hover { color: var(--resalte); }
+  .franja nav a[aria-current="page"] { color: var(--resalte); text-decoration: underline 3px var(--tb-rojo); text-underline-offset: 0.35em; }
+  .franja a:focus-visible { outline-color: var(--resalte); }
+
+  /* Móvil: logotipo rojo a la izquierda, usuario y menú a la derecha, franja negra debajo */
+  @media (width < 48rem) {
+    .cabecera:has(.menu-boton) {
+      grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: none;
+      column-gap: 0.5rem; padding-top: 0.6rem;
+    }
+    :scope .cabecera:has(.menu-boton) .nombre {
+      grid-column: 1; grid-row: 1; font-size: 2.35rem; padding: 0.1em 0.22em 0.04em; justify-self: start;
+    }
+    :scope .cabecera:has(.menu-boton) .usuario { grid-column: 2; grid-row: 1; justify-self: end; font-family: var(--f-etiqueta); }
+    :scope .cabecera:has(.menu-boton) .menu-boton {
+      grid-column: 3; grid-row: 1; justify-self: end; border: 3px solid var(--tinta); background: var(--tinta); color: var(--papel);
+    }
+    :scope .cabecera:has(.menu-boton) .menu-boton:hover { background: var(--tb-rojo); border-color: var(--tb-rojo); color: var(--tb-blanco); }
+    :scope .cabecera:has(.menu-boton) .franja {
+      grid-column: 1 / -1; grid-row: 2; margin: 0.6rem 0 0; justify-content: flex-start; font-size: 0.72rem;
+    }
+    .franja nav ul[popover] {
+      background: var(--papel); border: var(--tb-filete) solid var(--tinta); box-shadow: 0.45rem 0.45rem 0 var(--tb-rojo); padding: 0;
+    }
+    @supports (anchor-name: --a) {
+      .franja nav ul[popover] { inset-inline-start: auto; right: anchor(--menu-boton right); }
+    }
+    .franja nav li a {
+      color: var(--tinta); font-family: var(--f-titular); font-weight: 400; font-size: 1.15rem; letter-spacing: 0.04em;
+      border: 0; border-bottom: 2px solid var(--tinta); padding-inline: 1rem;
+    }
+    .franja nav li:first-child a { border-inline-start: 0; }
+    .franja nav li a:hover { color: var(--tb-blanco); background: var(--tb-rojo); }
+    .franja nav li a[aria-current="page"] {
+      color: var(--papel); background: var(--tinta); text-decoration: none;
+      border-inline-start: 0.5rem solid var(--tb-rojo); padding-inline-start: 0.6rem;
+    }
+  }
+
+  /* ================= Tipografía general ================= */
+  h1, h2, h3 { text-transform: uppercase; font-weight: 400; letter-spacing: 0.005em; line-height: 1.18; }
+  .seccion {
+    width: fit-content; margin: 0 0 1rem; padding: 0.3rem 0.6rem 0.25rem; border: 0;
+    background: var(--tb-rojo); color: var(--tb-blanco);
+    font-family: var(--f-titular); font-weight: 400; font-size: 1.05rem; letter-spacing: 0.06em; line-height: 1;
+    box-shadow: 0.3rem 0.3rem 0 var(--tinta);
+  }
+  .firma { font-family: var(--f-etiqueta); font-weight: 500; letter-spacing: 0.1em; color: var(--tenue); }
+  .boton {
+    font-family: var(--f-titular); font-weight: 400; font-size: 1rem; letter-spacing: 0.06em;
+    border: 3px solid var(--tinta); background: var(--tinta); color: var(--papel); box-shadow: 0.25rem 0.25rem 0 var(--tb-rojo);
+  }
+  .boton:hover { background: var(--tb-rojo); border-color: var(--tb-rojo); color: var(--tb-blanco); }
+  .boton.secundario { background: var(--papel); color: var(--tinta); }
+  .boton.secundario:hover { background: var(--resalte); color: var(--tb-negro); border-color: var(--tinta); }
+  .sello { color: var(--tb-blanco); background: var(--tb-rojo); border: 3px solid var(--tinta); font-family: var(--f-titular); font-weight: 400; font-size: 1rem; }
+  .aviso { border: 3px solid var(--tb-rojo); color: var(--tinta); font-family: var(--f-etiqueta); }
+  :is(input[type="text"], input[type="url"], input[type="password"], input[type="search"], textarea, select) {
+    border: 2px solid var(--tinta);
+  }
+  .pie { border-top: var(--tb-filete) solid var(--tinta); font-family: var(--f-etiqueta); color: var(--tinta); }
+  .paginas { border-top: var(--tb-filete) solid var(--tinta); font-family: var(--f-titular); font-weight: 400; font-size: 1rem; }
+
+  /* ================= Portada ================= */
+  .portada.tabloide {
+    display: grid; grid-template-columns: minmax(0, 1fr); gap: 2.25rem;
+    grid-template-areas: "golpe" "mosaico" "rail" "calle";
+  }
+  @media (width >= 60rem) {
+    .portada.tabloide { grid-template-columns: minmax(0, 1fr) minmax(16rem, 21rem); grid-template-areas: "golpe golpe" "mosaico rail" "calle calle"; column-gap: 1.75rem; }
+    .portada.tabloide:not(:has(.tb-rail)) { grid-template-areas: "golpe golpe" "mosaico mosaico" "calle calle"; }
+    .portada.tabloide > aside { border: 0; padding: 0; }
+  }
+  .tb-golpe { grid-area: golpe; container-type: inline-size; }
+  .tb-mosaico { grid-area: mosaico; min-inline-size: 0; }
+  .tb-rail { grid-area: rail; }
+  .tb-calle { grid-area: calle; min-inline-size: 0; }
+
+  /* --- El golpe: un titular gigante a todo el ancho --- */
+  .tb-golpe .principal { border: 0; margin: 0; padding: 0; }
+  .tb-kicker { display: flex; flex-wrap: wrap; align-items: stretch; gap: 0; margin: 0 0 0.6rem; }
+  .tb-kicker .seccion { margin: 0; background: var(--tinta); color: var(--papel); box-shadow: none; font-size: 1.15rem; padding: 0.35rem 0.7rem 0.3rem; }
+  .tb-fuente {
+    margin: 0; padding: 0.35rem 0.7rem 0.3rem; background: var(--tb-rojo); color: var(--tb-blanco);
+    font-family: var(--f-etiqueta); font-weight: 700; font-size: 0.95rem; letter-spacing: 0.12em; text-transform: uppercase; line-height: 1.2;
+  }
+  .tb-titular {
+    /* --largo: nº de letras del titular, puesto por la portada */
+    font-size: clamp(2.6rem, 100cqi * 6.1 / var(--largo, 40), 9.5rem);
+    line-height: 1.2; letter-spacing: -0.008em; margin: 0 0 0.6rem; padding-top: 0; text-wrap: balance;
+  }
+  .tb-titular a { text-decoration: none; }
+  .tb-titular a:hover { color: var(--acento); }
+  .tb-foto { position: relative; margin: 0 0 1rem; border: var(--tb-filete) solid var(--tinta); }
+  .tb-foto:not(:has(img)) { border: 0; min-block-size: 9rem; }
+  .tb-golpe .principal .tb-foto img {
+    display: block; margin: 0; inline-size: 100%; aspect-ratio: 21 / 9; max-block-size: none; object-fit: cover; object-position: 50% 30%;
+    filter: contrast(1.25) saturate(1.3);
+  }
+  .tb-pie { display: grid; gap: 0.6rem 2rem; }
+  @media (width >= 48rem) { .tb-pie { grid-template-columns: minmax(0, 1fr) auto; align-items: start; } }
+  .tb-golpe .entradilla {
+    font-weight: 700; font-size: clamp(1.15rem, 1rem + 0.6vw, 1.45rem); line-height: 1.35; max-inline-size: 62ch;
+  }
+  .tb-golpe .entradilla::before { content: "▶ "; color: var(--acento); font-size: 0.85em; }
+  .tb-golpe .firma { display: grid; gap: 0.15rem; margin: 0; color: var(--tinta); font-size: 0.8rem; text-align: end; }
+  .tb-autor { color: var(--acento); font-weight: 700; }
+
+  /* --- Estallidos de cómic: cifras reales dentro de una estrella amarilla con sombra roja --- */
+  .tb-estallido {
+    position: absolute; z-index: 1; display: grid; place-content: center; justify-items: center;
+    inline-size: var(--lado, 11rem); aspect-ratio: 1; margin: 0; padding: 1.6rem;
+    color: var(--tb-negro); text-align: center; text-transform: uppercase; line-height: 0.92; rotate: -9deg;
+    isolation: isolate;
+  }
+  .tb-estallido::before, .tb-estallido::after { content: ""; position: absolute; inset: 0; clip-path: var(--tb-estrella); z-index: -1; }
+  .tb-estallido::before { background: var(--tb-negro); translate: 0.4rem 0.45rem; }
+  .tb-estallido::after { background: var(--resalte); }
+  .tb-e-grande { font-family: var(--f-titular); font-size: calc(var(--lado, 11rem) * 0.34); letter-spacing: -0.01em; color: var(--tb-rojo); line-height: 0.9; }
+  .tb-e-linea { font-family: var(--f-titular); font-size: calc(var(--lado, 11rem) * 0.13); }
+  .tb-e-sub { font-family: var(--f-etiqueta); font-weight: 700; font-size: calc(var(--lado, 11rem) * 0.075); letter-spacing: 0.08em; margin-top: 0.2em; }
+  /* Rojo #d0001c sobre amarillo no llega a AA en texto pequeño: el número es grande (>24px) */
+  .tb-estallido-portada { --lado: clamp(7.5rem, 4rem + 9vw, 13rem); inset-block-start: -1.5rem; inset-inline-end: -0.75rem; }
+  @media (width < 40rem) { .tb-estallido-portada { --lado: 6.5rem; padding: 0.9rem; inset-block-start: -2.6rem; inset-inline-end: -0.5rem; } }
+  @media (prefers-reduced-motion: no-preference) {
+    .tb-estallido { animation: tb-estallar 0.55s cubic-bezier(0.3, 1.7, 0.5, 1) 0.15s both; }
+    @keyframes tb-estallar { from { scale: 0.2; rotate: -40deg; opacity: 0; } }
+    main[data-espera-imagenes]:not([data-revelado]) .tb-estallido { animation: none; }
+  }
+
+  /* --- Mosaico apretado: rejilla con filetes negros (el fondo negro asoma por los huecos) --- */
+  .tb-mosaico > .seccion { background: var(--tinta); color: var(--papel); box-shadow: 0.3rem 0.3rem 0 var(--tb-rojo); }
+  .tb-rejilla {
+    display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--tb-filete);
+    background: var(--tinta); border: var(--tb-filete) solid var(--tinta);
+  }
+  .tb-rejilla .nota {
+    grid-column: span var(--c, 2); display: flex; flex-direction: column; margin: 0; padding: 0; border: 0;
+    background: var(--papel); color: var(--tinta); min-inline-size: 0;
+  }
+  .tb-c2 { --c: 2; } .tb-c3 { --c: 3; } .tb-c4 { --c: 4; } .tb-c6 { --c: 6; }
+  .tb-rejilla .tb-alta { grid-row: span 2; }
+  .tb-rejilla .nota img {
+    display: block; inline-size: 100%; aspect-ratio: 3 / 2; object-fit: cover; margin: 0; filter: contrast(1.25) saturate(1.25);
+  }
+  .tb-rejilla .tb-alta img { aspect-ratio: 16 / 9; flex: 1 1 auto; min-block-size: 14rem; }
+  .tb-texto { display: grid; align-content: start; gap: 0.35rem; padding: 0.7rem 0.8rem 0.9rem; }
+  .tb-rejilla .nota .firma { margin: 0; color: var(--acento); font-weight: 700; font-size: 0.68rem; }
+  .tb-rejilla .nota h3 { margin: 0; font-size: clamp(1.25rem, 0.9rem + 0.8vw, 1.6rem); line-height: 1.18; }
+  .tb-rejilla .nota h3 a { text-decoration: none; }
+  .tb-rejilla .nota .entradilla {
+    font-size: 0.9rem; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .tb-rejilla .tb-alta h3 { font-size: clamp(1.8rem, 1rem + 2.2vw, 3.2rem); line-height: 0.98; }
+  .tb-rejilla .tb-alta .entradilla { font-weight: 700; font-size: 1.02rem; -webkit-line-clamp: 4; }
+  .tb-rejilla .tb-c4:not(.tb-alta), .tb-rejilla .tb-c6 { flex-direction: row; }
+  .tb-rejilla .tb-c4:not(.tb-alta) img, .tb-rejilla .tb-c6 img { inline-size: 50%; aspect-ratio: auto; min-block-size: 11rem; }
+  .tb-rejilla .tb-c4:not(.tb-alta) h3, .tb-rejilla .tb-c6 h3 { font-size: clamp(1.5rem, 1rem + 1.3vw, 2.3rem); }
+  .tb-rejilla .tb-c4 .tb-texto, .tb-rejilla .tb-c6 .tb-texto { flex: 1; }
+  /* Cajas en negativo y en rojo */
+  .tb-rejilla .tb-negra { background: var(--tinta); color: var(--papel); }
+  .tb-rejilla .tb-negra .firma { color: var(--tb-neg-firma); }
+  .tb-rejilla .tb-roja { background: var(--tb-rojo); color: var(--tb-blanco); }
+  .tb-rejilla .tb-roja .firma { color: var(--tb-blanco); }
+  .tb-rejilla :is(.tb-negra, .tb-roja) h3 { font-size: clamp(1.4rem, 0.9rem + 1.1vw, 2rem); }
+  .tb-rejilla :is(.tb-negra, .tb-roja) h3 a:hover { color: inherit; text-decoration: underline 0.12em; text-underline-offset: 0.1em; }
+  .tb-rejilla :is(.tb-negra, .tb-roja) a:focus-visible { outline-color: currentColor; }
+  .tb-rejilla .tb-roja:not(.tb-con-foto) .tb-texto { padding-block: 1rem; }
+  .tb-rejilla .nota.leida h3 { opacity: 0.6; }
+  @media (width < 40rem) {
+    .tb-rejilla { grid-template-columns: minmax(0, 1fr); }
+    .tb-rejilla .nota { grid-column: auto; grid-row: auto; }
+    /* Fotos pequeñas: miniatura cuadrada a la izquierda, como la lista de un tabloide */
+    .tb-rejilla .nota.tb-con-foto:not(.tb-alta) { flex-direction: row; }
+    .tb-rejilla .nota.tb-con-foto:not(.tb-alta) img { inline-size: 6.5rem; block-size: auto; aspect-ratio: auto; min-block-size: 6.5rem; flex: none; align-self: stretch; object-fit: cover; }
+    .tb-rejilla .nota.tb-con-foto:not(.tb-alta) .entradilla { display: none; }
+    .tb-rejilla .nota h3, .tb-rejilla .tb-c4:not(.tb-alta) h3, .tb-rejilla .tb-c6 h3 { font-size: 1.35rem; }
+    .tb-rejilla .tb-alta img { min-block-size: 0; }
+    .tb-rejilla .tb-alta h3 { font-size: 2.1rem; }
+  }
+  /* Anula el diseño en lista de global.css para la portada móvil */
+  @media (width < 40rem) {
+    .tb-rejilla .nota:has(> img) { display: flex; }
+  }
+
+  /* --- Columna «Las más recomendadas»: numeración gigante en rojo --- */
+  .tb-rail { margin: 0; border-top: var(--tb-filete) solid var(--tinta); padding-top: 0.9rem !important; }
+  .tb-rail .seccion { font-size: 1.35rem; }
+  .tb-top { counter-reset: tb-top; display: grid; gap: 0; }
+  .tb-top li {
+    counter-increment: tb-top; display: grid; grid-template-columns: 3.2rem minmax(0, 1fr); column-gap: 0.6rem;
+    padding: 0.7rem 0; border-bottom: 2px solid var(--tinta);
+  }
+  .tb-top li::before {
+    content: counter(tb-top); grid-row: span 2; font-family: var(--f-titular); font-size: 3.6rem; line-height: 0.85;
+    color: var(--acento); text-align: center;
+  }
+  .tb-top li:first-child::before { color: var(--tb-blanco); background: var(--tb-rojo); padding-block: 0.1em 0.05em; }
+  .tb-top li:last-child { border-bottom: 0; }
+  .tb-top h3 { font-size: 1.2rem; line-height: 1.18; margin: 0 0 0.25rem; }
+  .tb-top h3 a { text-decoration: none; }
+  .tb-top .firma { margin: 0; font-size: 0.68rem; }
+  .tb-top .firma strong { color: var(--tinta); }
+
+  /* --- «Lo que dice la calle»: fichas policiales con bocadillo --- */
+  .tb-calle .recuadro { margin: 0 0 2.5rem; }
+  .tb-calle-cab {
+    position: relative; display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+    background: var(--tinta); color: var(--papel); padding: 0.9rem 1.1rem; margin-bottom: 1.5rem;
+    border-bottom: 0.6rem solid var(--tb-rojo);
+  }
+  .tb-calle-titulo { margin: 0; font-size: clamp(2.2rem, 1.2rem + 4vw, 5rem); line-height: 1.18; display: grid; gap: 0.35rem; }
+  .tb-calle-sub {
+    font-family: var(--f-etiqueta); font-weight: 700; font-size: 0.8rem; letter-spacing: 0.16em; color: var(--tb-neg-firma); line-height: 1.2;
+  }
+  .tb-estallido-calle { --lado: clamp(7rem, 5rem + 4vw, 9.5rem); position: relative; flex: none; margin-block: -2.2rem; rotate: 8deg; }
+  .tb-fichas {
+    display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
+  }
+  .tb-calle .recuadro .tb-ficha {
+    display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.9rem; align-items: start;
+    padding: 0; border: 0;
+  }
+  .tb-reo { display: grid; justify-items: stretch; gap: 0; text-decoration: none; inline-size: 6.25rem; }
+  /* Pared de rueda de reconocimiento: rayas de altura detrás de la foto */
+  .tb-reo .retrato {
+    --lado: 6.25rem; margin: 0; border: 3px solid var(--tinta); box-shadow: none;
+    background:
+      repeating-linear-gradient(to bottom, transparent 0 0.55rem, color-mix(in srgb, var(--tinta) 45%, transparent) 0.55rem calc(0.55rem + 1px)),
+      color-mix(in srgb, var(--tinta) 8%, var(--papel));
+  }
+  .tb-placa {
+    inline-size: 100%; background: var(--tinta); color: var(--papel); text-align: center;
+    font-family: var(--f-titular); text-transform: uppercase; font-size: 0.9rem; line-height: 1.18; padding: 0.3rem 0.25rem;
+  }
+  .tb-reo:hover .tb-placa { background: var(--tb-rojo); color: var(--tb-blanco); }
+  .tb-dicho { display: grid; gap: 0.4rem; position: relative; }
+  /* Pico del bocadillo, apuntando a la ficha */
+  .tb-dicho:has(.cita)::before {
+    content: ""; position: absolute; inset-block-start: 1rem; inset-inline-start: -0.85rem; inline-size: 0.9rem; block-size: 1rem;
+    background: var(--tinta); clip-path: polygon(100% 0, 0 50%, 100% 100%);
+  }
+  .tb-dicho:dir(rtl)::before { scale: -1 1; }
+  .tb-dicho .cita {
+    position: relative; margin: 0 0 0.35rem; padding: 0.6rem 0.8rem; font-style: normal; font-weight: 700; font-size: 1.05rem; line-height: 1.3;
+    background: var(--papel); border: 3px solid var(--tinta); box-shadow: 0.3rem 0.3rem 0 var(--tinta);
+  }
+  .tb-dicho .cita::before { content: "«"; } .tb-dicho .cita::after { content: "»"; }
+  .tb-dicho h3 { margin: 0; font-size: 1.2rem; line-height: 1.18; }
+  .tb-dicho h3 a { text-decoration: none; }
+  .tb-dicho .firma { margin: 0; font-size: 0.68rem; }
+
+  /* --- Subrayados: comillas rojas gigantes --- */
+  .tb-frases > .seccion { font-size: 1.35rem; }
+  .tb-frases ul { display: grid; gap: 1.5rem 2rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); }
+  .tb-calle .tb-frases li { position: relative; padding: 2.4rem 0 0; border: 0; border-top: var(--tb-filete) solid var(--tinta); }
+  .tb-calle .tb-frases li::before {
+    content: "“"; position: absolute; inset-block-start: -0.05em; inset-inline-start: -0.04em;
+    font-family: var(--f-titular); font-size: 7rem; line-height: 0.8; color: var(--acento);
+  }
+  blockquote.subrayado {
+    border: 0; padding: 0; margin: 0 0 0.75rem; font-style: normal; font-weight: 700; font-size: 1.2rem; line-height: 1.6;
+  }
+  blockquote.subrayado mark { background: var(--resalte); color: var(--tb-negro); padding: 0.05em 0.25em; }
+  .firma-subrayado .quien { font-family: var(--f-titular); font-weight: 400; font-size: 0.95rem; letter-spacing: 0.04em; }
+
+  /* ================= Artículo ================= */
+  /* El titular ocupa todo el ancho; el texto va en una columna alineada a la izquierda, como en la página impresa */
+  .lectura { max-width: 56rem; }
+  .lectura > :not(.antetitulo, h1, .firma) { max-inline-size: 42rem; margin-inline: 0 auto; }
+  .lectura > .fin { text-align: start; }
+  .lectura > .seguir-original { justify-items: start; text-align: start; }
+  .lectura .antetitulo {
+    width: fit-content; margin: 0 0 0.7rem; padding: 0.35rem 0.7rem 0.3rem; background: var(--tb-rojo); color: var(--tb-blanco);
+    font-family: var(--f-etiqueta); font-weight: 700; font-size: 0.9rem; letter-spacing: 0.14em; box-shadow: 0.3rem 0.3rem 0 var(--tinta);
+  }
+  .lectura h1 {
+    font-size: clamp(2.7rem, 1.2rem + 5.6vw, 6.6rem); line-height: 1.2; letter-spacing: -0.008em; margin: 0 0 0.6rem; padding-top: 0;
+  }
+  .lectura .firma {
+    border: 0; border-block: var(--tb-filete) solid var(--tinta); padding: 0.5rem 0; margin: 0 0 1.75rem;
+    color: var(--tinta); font-weight: 700; font-size: 0.8rem;
+  }
+  .lectura .firma a { color: var(--acento); text-decoration: underline; text-underline-offset: 0.2em; }
+  .pista { font-family: var(--f-etiqueta); font-style: normal; text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.75rem; }
+  .cuerpo { font-size: 1.15rem; line-height: 1.62; }
+  /* Entradilla del tabloide: el primer párrafo en negrita y sus primeras palabras en mayúsculas */
+  .cuerpo > p.con-capitular, .cuerpo:not(:has(> p.con-capitular)) > p:first-of-type:not(:has(img)) {
+    font-weight: 700; font-size: 1.3rem; line-height: 1.45;
+  }
+  .cuerpo > p.con-capitular::first-line { text-transform: uppercase; letter-spacing: 0.01em; }
+  .cuerpo > p.con-capitular::first-letter {
+    font-family: var(--f-titular); font-weight: 400; font-size: 3.6em; line-height: 0.92;
+    background: var(--tb-rojo); color: var(--tb-blanco); padding: 0.1em 0.12em 0.04em; margin: 0.08em 0.14em 0 0;
+  }
+  .cuerpo :is(h2, h3, h4) { font-size: clamp(1.6rem, 1.2rem + 1.4vw, 2.3rem); line-height: 1.18; border-top: var(--tb-filete) solid var(--tinta); padding-top: 0.45rem; }
+  /* Fotos de flash: blanco y negro duro, con filete negro */
+  .cuerpo figcaption, .cuerpo .pie-de-foto {
+    font-family: var(--f-etiqueta); font-style: normal; text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.75rem; color: var(--tinta);
+  }
+  .cuerpo blockquote {
+    border: 0; padding: 0 0 0 2.6rem; position: relative; font-style: normal; font-weight: 700; font-size: 1.25rem;
+  }
+  .cuerpo blockquote::before {
+    content: "“"; position: absolute; inset-inline-start: 0; inset-block-start: 0.15em; font-family: var(--f-titular);
+    font-size: 4.5rem; line-height: 0.7; color: var(--acento);
+  }
+  .cuerpo a { text-decoration-color: var(--acento); text-decoration-thickness: 2px; }
+  .cuerpo mark.marca-mia, .cuerpo mark.marca-mia.marca-otro, .cuerpo mark.marca-otro mark.marca-mia { background: var(--resalte); color: var(--tb-negro); }
+  .cuerpo mark.marca-otro { text-decoration: underline 3px var(--acento); text-underline-offset: 0.18em; }
+  /* Remate: tres cuadros macizos en vez de la floritura */
+  .fin { font-size: 0; margin: 2.5rem auto; }
+  .fin::before { content: "■ ■ ■"; font-size: 1.2rem; letter-spacing: 0.3em; color: var(--acento); }
+
+  /* --- Cartas al director: «El lector opina» --- */
+  .cartas-director { max-width: 60rem; }
+  .cartas-cab {
+    text-align: start; border: 0; background: var(--tinta); color: var(--papel); padding: 1rem 1.2rem 0.9rem;
+    border-bottom: 0.6rem solid var(--tb-rojo); margin-bottom: 1.75rem; display: grid; gap: 0.4rem; justify-items: start;
+  }
+  .cartas-cab::before {
+    content: "El lector opina" / ""; background: var(--resalte); color: var(--tb-negro); padding: 0.2rem 0.5rem;
+    font-family: var(--f-etiqueta); font-weight: 700; font-size: 0.8rem; letter-spacing: 0.14em; text-transform: uppercase;
+  }
+  .cartas-cab:lang(en)::before { content: "The reader speaks" / ""; }
+  .cartas-cab:lang(pt)::before { content: "O leitor opina" / ""; }
+  .cartas-cab:lang(fr)::before { content: "Le lecteur a la parole" / ""; }
+  .cartas-cab:lang(it)::before { content: "Il lettore dice la sua" / ""; }
+  .cartas-cab:lang(ja)::before { content: "読者の声" / ""; }
+  .cartas-cab:lang(zh)::before { content: "读者有话说" / ""; }
+  .cartas-cab h2 { font-family: var(--f-titular); font-weight: 400; font-size: clamp(2rem, 1.2rem + 3vw, 3.8rem); letter-spacing: 0.01em; line-height: 1.18; }
+  .cartas-cab .firma { color: var(--tb-neg-firma); }
+  .cartas-cuerpo { column-rule: 2px solid var(--tinta); }
+  .carta-d { border-bottom: 2px solid var(--tinta); }
+  .carta-d h3 { font-family: var(--f-titular); font-weight: 400; font-size: 1.05rem; letter-spacing: 0.04em; }
+  .carta-d .retrato { margin-inline-end: 0.15rem; }
+  .carta-texto { text-align: start; font-weight: 700; }
+  .carta-texto.tenue { font-weight: 400; }
+  .carta-texto mark { background: var(--resalte); color: var(--tb-negro); font-style: normal; }
+  .carta-tuya { border: 3px solid var(--tinta); padding: 1rem; box-shadow: 0.4rem 0.4rem 0 var(--tb-rojo); }
+  .carta-tuya h3 { font-family: var(--f-titular); font-size: 1.5rem; text-transform: uppercase; }
+  .barra-subrayado { background: var(--tb-negro); color: var(--tb-blanco); border: 3px solid var(--tb-rojo); font-family: var(--f-etiqueta); }
+
+  /* ================= Otras páginas ================= */
+  .fichas { border-top: var(--tb-filete) solid var(--tinta); }
+  .fichas > li { border-bottom: 2px solid var(--tinta); }
+  .fichas h3 { font-size: 1.45rem; line-height: 1; }
+  .fichas > li:target { background: var(--resalte); color: var(--tb-negro); }
+  .caja, .tu-voz { border: 3px solid var(--tinta); outline: 0; box-shadow: 0.4rem 0.4rem 0 var(--tb-rojo); }
+  .perfil-nombre { font-size: clamp(2.6rem, 1.6rem + 3.5vw, 5rem); line-height: 1.18; }
+  .cifras dd { font-family: var(--f-titular); font-weight: 400; color: var(--acento); font-size: 2.6rem; }
+  .cifras dt { font-family: var(--f-etiqueta); color: var(--tinta); }
+  .desplegable > summary { font-family: var(--f-etiqueta); font-weight: 700; }
+  .tema-tarjeta:has(input:checked) { outline: var(--tb-filete) solid var(--tb-rojo); }
+
+  /* ================= Miniatura en Ajustes ================= */
+  .tm-pagina .cabecera { display: grid !important; padding-top: 0.9rem; margin-bottom: 1.2rem; }
+  .tm-pagina .nombre { display: flex !important; font-size: 5rem; }
+  .tm-pagina .lema { font-size: 1.6rem; }
+  .tm-pagina .franja { font-size: 0.95rem; display: flex; justify-content: space-between; }
+  .tm-pagina .principal { grid-template-columns: 1.25fr 1fr; gap: 1.25rem; border: 0; }
+  .tm-pagina .principal h2 { font-size: 6rem; line-height: 1.18; margin: 0.4rem 0 0.6rem; }
+  .tm-pagina .seccion { font-size: 1.3rem; background: var(--tinta); color: var(--papel); box-shadow: none; }
+  .tm-pagina .entradilla { font-weight: 700; }
+  .tm-pagina .tm-foto {
+    position: relative; border: 6px solid var(--tinta);
+    background: linear-gradient(160deg, #3a3a3a, #0a0a0a 55%, var(--tb-rojo));
+  }
+  .tm-pagina .tm-foto::after {
+    content: ""; position: absolute; inline-size: 9rem; aspect-ratio: 1; inset-block-start: -2rem; inset-inline-end: -1.5rem;
+    background: var(--resalte); clip-path: var(--tb-estrella); rotate: -10deg;
+  }
+}
+
+/* Retratos: foto de ficha policial — cuadrada, blanco y negro de flash, con desfase rojo de rotativa */
+@scope ([data-tema="noir"]) to ([data-tema]:not([data-tema="noir"])) {
+  .retrato {
+    border-radius: 0; border: 2px solid var(--tinta);
+    box-shadow: 3px 3px 0 var(--tb-rojo);
+    background: color-mix(in srgb, var(--tinta) 8%, var(--papel));
+  }
+  .retrato img { filter: contrast(1.55) brightness(1.05) saturate(1.08); }
+  .retrato:has(img)::after {
+    background-image: radial-gradient(circle, rgb(0 0 0 / 0.28) 0.5px, transparent 1px); background-size: 3px 3px;
+  }
+  .retrato-iniciales { font-family: var(--f-titular); font-weight: 400; color: var(--tinta); }
+}
+
+@media (forced-colors: active) {
+  @scope ([data-tema="noir"]) to ([data-tema]) {
+    .tb-estallido::before, .tb-estallido::after { display: none; }
+    .tb-estallido { border: 3px solid CanvasText; position: static; rotate: none; inline-size: auto; aspect-ratio: auto; padding: 0.5rem; }
+  }
+}

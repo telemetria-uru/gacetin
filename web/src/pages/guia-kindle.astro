@@ -1,0 +1,239 @@
+---
+import Base from "../layouts/Base.astro";
+import { contexto } from "../lib/api";
+import "../styles/landing.css";
+import "../styles/guia.css";
+const ctx = await contexto(Astro);
+// Es parte de la aplicación (se llega desde Ajustes) y se ve con el tema elegido
+if (!ctx.user) return Astro.redirect("/entrar");
+// Remitente que cada lector debe aprobar en Amazon (solo la dirección, sin el nombre visible)
+const REMITENTE = "gacetin@marcelopcx.me";
+---
+<Base title="Cómo recibir Gacetín en tu Kindle · Gacetín" ctx={ctx} descripcion="Guía paso a paso para recibir tu edición de Gacetín por correo en el Kindle">
+  <article class="legal guia">
+    <p><a href="/ajustes#aj-envio">← {ctx.t.nav.ajustes}</a></p>
+    <h1>Cómo recibir Gacetín en tu Kindle</h1>
+    <p class="entradilla">Con el envío automático, Gacetín manda tu edición al Kindle por correo electrónico cada día, a la hora que elijas. Solo hay que configurarlo una vez y lleva unos <strong>5 minutos</strong>.</p>
+
+    <aside class="aviso" aria-label="Antes de empezar">
+      <p><strong>Necesitas:</strong></p>
+      <ul>
+        <li>Una cuenta de <strong>Amazon</strong>, la misma con la que registraste tu Kindle.</li>
+        <li>Una cuenta de Gacetín.</li>
+        <li>Tu Kindle conectado a <strong>Wi-Fi</strong>.</li>
+      </ul>
+    </aside>
+
+    <nav aria-labelledby="indice-t" class="indice">
+      <h2 id="indice-t">Los 4 pasos</h2>
+      <ol>
+        <li><a href="#paso-1">Encuentra el correo de tu Kindle</a></li>
+        <li><a href="#paso-2">Autoriza a Gacetín en Amazon</a></li>
+        <li><a href="#paso-3">Activa el envío en Gacetín</a></li>
+        <li><a href="#paso-4">Recibe tu edición en el Kindle</a></li>
+      </ol>
+    </nav>
+
+    <!-- PASO 1 -->
+    <section aria-labelledby="paso-1" class="paso">
+      <h2 class="seccion" id="paso-1"><span class="num" aria-hidden="true">1</span> Encuentra el correo de tu Kindle</h2>
+      <p>Cada Kindle tiene su propia dirección de correo, que termina en <code>@kindle.com</code>. Todo lo que llega a esa dirección aparece en tu biblioteca. Puedes verla de dos formas:</p>
+
+      <h3>Opción A: desde el propio Kindle</h3>
+      <ol class="pasos">
+        <li>Toca la parte superior de la pantalla y abre <strong>Configuración</strong> (el icono ⚙︎).</li>
+        <li>Entra en <strong>Todas las configuraciones</strong> → <strong>Tu cuenta</strong>.</li>
+        <li>Busca <strong>Correo electrónico Enviar a Kindle</strong> y apunta la dirección.</li>
+      </ol>
+
+      <figure class="maqueta">
+        <div class="pantalla kindle" aria-hidden="true">
+          <div class="barra-kindle">‹ Tu cuenta</div>
+          <div class="fila"><span>Nombre del dispositivo</span><span class="tenue">Kindle de Ana</span></div>
+          <div class="fila"><span>Información personal</span><span class="tenue">›</span></div>
+          <div class="fila resaltada"><span>Correo electrónico Enviar a Kindle</span><span class="dato">ana_7xk2q@kindle.com</span></div>
+          <div class="fila"><span>Cancelar registro del dispositivo</span><span class="tenue">›</span></div>
+        </div>
+        <figcaption>En el Kindle: Configuración → Todas las configuraciones → Tu cuenta. La dirección de este ejemplo es <code>ana_7xk2q@kindle.com</code>.</figcaption>
+      </figure>
+
+      <h3>Opción B: desde la web de Amazon</h3>
+      <ol class="pasos">
+        <li>Entra en <strong>amazon.com</strong> (o en el Amazon de tu país) e inicia sesión.</li>
+        <li>Abre el menú <strong>Cuenta y listas</strong> → <strong>Contenido y dispositivos</strong>.</li>
+        <li>Ve a la pestaña <strong>Dispositivos</strong>, toca <strong>Kindle</strong> y elige tu dispositivo.</li>
+        <li>En los detalles verás <strong>Correo electrónico</strong> con tu dirección <code>…@kindle.com</code>.</li>
+      </ol>
+
+      <p class="consejo">💡 Si tienes varios Kindle o la app Kindle en el móvil, cada uno tiene una dirección distinta. Usa la del dispositivo donde quieres leer.</p>
+    </section>
+
+    <!-- PASO 2 -->
+    <section aria-labelledby="paso-2" class="paso">
+      <h2 class="seccion" id="paso-2"><span class="num" aria-hidden="true">2</span> Autoriza a Gacetín en Amazon</h2>
+      <p>Para evitar spam, Amazon <strong>descarta en silencio</strong> los correos de remitentes que no apruebas. Este es el paso que más se olvida: sin él, la edición nunca llega y no recibes ningún aviso.</p>
+
+      <div class="remitente">
+        <span>Dirección que tienes que autorizar:</span>
+        <span class="copiable">
+          <code id="remitente">{REMITENTE}</code>
+          <span class="copy">
+            <button type="button" class="boton secundario copiar" command="--copy" commandfor="remitente" aria-label="Copiar la dirección del remitente">Copiar</button>
+            <span class="tip" role="status"></span>
+          </span>
+        </span>
+      </div>
+
+      <ol class="pasos">
+        <li>En Amazon, ve a <strong>Cuenta y listas</strong> → <strong>Contenido y dispositivos</strong>.</li>
+        <li>Abre la pestaña <strong>Preferencias</strong>.</li>
+        <li>Baja hasta <strong>Configuración de documentos personales</strong> y ábrela.</li>
+        <li>Busca la sección <strong>Lista de correos electrónicos aprobados para el envío de documentos personales</strong>.</li>
+        <li>Pulsa <strong>Añadir una nueva dirección de correo electrónico aprobada</strong>.</li>
+        <li>Pega <code>{REMITENTE}</code> y pulsa <strong>Añadir dirección</strong>.</li>
+      </ol>
+
+      <figure class="maqueta">
+        <div class="pantalla web" aria-hidden="true">
+          <div class="navegador"><span class="punto"></span><span class="punto"></span><span class="punto"></span><span class="url">amazon.com › Contenido y dispositivos</span></div>
+          <div class="pestanas"><span>Contenido</span><span>Dispositivos</span><span class="activa">Preferencias</span><span>Privacidad</span></div>
+          <div class="cuerpo-web">
+            <div class="acordeon">▸ Configuración de país/región</div>
+            <div class="acordeon abierto resaltada">▾ Configuración de documentos personales</div>
+            <div class="sub">
+              <p class="mini-t">Lista de correos electrónicos aprobados para el envío de documentos personales</p>
+              <p class="mini">tu-correo@gmail.com <span class="tenue">Eliminar</span></p>
+              <p class="mini enlace resaltada">+ Añadir una nueva dirección de correo electrónico aprobada</p>
+            </div>
+          </div>
+        </div>
+        <figcaption>Contenido y dispositivos → Preferencias → Configuración de documentos personales.</figcaption>
+      </figure>
+
+      <figure class="maqueta">
+        <div class="pantalla web dialogo" aria-hidden="true">
+          <p class="mini-t">Añadir una nueva dirección de correo electrónico aprobada</p>
+          <div class="campo">{REMITENTE}</div>
+          <div class="botones"><span class="btn-sec">Cancelar</span><span class="btn-pri">Añadir dirección</span></div>
+        </div>
+        <figcaption>Pega la dirección exactamente así, sin el nombre «Gacetín» ni los signos &lt; &gt;.</figcaption>
+      </figure>
+
+      <p class="consejo">✅ Al terminar, <code>{REMITENTE}</code> debe aparecer en la lista de correos aprobados.</p>
+    </section>
+
+    <!-- PASO 3 -->
+    <section aria-labelledby="paso-3" class="paso">
+      <h2 class="seccion" id="paso-3"><span class="num" aria-hidden="true">3</span> Activa el envío en Gacetín</h2>
+      <ol class="pasos">
+        <li>En Gacetín, abre <a href="/ajustes#aj-envio"><strong>Ajustes → Envío automático al Kindle</strong></a>.</li>
+        <li>En <strong>Correo de tu Kindle</strong>, pega la dirección <code>…@kindle.com</code> del paso 1.</li>
+        <li>Marca <strong>Enviarme la edición automáticamente</strong>.</li>
+        <li>En <strong>Hora de envío</strong>, elige cuándo quieres recibirla. En <strong>Qué edición</strong>, elige <strong>Edición del día</strong>, <strong>De la semana</strong> o <strong>Del mes</strong>.</li>
+        <li>Pulsa <strong>Guardar envío</strong>.</li>
+        <li>Pulsa <strong>Enviar una prueba ahora</strong> para comprobar que todo funciona.</li>
+      </ol>
+
+      <figure class="maqueta">
+        <div class="pantalla gacetin" aria-hidden="true">
+          <p class="seccion">Envío automático al Kindle</p>
+          <p class="mini tenue">Correo de tu Kindle</p>
+          <div class="campo resaltada">ana_7xk2q@kindle.com</div>
+          <p class="mini"><span class="casilla-m">✓</span> Enviarme la edición automáticamente</p>
+          <div class="dos"><div><p class="mini tenue">Hora de envío</p><div class="campo">07:00 ▾</div></div><div><p class="mini tenue">Qué edición</p><div class="campo">Edición del día ▾</div></div></div>
+          <div class="botones izq"><span class="boton">Guardar envío</span><span class="boton secundario resaltada">Enviar una prueba ahora</span></div>
+        </div>
+        <figcaption>La sección «Envío automático al Kindle» en tus Ajustes de Gacetín.</figcaption>
+      </figure>
+    </section>
+
+    <!-- PASO 4 -->
+    <section aria-labelledby="paso-4" class="paso">
+      <h2 class="seccion" id="paso-4"><span class="num" aria-hidden="true">4</span> Recibe tu edición en el Kindle</h2>
+      <ol class="pasos">
+        <li>Comprueba que el Kindle tiene <strong>Wi-Fi</strong>.</li>
+        <li>Desliza hacia abajo desde la parte superior y toca <strong>Sincronizar</strong>.</li>
+        <li>En unos minutos, la edición de Gacetín aparece en tu <strong>Biblioteca</strong> como un libro más.</li>
+      </ol>
+      <p>A partir de ahora llegará sola cada día a la hora que elegiste. No tienes que hacer nada más.</p>
+    </section>
+
+    <!-- PROBLEMAS -->
+    <section aria-labelledby="problemas" class="paso">
+      <h2 class="seccion" id="problemas">¿No te llega? Revisa esto</h2>
+      <details>
+        <summary>La prueba dice «enviado», pero no aparece en el Kindle</summary>
+        <p>Casi siempre falta el <a href="#paso-2">paso 2</a>. Revisa que <code>{REMITENTE}</code> esté en la lista de correos aprobados de Amazon y que esté escrita exactamente igual. Revisa también la bandeja de entrada de tu cuenta de Amazon: a veces Amazon pide confirmar el primer envío con un enlace.</p>
+      </details>
+      <details>
+        <summary>Gacetín muestra «Correo de Kindle inválido»</summary>
+        <p>Comprueba que copiaste la dirección completa, con <code>@kindle.com</code> al final, sin espacios.</p>
+      </details>
+      <details>
+        <summary>Aparece un error rojo en Ajustes</summary>
+        <p>Gacetín no pudo enviar la edición. Pulsa <strong>Enviar una prueba ahora</strong> otra vez. Si el error se repite, escríbenos e incluye el texto del error.</p>
+      </details>
+      <details>
+        <summary>Tengo varios Kindle</summary>
+        <p>Gacetín envía a una sola dirección. Usa la del dispositivo que más lees. Para leer en otro, puedes descargar la edición a mano desde Ajustes.</p>
+      </details>
+      <details>
+        <summary>Tarda mucho en llegar</summary>
+        <p>Amazon convierte el archivo antes de entregarlo, y eso puede tardar de 1 a 10 minutos. Si el Kindle estaba sin conexión, la edición llega cuando vuelve a conectarse.</p>
+      </details>
+    </section>
+
+    <p class="nota-maquetas">Las imágenes de esta guía son ilustraciones simplificadas. Las pantallas de Amazon pueden verse un poco distintas según tu país y tu modelo de Kindle.</p>
+    <p><a href="/ajustes#aj-envio">Ir a mis Ajustes</a></p>
+  </article>
+</Base>
+
+<script>
+  // Botón «Copiar»: Invoker Commands (command/commandfor) con alternativa por clic para navegadores sin CommandEvent
+  const timers = new WeakMap<Element, number>();
+  let ultimo = "";
+
+  function avisar(boton: HTMLElement, ok: boolean) {
+    const tip = boton.nextElementSibling as HTMLElement | null;
+    if (!tip) return;
+    clearTimeout(timers.get(boton));
+    boton.removeAttribute("data-copied");
+    boton.removeAttribute("data-failed");
+    let msg = ok ? "Copiado" : "No se pudo copiar";
+    if (msg === ultimo) msg += " "; // VoiceOver no repite un mensaje idéntico
+    ultimo = msg;
+    tip.textContent = "";
+    void boton.offsetWidth;
+    boton.setAttribute(ok ? "data-copied" : "data-failed", "");
+    requestAnimationFrame(() => (tip.textContent = msg));
+    timers.set(boton, window.setTimeout(() => {
+      boton.removeAttribute("data-copied");
+      boton.removeAttribute("data-failed");
+      tip.textContent = "";
+    }, 2000));
+  }
+
+  async function copiar(boton: HTMLElement, destino: HTMLElement) {
+    const texto = destino.innerText.trim();
+    if (!texto) return;
+    try {
+      await navigator.clipboard.writeText(texto);
+      avisar(boton, true);
+    } catch {
+      avisar(boton, false);
+    }
+  }
+
+  if ("CommandEvent" in window) {
+    document.addEventListener("command", (e: any) => {
+      if (e.command === "--copy") copiar(e.source, e.target);
+    }, true);
+  } else {
+    document.addEventListener("click", (e) => {
+      if (e.defaultPrevented) return;
+      const b = (e.target as Element).closest<HTMLElement>('button[command="--copy"]');
+      const d = b && document.getElementById(b.getAttribute("commandfor") || "");
+      if (b && d) copiar(b, d);
+    });
+  }
+</script>

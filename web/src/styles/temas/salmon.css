@@ -1,0 +1,379 @@
+/* El Económico — diario salmón de negocios.
+   Todo lo de este tema vive aquí: variables, detalles de página (@scope … to ([data-tema]) para no
+   contaminar las muestras de otros temas en Ajustes) y retratos. Su portada: components/portadas/Economico.astro
+
+   Carácter: papel rosado, densidad informativa ordenada, titulares en serif estrecha (Libre Caslon Condensed),
+   datos en sans pequeña con cifras tabulares (Libre Franklin), filetes finos y azul tinta como único acento.
+   Verde y rojo se reservan para las flechas del teletipo. */
+
+/* Libre Caslon Condensed (OFL): variable 400–700, subconjunto latin */
+@font-face {
+  font-family: "Libre Caslon Condensed"; font-style: normal; font-weight: 400 700; font-display: block;
+  src: url("/fonts/LibreCaslonCondensed-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* El mismo archivo de Libre Franklin que ya usa la web, declarado con todo su rango de pesos: las cifras y los
+   datos pequeños van en 400–500 (fuentes.css solo declara 600 y 700) */
+@font-face {
+  font-family: "Eco Franklin"; font-style: normal; font-weight: 100 900; font-display: block;
+  src: url("/fonts/LibreFranklin-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+[data-tema="salmon"] {
+  --papel: light-dark(#fce6d6, #1f1814);
+  --tinta: light-dark(#1d2028, #f1e1d3);
+  --tenue: light-dark(#5b524c, #bba796);
+  --regla: light-dark(#2f2b29, #85715f);
+  --acento: light-dark(#0e4a80, #8fc1ec);
+  --resalte: light-dark(#f4c3a0, #5c3a24);
+  /* Propias del medio */
+  --eco-papel2: light-dark(#f6d8c3, #2a201a);   /* bandas de datos (teletipo, cabeceras de tabla) */
+  --eco-fino: light-dark(#c9ab97, #4a3b31);     /* filetes finos entre filas */
+  --eco-sube: light-dark(#0b6b38, #74d39a);
+  --eco-baja: light-dark(#ad231b, #ff9a8c);
+  --f-cabecera: "Libre Caslon Condensed", "Times New Roman", serif;
+  --f-titular: "Libre Caslon Condensed", "Times New Roman", serif;
+  --f-texto: "Source Serif 4", Georgia, serif;
+  --f-etiqueta: "Eco Franklin", "Libre Franklin", "Helvetica Neue", Arial, sans-serif;
+}
+
+@scope ([data-tema="salmon"]) to ([data-tema]) {
+  :scope { font-variant-numeric: lining-nums; }
+  .hoja { max-width: 86rem; }
+
+  /* ================= Cabecera: nombre compacto a la izquierda, barra de tinta ================= */
+  .cabecera {
+    display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: end; column-gap: 2rem;
+    grid-template-areas: "nombre orejas" "lema orejas" "franja franja";
+    text-align: start; padding-top: 1.1rem;
+  }
+  .cabecera .orejas {
+    grid-area: orejas; flex-direction: column; align-items: flex-end; justify-content: flex-end; gap: 0.15rem;
+    align-self: stretch; padding-bottom: 0.55rem; font-size: 0.68rem; letter-spacing: 0.06em; text-align: end;
+  }
+  .nombre {
+    grid-area: nombre; font-family: var(--f-cabecera); font-weight: 700; letter-spacing: -0.012em;
+    font-size: clamp(2.5rem, 1.6rem + 2.6vw, 3.6rem); line-height: 0.9; margin: 0;
+  }
+  .lema {
+    grid-area: lema; font-family: var(--f-etiqueta); font-style: normal; font-weight: 500; text-transform: uppercase;
+    letter-spacing: 0.16em; font-size: 0.66rem; color: var(--tenue); margin: 0.45rem 0 0.6rem;
+  }
+  .franja {
+    grid-area: franja; outline: none; margin: 0 0 1.5rem; border: 0;
+    background: var(--tinta); color: var(--papel); padding: 0.4rem 0.75rem; align-items: center;
+    font-family: var(--f-etiqueta); font-size: 0.7rem; font-weight: 600; letter-spacing: 0.08em;
+    font-variant-numeric: tabular-nums;
+  }
+  .franja a { color: inherit; }
+  .franja a:hover { color: inherit; text-decoration: underline; }
+  .franja nav a[aria-current="page"] { color: inherit; text-decoration: underline 2px; text-underline-offset: 0.35em; }
+  .franja :focus-visible { outline-color: var(--papel); }
+
+  /* ================= Tipografía general ================= */
+  h1, h2, h3 { font-weight: 700; letter-spacing: -0.005em; }
+  .seccion {
+    font-family: var(--f-etiqueta); font-size: 0.7rem; font-weight: 700; letter-spacing: 0.12em; color: var(--tinta);
+    border: 0; border-top: 2px solid var(--tinta); padding: 0.35rem 0 0; margin: 0 0 0.75rem;
+  }
+  .firma { font-family: var(--f-etiqueta); font-size: 0.66rem; letter-spacing: 0.06em; font-variant-numeric: tabular-nums; }
+  .boton { font-family: var(--f-etiqueta); }
+  a:hover { color: var(--acento); }
+
+  /* ================= Portada ================= */
+  .portada.eco { display: block; }
+
+  /* Teletipo: actividad de tus fuentes, como una barra de valores (estático: se desplaza a mano si no cabe) */
+  .eco-mercados {
+    display: grid; grid-template-columns: auto minmax(0, 1fr); margin: -1.5rem 0 1.5rem;
+    background: var(--eco-papel2); border-bottom: 1px solid var(--regla);
+    font-family: var(--f-etiqueta); font-variant-numeric: tabular-nums;
+  }
+  .eco-mercados-t {
+    margin: 0; padding: 0.5rem 0.75rem; display: flex; align-items: center; white-space: nowrap;
+    font-family: var(--f-etiqueta); font-size: 0.64rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em;
+    border-inline-end: 1px solid var(--regla); color: var(--acento);
+  }
+  .eco-teletipo { overflow-x: auto; scrollbar-width: thin; }
+  .eco-teletipo:focus-visible { outline-offset: -2px; }
+  .eco-teletipo ul { display: flex; list-style: none; margin: 0; padding: 0; }
+  .eco-teletipo li {
+    display: flex; align-items: baseline; gap: 0.55rem; white-space: nowrap; padding: 0.5rem 0.9rem;
+    border-inline-end: 1px solid var(--eco-fino); font-size: 0.76rem;
+  }
+  .eco-valor { font-weight: 700; text-decoration: none; text-transform: uppercase; letter-spacing: 0.04em; font-size: 0.7rem; }
+  a.eco-valor:hover { text-decoration: underline; }
+  .eco-total .eco-valor { color: var(--acento); }
+  .eco-cifra { font-weight: 500; font-variant-numeric: tabular-nums; }
+  .eco-var { font-weight: 700; font-size: 0.7rem; }
+  .eco-var.sube { color: var(--eco-sube); }
+  .eco-var.baja { color: var(--eco-baja); }
+  .eco-var.igual { color: var(--tenue); }
+  .eco-mercados-nota {
+    grid-column: 1 / -1; margin: 0; padding: 0.3rem 0.75rem; border-top: 1px solid var(--eco-fino);
+    font-size: 0.64rem; color: var(--tenue); letter-spacing: 0.01em;
+  }
+
+  /* Rejilla de cinco columnas estrechas */
+  .eco-rejilla { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2rem; grid-template-areas: "centro" "opinion" "indice"; }
+  .eco-centro { grid-area: centro; min-inline-size: 0; }
+  .eco-indice { grid-area: indice; min-inline-size: 0; }
+  .eco-opinion { grid-area: opinion; min-inline-size: 0; }
+  @media (width >= 48rem) {
+    .eco-rejilla { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 1.5rem; grid-template-areas: "centro centro" "indice opinion"; }
+    .eco-opinion { border-inline-start: 1px solid var(--regla); padding-inline-start: 1.5rem; }
+  }
+  @media (width >= 66rem) {
+    .eco-rejilla {
+      grid-template-columns: repeat(5, minmax(0, 1fr)); column-gap: 1.35rem;
+      grid-template-areas: "indice centro centro centro opinion";
+    }
+    .eco-indice { border-inline-end: 1px solid var(--regla); padding-inline-end: 1.35rem; }
+    .eco-opinion { padding-inline-start: 1.35rem; }
+  }
+
+  /* --- Noticia principal: titular estrecho a tres columnas, foto pequeña, entradilla --- */
+  .eco .principal {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 1.35rem; align-items: start;
+    border-bottom: 1px solid var(--regla); padding-bottom: 1.1rem; margin-bottom: 1.1rem;
+  }
+  .eco .principal > * { grid-column: 1 / -1; }
+  .eco-titular {
+    font-family: var(--f-titular); font-weight: 700; line-height: 0.98; letter-spacing: -0.015em;
+    font-size: clamp(2.1rem, 1.2rem + 2.6vw, 3.5rem); margin: 0 0 0.85rem; text-wrap: balance;
+  }
+  .eco-titular a { text-decoration: none; }
+  .eco .principal .entradilla { font-size: 1.04rem; line-height: 1.45; max-width: none; margin: 0 0 0.6rem; }
+  .eco .principal img {
+    inline-size: 100%; aspect-ratio: 3 / 2; max-block-size: none; object-fit: cover; margin: 0;
+    filter: saturate(0.85) contrast(1.03);
+  }
+  @media (width >= 40rem) {
+    .eco .principal:not(.sin-foto) .eco-principal-texto { grid-column: 1; }
+    .eco .principal img { grid-column: 2 / -1; grid-row: 2; }
+    .eco .principal.sin-foto .eco-principal-texto { grid-column: 1 / span 2; }
+    .eco .principal .eco-principal-texto { border-top: 1px solid var(--eco-fino); padding-top: 0.5rem; }
+  }
+
+  /* --- Tres piezas con foto pequeña --- */
+  .eco-segundas { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 1.35rem; border-bottom: 1px solid var(--regla); margin-bottom: 1.1rem; }
+  @media (width >= 40rem) {
+    .eco-segundas { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .eco-segundas > .nota + .nota { border-inline-start: 1px solid var(--eco-fino); padding-inline-start: 1.35rem; margin-inline-start: -0.68rem; }
+  }
+  .eco .nota { border-bottom: 0; padding-bottom: 1rem; margin-bottom: 0; }
+  .eco .nota h3 { font-family: var(--f-titular); font-size: 1.32rem; line-height: 1.04; margin: 0 0 0.35rem; letter-spacing: -0.008em; }
+  .eco-segundas .nota img { aspect-ratio: 16 / 10; margin-bottom: 0.45rem; filter: saturate(0.85) contrast(1.03); }
+  .eco .nota .entradilla {
+    font-size: 0.88rem; line-height: 1.4;
+    display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden;
+  }
+
+  /* --- Breves sin foto: titulares cortos y densos a tres columnas con filete --- */
+  .eco-breves { columns: 3 12rem; column-gap: 1.35rem; column-rule: 1px solid var(--eco-fino); }
+  .eco-breves .nota { padding-bottom: 0.7rem; margin-bottom: 0.7rem; border-bottom: 1px solid var(--eco-fino); }
+  .eco-breves .nota h3 { font-size: 1.1rem; line-height: 1.08; }
+  .eco-breves .nota .entradilla { font-size: 0.84rem; -webkit-line-clamp: 3; margin-bottom: 0.3rem; }
+  .eco-breves .firma { margin: 0; }
+
+  /* --- Columna izquierda: índice por fuentes y cifras de la jornada --- */
+  .eco-indice-fuente { margin-bottom: 1rem; scroll-margin-top: 1rem; }
+  .eco-indice-fuente:target { background: color-mix(in srgb, var(--resalte) 45%, transparent); outline: 4px solid color-mix(in srgb, var(--resalte) 45%, transparent); }
+  .eco-indice-fuente h3 {
+    display: flex; justify-content: space-between; align-items: baseline; gap: 0.5rem; margin: 0 0 0.25rem;
+    font-family: var(--f-etiqueta); font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
+    color: var(--acento); border-bottom: 1px solid var(--regla); padding-bottom: 0.2rem;
+  }
+  .eco-indice-fuente h3 .eco-cifra { color: var(--tinta); font-size: 0.78rem; }
+  .eco-indice ol { list-style: none; margin: 0; padding: 0; counter-reset: eco; }
+  .eco-indice li {
+    counter-increment: eco; display: grid; grid-template-columns: 1.4rem minmax(0, 1fr); gap: 0.2rem;
+    padding: 0.32rem 0; border-bottom: 1px solid var(--eco-fino); font-size: 0.82rem; line-height: 1.25;
+  }
+  .eco-indice li::before {
+    content: counter(eco, decimal-leading-zero); font-family: var(--f-etiqueta); font-size: 0.66rem; font-weight: 600;
+    color: var(--tenue); font-variant-numeric: tabular-nums; padding-top: 0.12rem;
+  }
+  .eco-indice li a { text-decoration: none; }
+  .eco-indice li a:hover { text-decoration: underline; }
+  .eco-mas { margin: 0.3rem 0 0; font-family: var(--f-etiqueta); font-size: 0.68rem; color: var(--tenue); }
+
+  .eco-resumen {
+    inline-size: 100%; border-collapse: collapse; margin-top: 1.5rem;
+    font-family: var(--f-etiqueta); font-size: 0.74rem; font-variant-numeric: tabular-nums lining-nums;
+  }
+  .eco-resumen caption {
+    text-align: start; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.12em;
+    border-top: 2px solid var(--tinta); padding: 0.35rem 0 0.5rem;
+  }
+  .eco-resumen thead th {
+    background: var(--eco-papel2); font-size: 0.62rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em;
+    color: var(--tenue); padding: 0.25rem 0.35rem; border-bottom: 1px solid var(--regla);
+  }
+  .eco-resumen th, .eco-resumen td { text-align: start; padding: 0.32rem 0.35rem; border-bottom: 1px solid var(--eco-fino); vertical-align: baseline; }
+  .eco-resumen tbody th { font-weight: 400; }
+  .eco-resumen th:last-child, .eco-resumen td { text-align: end; white-space: nowrap; }
+  .eco-resumen td { font-weight: 700; font-size: 0.82rem; }
+  .eco-resumen .eco-de { font-weight: 400; color: var(--tenue); font-size: 0.7rem; }
+  .eco-resumen tbody tr:last-child > * { border-bottom: 1px solid var(--regla); }
+
+  /* --- Columna derecha: opinión (recomendaciones con retrato) y citas del día --- */
+  .eco-opinion .seccion { margin-bottom: 0.1rem; }
+  .eco-opinion-sub { margin: 0 0 0.5rem; font-size: 0.8rem; font-style: italic; color: var(--tenue); }
+  .eco-opinion .recuadro { margin-bottom: 1.75rem; }
+  .eco-opinion .recuadro li { padding: 0.8rem 0; border-bottom: 1px solid var(--eco-fino); }
+  .eco-opinion .quien {
+    display: flex; align-items: center; gap: 0.55rem; margin: 0 0 0.45rem;
+    font-family: var(--f-etiqueta); font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
+  }
+  .eco-opinion .quien a { text-decoration: none; }
+  .eco-opinion .quien .retrato { --lado: 3.1rem; }
+  .eco-opinion .cita {
+    font-family: var(--f-titular); font-style: normal; font-weight: 700; font-size: 1.18rem; line-height: 1.08; margin: 0 0 0.35rem;
+  }
+  .eco-opinion .cita::before { content: "«"; } .eco-opinion .cita::after { content: "»"; }
+  .eco-opinion h3 { font-family: var(--f-texto); font-weight: 400; font-size: 0.84rem; line-height: 1.3; margin: 0 0 0.2rem; }
+  .eco-opinion h3.eco-sin-comentario { font-family: var(--f-titular); font-weight: 700; font-size: 1.1rem; line-height: 1.08; }
+  .eco-sobre { font-family: var(--f-etiqueta); font-size: 0.62rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--acento); }
+  .eco-opinion .firma { margin: 0; }
+
+  /* --- Citas del día (subrayados de amigos): tipografía pequeña a tres columnas, al pie del centro --- */
+  .eco-citas { margin: 0.6rem 0 0; }
+  .eco-citas ul { columns: 3 12rem; column-gap: 1.35rem; column-rule: 1px solid var(--eco-fino); }
+  .eco-citas li { break-inside: avoid; padding: 0 0 0.7rem !important; margin-bottom: 0.7rem; border-bottom: 1px solid var(--eco-fino) !important; }
+  .eco-citas blockquote.subrayado {
+    margin: 0 0 0.35rem; padding: 0; border: 0; font-size: 0.84rem; line-height: 1.5;
+  }
+  .eco-citas blockquote.subrayado::before {
+    content: "“"; display: block; font-family: var(--f-titular); font-style: normal; font-weight: 700;
+    font-size: 2rem; line-height: 0.7; color: var(--acento); margin-top: 0.3rem;
+  }
+  .eco-citas blockquote.subrayado mark { padding: 0.05em 0.15em; }
+  .eco-citas .firma-subrayado { font-size: 0.6rem; column-gap: 0.45rem; margin: 0; }
+  .eco-citas .firma-subrayado .donde { text-transform: none; letter-spacing: 0; font-family: var(--f-texto); font-size: 0.76rem; font-style: italic; line-height: 1.3; }
+
+  /* Móvil: densidad sin apretar; teletipo deslizable y la columna de cifras al final */
+  @media (width < 40rem) {
+    .eco-mercados { grid-template-columns: minmax(0, 1fr); margin-top: -1.25rem; }
+    .eco-mercados-t { border-inline-end: 0; border-bottom: 1px solid var(--eco-fino); padding-block: 0.4rem; }
+    .eco-titular { font-size: 2.15rem; }
+    .eco .principal img { margin-bottom: 0.75rem; grid-row: 2; }
+    .eco-segundas .nota { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); column-gap: 0.85rem; border-bottom: 1px solid var(--eco-fino); padding-block: 0.8rem; }
+    .eco-segundas .nota > img { grid-column: 1; grid-row: 1 / span 3; inline-size: 6.5rem; aspect-ratio: 1; margin: 0; }
+    .eco-segundas .nota > :not(img) { grid-column: 2; }
+    .eco-segundas .nota:last-child { border-bottom: 0; }
+    .eco .nota h3 { font-size: 1.2rem; }
+    .eco-breves, .eco-citas ul { columns: 1; }
+  }
+
+  /* ================= Artículo: titular estrecho, columna de lectura estrecha y caja de datos ================= */
+  .lectura .antetitulo { font-family: var(--f-etiqueta); font-size: 0.72rem; letter-spacing: 0.1em; color: var(--acento); }
+  .lectura h1 {
+    font-family: var(--f-titular); font-weight: 700; line-height: 1; letter-spacing: -0.015em;
+    font-size: clamp(2.2rem, 1.3rem + 2.8vw, 3.7rem); max-width: 22ch;
+  }
+  .lectura .firma {
+    font-size: 0.66rem; line-height: 1.7; border-top: 2px solid var(--tinta); border-bottom: 1px solid var(--regla);
+    padding: 0.45rem 0; margin: 0.9rem 0 1.4rem;
+  }
+  .lectura .firma::before {
+    content: "Datos de la pieza"; display: block; font-weight: 700; color: var(--acento); letter-spacing: 0.1em;
+    border-bottom: 1px solid var(--eco-fino); padding-bottom: 0.3rem; margin-bottom: 0.35rem;
+  }
+  :scope:lang(en) .lectura .firma::before { content: "About this piece"; }
+  :scope:lang(pt) .lectura .firma::before { content: "Dados da peça"; }
+  :scope:lang(fr) .lectura .firma::before { content: "Fiche de l’article"; }
+  :scope:lang(it) .lectura .firma::before { content: "Dati del pezzo"; }
+  :scope:lang(ja) .lectura .firma::before { content: "記事データ"; }
+  :scope:lang(zh) .lectura .firma::before { content: "文章信息"; }
+  .lectura .firma a { color: var(--acento); text-decoration: underline; text-decoration-thickness: 1px; }
+
+  .cuerpo { font-size: 1.06rem; line-height: 1.6; text-align: justify; hyphens: auto; }
+  .cuerpo > p { margin: 0 0 0.85em; }
+  /* Primer párrafo como entradilla: sin capitular (la prensa económica no la usa), algo mayor */
+  .cuerpo > p.con-capitular { font-size: 1.2rem; line-height: 1.45; text-align: start; hyphens: manual; }
+  .cuerpo > p.con-capitular::first-letter { float: none; font: inherit; margin: 0; }
+  .cuerpo :is(h2, h3, h4) { font-family: var(--f-etiqueta); font-size: 0.95rem; font-weight: 700; letter-spacing: 0.01em; margin: 1.6em 0 0.5em; }
+  .cuerpo blockquote { border-inline-start: 2px solid var(--acento); font-family: var(--f-titular); font-style: normal; font-size: 1.25rem; line-height: 1.2; text-align: start; }
+  @media (width < 40rem) { .cuerpo { text-align: start; hyphens: manual; } }
+  .fin { font-size: 0; margin: 1.75rem 0; border-top: 2px solid var(--tinta); inline-size: 3rem; }
+  .pista { font-size: 0.8rem; }
+
+  @media (width >= 60rem) {
+    .lectura {
+      max-width: 60rem; display: grid; grid-template-columns: 12rem minmax(0, 38rem); column-gap: 2.75rem;
+      justify-content: center; align-items: start;
+    }
+    .lectura > * { grid-column: 2; }
+    .lectura > .antetitulo { grid-column: 1 / -1; grid-row: 1; }
+    .lectura > h1 { grid-column: 1 / -1; grid-row: 2; margin-bottom: 1.1rem; }
+    .lectura > .firma {
+      grid-column: 1; grid-row: 3 / span 4; position: sticky; top: 1rem; margin: 0.3rem 0 0;
+      border-bottom: 2px solid var(--tinta);
+    }
+    .lectura > .pista { grid-row: 3; margin-top: 0; }
+    .lectura > .cuerpo { grid-row: 4; }
+    .lectura > .fin { grid-row: 5; }
+    .lectura > .seguir-original { grid-row: 6; justify-items: start; text-align: start; }
+  }
+
+  /* Cartas al director: correspondencia densa con filetes finos */
+  .cartas-director { max-width: 60rem; }
+  .cartas-cab { text-align: start; border-top: 2px solid var(--tinta); border-bottom: 1px solid var(--regla); padding: 0.4rem 0 0.5rem; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0.25rem 1rem; }
+  .cartas-cab h2 { font-family: var(--f-titular); font-weight: 700; text-transform: none; letter-spacing: -0.01em; font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem); }
+  .cartas-cab .firma { margin: 0; font-variant-numeric: tabular-nums; }
+  .cartas-cuerpo { column-rule-color: var(--eco-fino); }
+  .carta-d { border-bottom-color: var(--eco-fino); }
+  .carta-d h3 { font-size: 0.68rem; letter-spacing: 0.06em; }
+  .carta-texto { font-size: 0.95rem; text-align: start; }
+  .carta-tuya h3 { font-family: var(--f-titular); }
+
+  /* ================= Otras páginas ================= */
+  .fichas { border-top: 0; }
+  .fichas > li { border-bottom-color: var(--eco-fino); }
+  .fichas h3 { font-family: var(--f-titular); font-size: 1.25rem; }
+  .perfil-nombre { font-family: var(--f-titular); }
+  .pie { border-top: 2px solid var(--tinta); }
+  .paginas { border-top: 2px solid var(--tinta); }
+  .sello { rotate: 0deg; border-width: 1px; font-size: 0.7rem; }
+
+  /* ================= Móvil: cabecera con el nombre a la izquierda ================= */
+  @media (width < 48rem) {
+    .cabecera:has(.menu-boton) { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: none; column-gap: 0.75rem; }
+    :scope .cabecera:has(.menu-boton) .nombre { justify-self: start; font-size: 2.2rem; line-height: 1; }
+    .cabecera:has(.menu-boton) .orejas { padding: 0; }
+    .cabecera:has(.menu-boton) .franja { margin-top: 0.7rem; justify-content: space-between; font-size: 0.66rem; }
+    .franja nav ul[popover] { color: var(--tinta); }
+    .franja nav ul[popover] a[aria-current="page"] { color: var(--acento); text-decoration: none; }
+  }
+
+  /* ================= Miniatura de Ajustes ================= */
+  .tm-pagina .cabecera { display: grid !important; grid-template-columns: auto 1fr; grid-template-areas: "nombre ." "lema ." "franja franja"; }
+  .tm-pagina .nombre { font-size: 5rem; }
+  .tm-pagina .lema { font-size: 1rem; }
+  .tm-pagina .franja { font-size: 1rem; }
+  .tm-pagina .principal h2 { font-family: var(--f-titular); font-size: 3.2rem; line-height: 0.98; }
+  .tm-pagina .principal { border-bottom: 0; grid-template-columns: 1fr 1.1fr; }
+  .tm-pagina .tm-foto { aspect-ratio: 3 / 2; background: linear-gradient(160deg, color-mix(in srgb, var(--tinta) 45%, var(--papel)), color-mix(in srgb, var(--acento) 40%, var(--papel))); }
+  .tm-pagina .seccion { font-size: 1rem; }
+}
+
+/* Retratos */
+@scope ([data-tema="salmon"]) to ([data-tema]:not([data-tema="salmon"])) {
+  /* «Hedcut»: grabado de punteado como los retratos de la prensa financiera. La foto se lleva a alto contraste y
+     una retícula de papel con agujeros redondos deja ver solo puntos de tinta: más densos donde la foto es oscura. */
+  .retrato {
+    border: 1px solid var(--tinta); box-shadow: none; margin: 0;
+    background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--tinta) 14%, var(--papel)) 0 1px, var(--papel) 1px 3px);
+  }
+  .retrato-iniciales { font-family: var(--f-titular); font-weight: 700; letter-spacing: 0; }
+  /* Las iniciales quedan debajo de la foto: si la foto no existe (404) se ven aunque la <img> aún no se haya quitado */
+  .retrato:has(img) .retrato-iniciales { visibility: visible; }
+  .retrato img { filter: contrast(1.65) brightness(1.1) saturate(1.1); }
+  .retrato:has(img)::after {
+    background-image: radial-gradient(circle, transparent 0.55px, var(--papel) 0.95px);
+    background-size: 2.4px 2.4px;
+    opacity: 0.92;
+  }
+}

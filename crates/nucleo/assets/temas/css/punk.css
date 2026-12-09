@@ -1,0 +1,42 @@
+/* El Fanzine en el Kindle: fotocopia mecanografiada. Sin color ni rejillas (e-ink): máquina de escribir,
+   titulares en mayúsculas gruesas, tiras en negativo (negro con letra blanca) y líneas de corte discontinuas. */
+@font-face { font-family: "RubikMono"; src: url("fonts/RubikMonoOne.ttf"); }
+@font-face { font-family: "Elite"; src: url("fonts/SpecialElite.ttf"); }
+body { font-family: "Elite", monospace; line-height: 1.5; }
+.logo { font-family: "RubikMono", sans-serif !important; text-transform: uppercase; letter-spacing: 0.02em; }
+
+/* Cabecera: el nombre como tira recortada en negativo; el lema, tecleado entre líneas de corte */
+.cabecera { border-bottom: 2px dashed black; padding-bottom: 0.5em; }
+.cabecera .nombre { font-size: 1.9em; background: black; color: white; padding: 0.12em 0.3em 0.08em; margin: 0.3em 0 0.25em; }
+.cabecera .lema { font-family: "Elite", monospace; font-style: normal; text-transform: lowercase; letter-spacing: 0.05em;
+                  border: 1px solid black; padding: 0.15em 0.5em; margin: 0.4em 1.5em; }
+.franja { border-top: 2px dashed black; border-bottom: 2px dashed black; font-family: "Elite", monospace;
+          text-transform: uppercase; letter-spacing: 0.05em; }
+.cintillo { font-size: 1em; background: black; color: white; border-bottom: 0; padding: 0.15em 0; }
+
+/* Secciones: rótulo en negativo, como una etiqueta pegada */
+h2.seccion { font-family: "RubikMono", sans-serif; text-transform: uppercase; font-size: 0.85em; letter-spacing: 0.04em;
+             background: black; color: white; padding: 0.2em 0.5em; border-bottom: none; margin: 1.6em 0 0.8em; }
+
+/* Recortes de la portada: cada uno separado por una línea de tijera */
+.sumario { border-bottom: 2px dashed black; padding-bottom: 0.8em; margin-bottom: 1em; }
+.sumario.principal { border: 2px solid black; padding: 0.6em 0.7em 0.8em; }
+.sumario.principal .titular { font-size: 1.55em; }
+.titular, article h1 { font-family: "RubikMono", sans-serif; text-transform: uppercase; font-weight: normal; line-height: 1.2; letter-spacing: 0.01em; }
+.antetitulo, .firma { font-family: "Elite", monospace; text-transform: uppercase; letter-spacing: 0.05em; }
+.entradilla, article p { font-family: "Elite", monospace; text-align: left; }
+.amigo { font-style: normal; border-left: 3px solid black; padding-left: 0.5em; }
+
+/* Artículo */
+article h1 { font-size: 1.5em; border-top: 3px solid black; border-bottom: 3px solid black; padding: 0.3em 0; }
+article .antetitulo { border-bottom: 2px dashed black; }
+article blockquote { font-style: normal; border-left: 3px solid black; padding-left: 0.7em; margin-left: 0.3em; }
+article h2, article h3, article h4 { font-family: "RubikMono", sans-serif; text-transform: uppercase; font-weight: normal;
+                                     font-size: 1em; border-bottom: 2px dashed black; padding-bottom: 0.15em; }
+.foto.principal-foto { border-top: 2px dashed black; border-bottom: 2px dashed black; }
+figcaption, .pie-foto { border-bottom: 1px dashed black; }
+.fin { border-top: 2px dashed black; padding-top: 0.4em; letter-spacing: 1em; }
+.fuente { border-top: 2px dashed black; text-transform: uppercase; letter-spacing: 0.04em; }
+
+/* Lo que dicen tus amigos: subrayados en recuadro de máquina de escribir */
+blockquote.subrayado { font-style: normal; border: 1px solid black; border-left: 4px solid black; padding: 0.4em 0.6em; }

@@ -1,0 +1,42 @@
+/* El Económico (salmon) en el Kindle: diario de negocios sobrio y denso. Titulares en serif estrecha
+   (Libre Caslon Condensed, incrustada), datos en sans pequeña, filetes finos. Sin color: solo tinta. */
+@font-face { font-family: "Libre Caslon Condensed"; font-style: normal; font-weight: bold;
+             src: url("fonts/LibreCaslonCondensed.ttf"); }
+@font-face { font-family: "Libre Caslon Condensed"; font-style: normal; font-weight: normal;
+             src: url("fonts/LibreCaslonCondensed.ttf"); }
+body { line-height: 1.4; }
+.logo { font-family: "Libre Caslon Condensed", serif !important; font-weight: bold; letter-spacing: -0.01em; }
+/* Cabecera compacta, alineada a la izquierda (no gótica) */
+.cabecera { text-align: left; border-bottom: none; padding-bottom: 0; margin-bottom: 0.6em; }
+.cabecera p, p.cintillo { text-align: left !important; }
+.cabecera .nombre { font-size: 2.4em; line-height: 1; margin: 0.1em 0 0; }
+.cabecera .lema { font-family: sans-serif; font-style: normal; text-transform: uppercase; letter-spacing: 0.14em;
+                  font-size: 0.62em; margin: 0.25em 0 0.4em; }
+/* La franja como barra de datos: filete grueso arriba, fino abajo */
+.franja { font-family: sans-serif; font-size: 0.66em; font-weight: bold; letter-spacing: 0.06em;
+          border-top: 3px solid black; border-bottom: 1px solid black; padding: 0.3em 0; }
+p.cintillo { font-size: 1.1em; border-bottom: 3px solid black; padding-bottom: 0.05em; margin-bottom: 0.5em; }
+/* Secciones: etiqueta sans con filete superior */
+h2.seccion { font-family: sans-serif; font-size: 0.7em; font-weight: bold; text-transform: uppercase; letter-spacing: 0.12em;
+             border-top: 2px solid black; border-bottom: none; padding: 0.25em 0 0; margin: 1.2em 0 0.4em; }
+/* Sumarios densos: titular estrecho, firma diminuta, filete fino */
+.sumario { margin: 0 0 0.55em; padding-bottom: 0.5em; border-bottom: 1px solid #999; }
+.titular { font-family: "Libre Caslon Condensed", serif; font-weight: bold; font-size: 1.12em; line-height: 1.08; }
+.sumario.principal { border-bottom: 1px solid black; padding-bottom: 0.7em; }
+.sumario.principal .titular { font-size: 1.9em; line-height: 1.0; letter-spacing: -0.01em; }
+.sumario.principal .entradilla { font-size: 1em; }
+.entradilla { font-size: 0.88em; }
+.firma { font-family: sans-serif; font-size: 0.62em; letter-spacing: 0.05em; }
+.amigo { font-family: sans-serif; font-style: normal; font-size: 0.7em; border-left: 2px solid black; padding-left: 0.4em; }
+/* Artículo */
+article .antetitulo { font-family: sans-serif; font-size: 0.66em; font-weight: bold; border-bottom: none; border-top: 2px solid black;
+                      padding: 0.25em 0 0; }
+article h1 { font-family: "Libre Caslon Condensed", serif; font-weight: bold; font-size: 2em; line-height: 1.02; letter-spacing: -0.01em; }
+article .firma { border-top: 1px solid black; border-bottom: 1px solid black; padding: 0.2em 0; }
+article h2, article h3, article h4 { font-family: sans-serif; font-size: 0.95em; font-weight: bold; margin: 1.2em 0 0.3em; }
+article blockquote { font-style: normal; border-left: 2px solid black; padding-left: 0.6em; margin-left: 0; }
+.lectores { border-top: 2px solid black; }
+.lectores h2.seccion { border-top: none; }
+blockquote.subrayado { border-left: 2px solid black; font-size: 0.92em; }
+.fin { letter-spacing: 0; font-size: 0.8em; }
+.fuente { font-family: sans-serif; font-size: 0.62em; }

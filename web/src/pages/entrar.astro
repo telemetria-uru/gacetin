@@ -1,0 +1,72 @@
+---
+/**
+ * Acceso («/entrar», «/login»): página propia, sin la barra ni el pie de la web pública.
+ * Reúne iniciar sesión y crear cuenta; «?nuevo» abre el registro. Los formularios envían a la API.
+ */
+import Base from "../layouts/Base.astro";
+import { contexto } from "../lib/api";
+import "../styles/acceso.css";
+
+const ctx = await contexto(Astro);
+if (ctx.user) return Astro.redirect("/");
+const { t } = ctx;
+const codigo = Astro.url.searchParams.get("error") ?? "";
+const errores: Record<string, string> = { login: t.errLogin, registro: t.errRegistro, existe: t.errExiste, cerrado: t.errCerrado, demasiados: t.errDemasiados };
+const error = errores[codigo];
+const nuevo = Astro.url.searchParams.has("nuevo") || ["registro", "existe", "cerrado"].includes(codigo);
+---
+<Base title={`${nuevo ? t.crearCuenta : t.entrar} · Gacetín`} ctx={ctx} descripcion={t.metaDescripcion} indexar marketing sinPie>
+  <div class="acceso">
+    <header class="acceso-cabeza">
+    <a class="acceso-marca" href="/">
+      <img src="/icono.svg" width="64" height="64" alt="" />
+      <span>Gacetín</span>
+    </a>
+    <p class="acceso-lema">{t.lema}</p>
+    </header>
+
+    <div class="acceso-tarjeta">
+      <fieldset class="acceso-selector">
+        <legend class="oculto-visual">{t.entrar} / {t.crearCuenta}</legend>
+        <label><input type="radio" name="modo" value="entrar" checked={!nuevo} />{t.entrar}</label>
+        <label><input type="radio" name="modo" value="nuevo" checked={nuevo} />{t.crearCuenta}</label>
+      </fieldset>
+
+      {error && <p class="acceso-error" role="alert">{error}</p>}
+
+      <div class="acceso-formularios">
+      <form method="post" action="/api/auth/entrar" data-astro-reload data-modo="entrar" aria-label={t.entrar}>
+        <h1>{t.entrar}</h1>
+        <label>
+          {t.usuario}
+          <input type="text" name="username" autocomplete="username" required autocapitalize="none" />
+        </label>
+        <label>
+          {t.contrasena}
+          <input type="password" name="password" autocomplete="current-password" required />
+        </label>
+        <button type="submit">{t.entrar}</button>
+      </form>
+
+      <form method="post" action="/api/auth/registro" data-astro-reload data-modo="nuevo" aria-label={t.crearCuenta}>
+        <h1>{t.crearCuenta}</h1>
+        <label>
+          {t.nombreVisible}
+          <input type="text" name="display_name" autocomplete="name" required maxlength="60" />
+        </label>
+        <label>
+          {t.usuario}
+          <input type="text" name="username" autocomplete="username" required autocapitalize="none" pattern="[a-z0-9_]{3,20}" title={t.usuarioAyuda} />
+        </label>
+        <label>
+          {t.contrasena}
+          <input type="password" name="password" autocomplete="new-password" required minlength="8" />
+        </label>
+        <button type="submit">{t.crearCuenta}</button>
+      </form>
+      </div>
+    </div>
+
+    <nav class="acceso-legal" aria-label="Legal"><a href="/terminos">{t.terminos}</a> <a href="/privacidad">{t.privacidad}</a></nav>
+  </div>
+</Base>

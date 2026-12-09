@@ -1,0 +1,166 @@
+---
+/**
+ * Portada de El Fanzine (tema punk): un zine fotocopiado y pegado a mano.
+ * - La principal es la «portada del zine»: foto quemada a dos tintas, titular de nota de rescate
+ *   (cada palabra recortada de una revista distinta) y una pegatina escrita a rotulador con una flecha.
+ * - Al lado, lo que recomiendan los amigos como papelitos pegados, firmados a mano con su retrato recortado.
+ * - Debajo, el resto en collage: piezas de tamaños distintos, torcidas (de forma determinista, por posición),
+ *   con cinta o grapa. En móvil se apilan en una columna con rotaciones mínimas.
+ * - Al final, los subrayados de los amigos como tiras de máquina de escribir pasadas con fosforito.
+ * Todo lo visual vive en styles/temas/punk.css (clases fz-*).
+ */
+import Retrato from "../Retrato.astro";
+import { fechaCorta } from "../../lib/api";
+
+interface Props {
+  /** Respuesta de /api/portada: articles[], recs[], hls[], n_feeds */
+  d: any;
+  t: any;
+  locale: string;
+}
+const { d, t, locale } = Astro.props;
+const [principal, ...resto] = d.articles ?? [];
+
+// Textos propios del fanzine (no están en i18n.ts)
+const TEXTOS: Record<string, { leeEsto: string; masNuevo: string; masRecortes: string; resumen: (n: number, f: number) => string }> = {
+  es: { leeEsto: "¡¡Lee esto!!", masNuevo: "lo más nuevo", masRecortes: "Más recortes",
+    resumen: (n, f) => `${n} ${n === 1 ? "recorte" : "recortes"} de ${f} ${f === 1 ? "fuente" : "fuentes"}` },
+  en: { leeEsto: "Read this!!", masNuevo: "the newest one", masRecortes: "More clippings",
+    resumen: (n, f) => `${n} ${n === 1 ? "clipping" : "clippings"} from ${f} ${f === 1 ? "source" : "sources"}` },
+  pt: { leeEsto: "Leia isto!!", masNuevo: "o mais novo", masRecortes: "Mais recortes",
+    resumen: (n, f) => `${n} ${n === 1 ? "recorte" : "recortes"} de ${f} ${f === 1 ? "fonte" : "fontes"}` },
+  fr: { leeEsto: "Lis ça !!", masNuevo: "le plus récent", masRecortes: "Autres coupures",
+    resumen: (n, f) => `${n} ${n === 1 ? "coupure" : "coupures"} de ${f} ${f === 1 ? "source" : "sources"}` },
+  it: { leeEsto: "Leggi qui!!", masNuevo: "il più recente", masRecortes: "Altri ritagli",
+    resumen: (n, f) => `${n} ${n === 1 ? "ritaglio" : "ritagli"} da ${f} ${f === 1 ? "fonte" : "fonti"}` },
+  ja: { leeEsto: "これ読んで!!", masNuevo: "いちばん新しい記事", masRecortes: "ほかの切り抜き",
+    resumen: (n, f) => `${f}つの情報源から${n}本の切り抜き` },
+  zh: { leeEsto: "快读这篇!!", masNuevo: "最新的一篇", masRecortes: "更多剪报",
+    resumen: (n, f) => `来自 ${f} 个来源的 ${n} 篇剪报` },
+};
+const tx = TEXTOS[locale.slice(0, 2)] ?? TEXTOS.es;
+
+// Collage determinista: cada posición tiene su giro, su desplazamiento, su papel, su titular y cómo va sujeta
+const GIROS = [-1.4, 1.1, -0.6, 1.8, -2, 0.7, 1.5, -1, 0.4, -1.7, 1.3, -0.8];
+const DESPLAZA = [0, 0.5, -0.3, 0.2, 0.6, -0.4, 0.3, 0, -0.5, 0.4, -0.2, 0.5];
+const PAPELES = ["papel", "negro", "papel", "amarillo", "papel", "rosa", "papel", "papel", "negro", "amarillo", "papel", "rosa"];
+const TITULARES = ["recorte", "mano", "fosforito", "maquina"];
+const SUJECION = ["cinta", "grapa", "esquinas", "cinta", "esquinas", "grapa", "cinta"];
+// Anchura en una rejilla de 6 columnas: filas de 4+2, 2+2+2 y 3+3; la última fila se completa estirando la última pieza
+const PATRON = [4, 2, 2, 2, 2, 3, 3];
+const anchos: number[] = [];
+let fila = 0;
+resto.forEach((_: any, i: number) => {
+  let s = PATRON[i % PATRON.length];
+  if (fila + s > 6) s = 6 - fila;
+  anchos.push(s);
+  fila = (fila + s) % 6;
+});
+if (fila && anchos.length) anchos[anchos.length - 1] += 6 - fila;
+
+const palabras = principal ? String(principal.title).split(/\s+/).filter(Boolean) : [];
+const COLORES_NOTA = ["amarilla", "rayada", "rosa"];
+---
+<div class="portada fz">
+  <section class="fz-tapa-sec" aria-labelledby="sec-hoy">
+    <div class="fz-rotulo">
+      <h2 class="seccion" id="sec-hoy">{t.portada}</h2>
+      {principal && <p class="fz-resumen">{tx.resumen(d.articles.length, d.n_feeds)}</p>}
+    </div>
+    {!principal ? (
+      <div class="principal fz-tapa fz-vacia">
+        <h3 class="fz-titular-tapa"><span class="fz-p fz-p0">{d.n_feeds ? t.sinArticulos : t.sinRedaccion}</span></h3>
+        <p class="entradilla fz-papelito">
+          {d.n_feeds ? t.sinArticulosMes : <>{t.anadeBlogs1} <a href="/fuentes">{t.nav.fuentes}</a>{t.anadeBlogs2}</>}
+        </p>
+      </div>
+    ) : (
+      <article class:list={["principal fz-tapa", { "sin-foto": !principal.image }]}>
+        <p class="firma fz-tira">
+          {principal.feed_title}{principal.author && ` · ${principal.author}`} · {fechaCorta(principal.published, locale)}
+        </p>
+        {principal.image && (
+          <span class="fz-foto fz-foto-tapa"><img src={principal.image} alt="" fetchpriority="high" loading="eager" data-espera /></span>
+        )}
+        <p class="fz-pegatina"><strong>{tx.leeEsto}</strong> <span>{tx.masNuevo}</span></p>
+        <svg class="fz-flecha" viewBox="0 0 120 110" aria-hidden="true" focusable="false">
+          <path d="M104 6 C 112 40, 92 70, 52 78 S 14 88, 10 102" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" />
+          <path d="M4 86 L 10 104 L 28 96" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <h3 class="fz-titular-tapa">
+          <a href={`/articulo/${principal.id}`}>{palabras.map((p: string, i: number) => (
+            <><span class={`fz-p fz-p${i % 6}`} style={`--r:${GIROS[(i * 5) % GIROS.length] * 0.9}`}>{p}</span>{" "}</>
+          ))}</a>
+        </h3>
+        {principal.entradilla && <p class="entradilla fz-papelito">{principal.entradilla}</p>}
+      </article>
+    )}
+  </section>
+
+  <aside class="fz-amigos" aria-label={t.recomiendanAmigos}>
+    <section class="recuadro" aria-labelledby="sec-recs">
+      <h2 class="seccion" id="sec-recs">{t.recomiendanAmigos}</h2>
+      {d.recs.length ? (
+        <ol class="cascada fz-notas">
+          {d.recs.map((r: any, i: number) => (
+            <li class={`fz-nota fz-nota-${COLORES_NOTA[i % 3]}`} style={`--r:${GIROS[(i * 3 + 1) % GIROS.length]}`}>
+              <h3><a href={`/articulo/${r.id}`}>{r.title}</a></h3>
+              <p class="firma">{r.feed_title}</p>
+              {r.comment && <p class="cita">{r.comment}</p>}
+              <p class="quien con-retrato fz-firmado"><Retrato username={r.username} nombre={r.name} tam="medio" /><a href={`/u/${r.username}`}>{r.name}</a></p>
+            </li>
+          ))}
+        </ol>
+      ) : (
+        <p class="tenue fz-papelito">{t.cuandoSigas1} <a href="/lectores">{t.cuandoSigas2}</a>{t.cuandoSigas3}</p>
+      )}
+    </section>
+  </aside>
+
+  {resto.length > 0 && (
+    <section class="fz-collage-sec" aria-labelledby="sec-mas">
+      <p class="fz-tijera" aria-hidden="true"></p>
+      <h2 class="seccion" id="sec-mas">{tx.masRecortes}</h2>
+      <div class="columnas cascada fz-collage">
+        {resto.map((a: any, i: number) => (
+          <article
+            class:list={[
+              "nota fz-pieza",
+              `fz-${PAPELES[i % PAPELES.length]}`,
+              `fz-t-${TITULARES[i % TITULARES.length]}`,
+              `fz-s-${SUJECION[i % SUJECION.length]}`,
+              { "fz-ancha": anchos[i] >= 4, "sin-foto": !a.image },
+            ]}
+            style={`--r:${GIROS[i % GIROS.length]};--y:${DESPLAZA[i % DESPLAZA.length]};--span:${anchos[i]}`}
+          >
+            {a.image && (
+              <span class="fz-foto"><img src={a.image} alt="" loading={i < 8 ? "eager" : "lazy"} data-espera={i < 8 ? "" : undefined} /></span>
+            )}
+            <div class="fz-texto">
+              <p class="firma">{a.feed_title} · {fechaCorta(a.published, locale)}</p>
+              <h3><a href={`/articulo/${a.id}`}><span>{a.title}</span></a></h3>
+              {a.entradilla && <p class="entradilla">{a.entradilla}</p>}
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+  )}
+
+  {d.hls.length > 0 && (
+    <aside class="fz-subr" aria-label={t.subrayadoAmigos}>
+      <section class="recuadro" aria-labelledby="sec-hls">
+        <p class="fz-tijera" aria-hidden="true"></p>
+        <h2 class="seccion" id="sec-hls">{t.subrayadoAmigos}</h2>
+        <ul class="cascada fz-tiras">
+          {d.hls.map((h: any, i: number) => (
+            <li class={i % 2 ? "fz-tira-rosa" : "fz-tira-amarilla"} style={`--r:${GIROS[(i * 7 + 2) % GIROS.length] * 0.7}`}>
+              <blockquote class="subrayado"><mark>{h.text}</mark></blockquote>
+              <p class="firma firma-subrayado"><Retrato username={h.username} nombre={h.name} /><a class="quien" href={`/u/${h.username}`}>{h.name}</a><span class="donde">{t.en} <a href={`/articulo/${h.id}`}>{h.title}</a></span></p>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </aside>
+  )}
+</div>

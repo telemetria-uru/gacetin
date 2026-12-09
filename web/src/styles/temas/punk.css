@@ -1,0 +1,557 @@
+/* El Fanzine — fotocopia, tijera y pegamento.
+   Todo lo de este tema vive aquí: variables, detalles de página (@scope … to ([data-tema]) para no
+   contaminar las muestras de otros temas en Ajustes) y retratos. Su portada: components/portadas/Fanzine.astro
+   Recursos: grano de fotocopia (solo gradientes), cinta adhesiva y grapas (pseudoelementos), letras de nota de
+   rescate, máquina de escribir (Special Elite), rotulador (Permanent Marker) y dos fosforitos: rosa y amarillo. */
+
+@font-face {
+  font-family: "Permanent Marker"; font-style: normal; font-weight: 400; font-display: block;
+  src: url("/fonts/PermanentMarker-normal-400.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* La pieza recién pegada cae sobre la mesa (solo si se permite movimiento; ver más abajo) */
+@keyframes fz-pegar { from { opacity: 0; scale: 1.07; } 60% { opacity: 1; } }
+@keyframes fz-letra { from { opacity: 0; scale: 1.6; rotate: 0deg; } 70% { opacity: 1; } }
+
+[data-tema="punk"] {
+  /* Mesa de trabajo (fondo) y tinta de fotocopia */
+  --papel: light-dark(#e4e2db, #121211);
+  --tinta: light-dark(#111111, #ecebe4);
+  --tenue: light-dark(#474744, #b0aea6);
+  --regla: light-dark(#111111, #ecebe4);
+  --acento: light-dark(#c4005e, #ff6eb4);
+  --resalte: #fff04a;
+  --f-cabecera: "Rubik Mono One", "Arial Black", sans-serif;
+  --f-titular: "Rubik Mono One", "Arial Black", sans-serif;
+  --f-texto: "Special Elite", "Courier New", monospace;
+  --f-etiqueta: "Special Elite", "Courier New", monospace;
+  --f-mano: "Permanent Marker", "Marker Felt", "Comic Sans MS", cursive;
+  /* Propias del fanzine */
+  --fz-rosa: #ff3d97;          /* fosforito: siempre con texto negro encima */
+  --fz-amarillo: #fff04a;
+  --fz-crema: #f4f2ea;         /* papel de revista recortado (letras sueltas) */
+  --hoja: light-dark(#fbfaf5, #1d1d1b);      /* folio pegado sobre la mesa */
+  --rayas: light-dark(#a9c8e4, #34495c);
+  --cinta: light-dark(rgb(238 234 206 / 0.78), rgb(222 216 182 / 0.3));
+  --sombra: light-dark(rgb(0 0 0 / 0.2), rgb(0 0 0 / 0.65));
+  --grano: light-dark(rgb(0 0 0 / 0.085), rgb(255 255 255 / 0.055));
+  --rotulador: light-dark(#ff8cc4, #9e1259);
+  --k: 1; /* intensidad de los giros: 1 en escritorio, menos en móvil, 0 al pasar por encima */
+}
+
+@scope ([data-tema="punk"]) to ([data-tema]) {
+  /* ---------- Mesa: fotocopia con grano y bordes quemados ---------- */
+  body {
+    overflow-x: clip;
+    background-color: var(--papel);
+    background-image:
+      radial-gradient(var(--grano) 0.7px, transparent 1.15px),
+      radial-gradient(var(--grano) 0.6px, transparent 1px),
+      radial-gradient(var(--grano) 1.1px, transparent 1.7px),
+      linear-gradient(90deg, var(--grano), transparent 3%, transparent 97%, var(--grano));
+    background-size: 5px 7px, 11px 9px, 29px 23px, 100% 100%;
+    background-position: 0 0, 3px 5px, 13px 7px, 0 0;
+  }
+  ::selection { background: var(--fz-rosa); color: #111; }
+  :focus-visible { outline: 3px dashed currentColor; outline-offset: 3px; }
+  a:hover { color: inherit; text-decoration-style: wavy; text-decoration-color: var(--acento); }
+
+  h1, h2, h3 { text-transform: uppercase; font-weight: 400; letter-spacing: -0.02em; line-height: 1.2; }
+
+  /* Rótulos de sección: escritos a rotulador sobre una pasada de fosforito */
+  .seccion {
+    font-family: var(--f-mano); font-size: 1.5rem; font-weight: 400; text-transform: none; letter-spacing: 0.01em;
+    line-height: 1.2; border: 0; padding: 0 0.35em; margin: 0 0 1.25rem; inline-size: fit-content; color: var(--tinta);
+    rotate: -1.5deg;
+    background: linear-gradient(176deg, transparent 50%, var(--rotulador) 50% 88%, transparent 88%);
+  }
+  .firma { font-family: var(--f-texto); letter-spacing: 0.04em; }
+
+  /* ---------- Cabecera: nota de rescate ---------- */
+  .cabecera { padding-top: 1rem; }
+  .cabecera .orejas { font-family: var(--f-texto); letter-spacing: 0.05em; }
+  .nombre {
+    font-size: clamp(3rem, 1.4rem + 5.2vw, 6rem); margin: 0.7rem 0 0.55rem; line-height: 1; letter-spacing: 0;
+    animation: none;
+  }
+  .nombre a {
+    display: inline-flex; align-items: center; gap: 0.07em; text-decoration: none;
+    filter: drop-shadow(0.04em 0.06em 0 var(--sombra));
+  }
+  .nombre .letra {
+    display: inline-block; padding: 0.07em 0.15em 0.03em; line-height: 1; color: #111; background: var(--fz-crema);
+    clip-path: polygon(3% 2%, 52% 0, 98% 4%, 100% 48%, 96% 98%, 47% 100%, 2% 96%, 0 51%);
+  }
+  .nombre .letra:nth-child(1) { font-family: "Rubik Mono One", sans-serif; background: #111; color: var(--fz-crema); rotate: -7deg; font-size: 1.06em; }
+  .nombre .letra:nth-child(2) { font-family: Georgia, "Times New Roman", serif; font-style: italic; font-weight: 700; background: var(--fz-amarillo); rotate: 5deg; font-size: 0.95em; translate: 0 0.06em; }
+  .nombre .letra:nth-child(3) { font-family: "Special Elite", monospace; text-transform: uppercase; rotate: -3deg; font-size: 0.82em; outline: 0.06em solid #111; outline-offset: -0.12em; translate: 0 -0.08em; }
+  .nombre .letra:nth-child(4) { font-family: var(--f-mano); background: var(--fz-rosa); rotate: 8deg; font-size: 1em; padding-inline: 0.2em; }
+  .nombre .letra:nth-child(5) {
+    font-family: "Arial Black", Impact, sans-serif; font-weight: 900; rotate: -2deg; font-size: 1.14em; translate: 0 0.05em;
+    background: radial-gradient(rgb(0 0 0 / 0.28) 0.9px, transparent 1.3px) 0 0 / 4px 4px, #d9d6cc;
+  }
+  .nombre .letra:nth-child(6) { font-family: "Rubik Mono One", sans-serif; background: #111; color: var(--fz-amarillo); rotate: 6deg; font-size: 0.86em; translate: 0 -0.1em; }
+  .nombre .letra:nth-child(7) { font-family: Georgia, "Times New Roman", serif; font-weight: 700; rotate: -5deg; font-size: 1.02em; text-decoration: underline 0.07em var(--fz-rosa); text-underline-offset: 0.08em; }
+  @media (prefers-reduced-motion: no-preference) {
+    .nombre .letra { animation: fz-letra 0.45s cubic-bezier(0.3, 1.4, 0.5, 1) both; animation-delay: calc(var(--i) * 70ms); }
+  }
+
+  /* El lema: tira de máquina de escribir pegada con dos trozos de cinta */
+  .lema {
+    position: relative; display: inline-block; font-style: normal; text-transform: lowercase; letter-spacing: 0.04em;
+    color: var(--tinta); background: var(--hoja); padding: 0.3rem 1.1rem; margin: 0 0 1.1rem; rotate: -1deg;
+    box-shadow: 0.1rem 0.15rem 0 var(--sombra);
+  }
+  .lema::before, .lema::after {
+    content: ""; position: absolute; inset-block-start: -0.35rem; inline-size: 2.4rem; block-size: 1.1rem; background: var(--cinta);
+    clip-path: polygon(0 12%, 6% 0, 94% 6%, 100% 0, 96% 50%, 100% 100%, 5% 92%, 0 100%, 4% 50%);
+  }
+  .lema::before { inset-inline-start: -1.1rem; rotate: -28deg; }
+  .lema::after { inset-inline-end: -1.1rem; rotate: 24deg; }
+
+  /* Franja: línea de corte con tijera; navegación como etiquetas de rotulador */
+  .franja {
+    position: relative; outline: 0; border: 0; border-block: 2px dashed var(--tinta); margin-inline: 0;
+    align-items: center; padding: 0.45rem 0.75rem 0.45rem 2.4rem;
+    font-family: var(--f-texto); font-size: 0.82rem; letter-spacing: 0.03em;
+  }
+  .franja::before {
+    content: "\2702\FE0E"; position: absolute; inset-inline-start: 0.6rem; inset-block-start: -0.78em; font-size: 1.15rem; line-height: 1;
+    font-family: system-ui, sans-serif; background: var(--papel); padding-inline: 0.2rem; rotate: 180deg;
+  }
+  .franja nav a {
+    display: inline-block; font-family: var(--f-mano); font-weight: 400; font-size: 1.05rem; text-transform: none; letter-spacing: 0.01em;
+    padding: 0.05rem 0.45rem;
+  }
+  .franja nav a:hover { background: var(--fz-amarillo); color: #111; text-decoration: none; }
+  .franja nav a[aria-current="page"] {
+    color: var(--tinta); border: 2px solid var(--acento); rotate: -3deg;
+    border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px;
+  }
+  @media (width < 48rem) {
+    :scope .cabecera:has(.menu-boton) .nombre { font-size: 1.95rem; }
+    .menu-boton { border: 2px solid var(--tinta); background: var(--hoja); rotate: -2deg; }
+    .franja { padding-inline-start: 2.2rem; }
+    .franja nav ul[popover] { background: var(--hoja); border: 2px solid var(--tinta); box-shadow: 0.35rem 0.35rem 0 var(--fz-rosa); rotate: -0.6deg; }
+    .franja nav li a { font-size: 1.2rem; border-bottom: 1px dashed var(--tinta); }
+    .franja nav a[aria-current="page"] { rotate: 0deg; border: 0; border-inline-start: 6px solid var(--fz-rosa); border-radius: 0; }
+  }
+
+  /* ---------- Cinta, grapas y tijera (piezas reutilizables) ---------- */
+  :is(.fz-s-cinta, .fz-s-esquinas, .fz-tapa, .fz-nota, .lectura, .fichas > li:nth-child(odd), .carta-d, .fz-pegatina, .fz-papelito)::before,
+  :is(.fz-s-esquinas, .fz-tapa, .lectura)::after {
+    content: ""; position: absolute; z-index: 3; pointer-events: none;
+    inline-size: 5.5rem; block-size: 1.45rem; background: var(--cinta);
+    clip-path: polygon(0 10%, 5% 0, 50% 6%, 95% 0, 100% 12%, 96% 50%, 100% 88%, 95% 100%, 50% 94%, 5% 100%, 0 90%, 4% 50%);
+  }
+  /* Cinta centrada arriba */
+  :is(.fz-s-cinta, .fz-nota, .fichas > li:nth-child(odd), .carta-d, .fz-pegatina, .fz-papelito)::before {
+    inset-block-start: -0.75rem; inset-inline-start: calc(50% - 2.75rem); rotate: -3deg;
+  }
+  /* Cinta en las dos esquinas de arriba */
+  :is(.fz-s-esquinas, .fz-tapa, .lectura)::before { inset-block-start: -0.35rem; inset-inline-start: -1.6rem; rotate: -38deg; }
+  :is(.fz-s-esquinas, .fz-tapa, .lectura)::after { inset-block-start: -0.35rem; inset-inline-end: -1.6rem; rotate: 36deg; }
+  /* Grapa */
+  .fz-s-grapa::before, .fz-tiras > li::before {
+    content: ""; position: absolute; z-index: 3; pointer-events: none; inset-block-start: 0.45rem; inset-inline-start: 1.1rem;
+    inline-size: 1.5rem; block-size: 0.28rem; border-radius: 1px; rotate: -9deg;
+    background: linear-gradient(#cfcfcf, #8a8a8a 45%, #e2e2e2 60%, #7b7b7b);
+    box-shadow: 0 1px 0 rgb(0 0 0 / 0.45);
+  }
+  /* Línea de corte con tijera */
+  .fz-tijera { position: relative; block-size: 0; border-top: 2px dashed var(--tinta); margin: 0.5rem 0 1.9rem; }
+  .fz-tijera::before {
+    content: "\2702\FE0E"; position: absolute; inset-inline-start: 2.5rem; inset-block-start: -0.82em; font-size: 1.35rem; line-height: 1;
+    font-family: system-ui, sans-serif; background: var(--papel); padding-inline: 0.25rem;
+  }
+
+  /* ---------- Fotos de fotocopiadora: blanco y negro quemado + trama ---------- */
+  .fz-foto { position: relative; display: block; overflow: hidden; background: #fff; }
+  .fz-foto img {
+    display: block; inline-size: 100%; aspect-ratio: 3 / 2; object-fit: cover; margin: 0;
+    filter: grayscale(1) contrast(1.85) brightness(1.08);
+  }
+  .fz-foto::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none; mix-blend-mode: multiply;
+    background: radial-gradient(rgb(0 0 0 / 0.3) 0.8px, transparent 1.3px) 0 0 / 4px 4px;
+  }
+  /* A dos tintas: la foto en negro sobre fosforito */
+  :is(.fz-foto-tapa, .fz-amarillo .fz-foto, .fz-rosa .fz-foto) img { mix-blend-mode: multiply; filter: grayscale(1) contrast(1.7) brightness(1.18); }
+  .fz-foto-tapa, .fz-amarillo .fz-foto { background: var(--fz-amarillo); }
+  .fz-foto-tapa { background: var(--fz-rosa); }
+  .fz-rosa .fz-foto { background: #fff; }
+
+  /* ---------- Portada ---------- */
+  .portada.fz { grid-template-columns: minmax(0, 1fr); gap: 2.75rem; }
+  .portada.fz > aside { border: 0; padding: 0; }
+  @media (width >= 64rem) {
+    .portada.fz {
+      grid-template-columns: minmax(0, 2.15fr) minmax(17rem, 1fr); column-gap: 3.75rem; row-gap: 3rem;
+      grid-template-areas: "tapa amigos" "collage collage" "subr subr";
+    }
+    .fz-tapa-sec { grid-area: tapa; }
+    .fz-amigos { grid-area: amigos; }
+    .fz-collage-sec { grid-area: collage; }
+    .fz-subr { grid-area: subr; }
+  }
+
+  .fz-rotulo { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.25rem; margin-bottom: 1.4rem; }
+  .fz-rotulo .seccion { margin: 0; font-size: 1.9rem; }
+  .fz-resumen {
+    margin: 0; font-family: var(--f-texto); font-size: 0.85rem; letter-spacing: 0.06em; text-transform: uppercase;
+    background: var(--tinta); color: var(--papel); padding: 0.2rem 0.6rem; rotate: 1.5deg;
+  }
+
+  /* La principal: portada del zine */
+  .fz-tapa {
+    position: relative; display: grid; grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "tira" "foto" "titular" "entradilla";
+    margin: 0; padding: 1.1rem 1.1rem 1.6rem; border: 0; background: var(--hoja);
+    rotate: calc(-0.5deg * var(--k)); box-shadow: 0.2rem 0.3rem 0 var(--sombra);
+  }
+  .fz-tapa .fz-tira {
+    grid-area: tira; margin: 0 0 0.8rem; padding-bottom: 0.45rem; border-bottom: 2px dashed var(--tinta);
+    color: var(--tinta); font-size: 0.78rem;
+  }
+  .fz-foto-tapa { grid-area: foto; }
+  .fz-foto-tapa img { aspect-ratio: 4 / 3; max-block-size: 40rem; }
+  .fz-titular-tapa {
+    grid-area: titular; position: relative; z-index: 1; margin: -2.4rem 0 0 -0.6rem;
+    font-size: clamp(1.6rem, 0.9rem + 2.3vw, 2.9rem); line-height: 1.32; text-wrap: balance;
+  }
+  .sin-foto .fz-titular-tapa, .fz-vacia .fz-titular-tapa { margin: 0.5rem 0 0; }
+  .fz-titular-tapa a { text-decoration: none; color: inherit; }
+  .fz-titular-tapa a:focus-visible { outline: 3px dashed var(--tinta); outline-offset: 6px; }
+  .fz-p {
+    display: inline-block; padding: 0.08em 0.22em 0.04em; margin-block: 0.06em; color: #111; background: var(--fz-crema);
+    rotate: calc(var(--r, 0) * var(--k) * 1deg); box-shadow: 0.05em 0.07em 0 rgb(0 0 0 / 0.35);
+    overflow-wrap: anywhere;
+  }
+  .fz-p0 { font-family: "Rubik Mono One", sans-serif; background: #111; color: var(--fz-crema); }
+  .fz-p1 { font-family: "Special Elite", monospace; font-size: 1.02em; outline: 0.06em solid #111; outline-offset: -0.14em; padding-inline: 0.3em; }
+  .fz-p2 { font-family: "Rubik Mono One", sans-serif; background: var(--fz-amarillo); font-size: 0.9em; }
+  .fz-p3 { font-family: Georgia, "Times New Roman", serif; font-style: italic; font-weight: 700; text-transform: none; font-size: 1.12em; }
+  .fz-p4 { font-family: "Arial Black", Impact, sans-serif; font-weight: 900; background: var(--fz-rosa); letter-spacing: 0; }
+  .fz-p5 { font-family: "Rubik Mono One", sans-serif; font-size: 0.86em; background: radial-gradient(rgb(0 0 0 / 0.22) 0.9px, transparent 1.3px) 0 0 / 4px 4px, #dedbd1; }
+  .fz-titular-tapa a:hover .fz-p { --k: 0; }
+
+  /* Pegatina a rotulador con flecha que señala el titular */
+  .fz-pegatina {
+    grid-area: foto; align-self: end; justify-self: end; position: relative; z-index: 2;
+    margin: 0 -1.9rem 3.4rem 0; padding: 0.75rem 1rem 0.65rem; max-inline-size: 12rem; text-align: center;
+    background: var(--fz-amarillo); color: #111; rotate: calc(7deg * var(--k)); box-shadow: 0.2rem 0.3rem 0 var(--sombra);
+    font-family: var(--f-mano); line-height: 1.05;
+  }
+  .fz-pegatina strong { display: block; font-weight: 400; font-size: 1.65rem; }
+  .fz-pegatina span { display: block; font-size: 1.05rem; margin-top: 0.2rem; }
+  .fz-flecha {
+    grid-area: foto; align-self: end; justify-self: end; position: relative; z-index: 2; pointer-events: none;
+    inline-size: 8.5rem; margin: 0 11.5rem 2.2rem 0; color: var(--fz-amarillo);
+    filter: drop-shadow(2px 2px 0 #111) drop-shadow(-1.5px -1.5px 0 #111);
+  }
+  .sin-foto .fz-pegatina, .sin-foto .fz-flecha { grid-area: tira; }
+  .sin-foto .fz-flecha { display: none; }
+
+  /* Papelito mecanografiado (entradilla de la principal, avisos) */
+  .fz-papelito {
+    position: relative; grid-area: entradilla; justify-self: end; max-inline-size: 48ch;
+    margin: 1.4rem 0.4rem 0 1.5rem; padding: 1rem 1.15rem 0.9rem;
+    font-size: 1.08rem; line-height: 1.55; color: var(--tinta);
+    background: light-dark(#ffffff, #282826); border: 1px solid light-dark(#cfccc2, #3b3b38);
+    rotate: calc(0.9deg * var(--k)); box-shadow: 0.12rem 0.2rem 0 var(--sombra);
+  }
+  .fz-amigos .fz-papelito { margin: 0.5rem 0 0; }
+
+  /* Recomendaciones: papelitos firmados a mano con el retrato recortado */
+  .fz-amigos .seccion { font-size: 1.6rem; margin-bottom: 1.6rem; }
+  .fz-notas { display: grid; gap: 1.7rem; padding: 0.4rem 0.3rem 0; }
+  .recuadro .fz-nota, .fz-nota {
+    position: relative; padding: 1rem 1.1rem 0.7rem; border: 0; color: var(--tinta);
+    rotate: calc(var(--r, 0) * var(--k) * 1deg); box-shadow: 0.12rem 0.22rem 0 var(--sombra);
+  }
+  .fz-nota-amarilla, .fz-nota-rosa, .fz-amarillo, .fz-rosa { --tinta: #111; --tenue: #3b3b38; --acento: #9a0049; color: #111; }
+  .fz-nota-amarilla { background: light-dark(#fff27a, #ece061); }
+  .fz-nota-rosa { background: light-dark(#ffb6d8, #f29ac3); }
+  .fz-nota-rayada {
+    padding-inline-start: 2.3rem;
+    background:
+      linear-gradient(90deg, transparent 1.55rem, var(--fz-rosa) 1.55rem 1.65rem, transparent 1.65rem),
+      repeating-linear-gradient(transparent 0 1.5rem, var(--rayas) 1.5rem calc(1.5rem + 1px)),
+      var(--hoja);
+  }
+  .fz-nota h3 { font-family: var(--f-texto); font-size: 1.12rem; letter-spacing: 0.01em; line-height: 1.3; margin: 0 0 0.3rem; }
+  .fz-nota h3 a { text-decoration: none; }
+  .fz-nota h3 a:hover { text-decoration: underline wavy var(--fz-rosa); }
+  .fz-nota .firma { color: var(--tenue); margin: 0 0 0.4rem; }
+  .fz-nota .cita { font-family: var(--f-mano); font-style: normal; font-size: 1.12rem; line-height: 1.3; margin: 0.4rem 0 0; }
+  .fz-nota h3 { padding-inline-end: 3.4rem; }
+  .fz-firmado { display: block; text-align: end; margin: 0.35rem 0 0; }
+  .recuadro .fz-firmado { font-family: var(--f-mano); font-size: 1.2rem; font-weight: 400; }
+  .fz-firmado a { text-decoration: none; }
+  .fz-firmado a::before { content: "— "; }
+  /* El retrato recortado, pegado en la esquina del papelito */
+  .fz-firmado .retrato { position: absolute; inset-block-start: -0.7rem; inset-inline-end: -0.6rem; margin: 0; z-index: 2; }
+
+  /* El collage */
+  .fz-collage-sec .seccion { font-size: 1.7rem; }
+  .fz-collage {
+    columns: auto; column-rule: none; display: grid; grid-template-columns: minmax(0, 1fr);
+    gap: 2.4rem 1.9rem; padding: 0.6rem 0.4rem 0; align-items: start;
+  }
+  @media (width >= 48rem) {
+    .fz-collage { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    .fz-pieza { grid-column: span var(--span, 2); }
+    .fz-ancha:not(.sin-foto) { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 1.1rem; align-items: start; }
+    .fz-ancha .fz-foto { margin: 0; }
+    .fz-ancha .fz-foto img { aspect-ratio: 4 / 3; }
+    .fz-ancha h3 { font-size: 1.35rem; }
+  }
+  .nota.fz-pieza {
+    position: relative; top: calc(var(--y, 0) * var(--k) * 1rem); margin: 0; padding: 0.85rem 0.85rem 1rem;
+    border: 0; background: var(--fondo, var(--hoja)); color: var(--tinta);
+    rotate: calc(var(--r, 0) * var(--k) * 1deg); box-shadow: 0.12rem 0.22rem 0 var(--sombra);
+  }
+  .fz-negro { --fondo: light-dark(#151515, #ecebe4); --tinta: light-dark(#f3f1ea, #111); --tenue: light-dark(#bdbbb3, #46453f); color: var(--tinta); }
+  .fz-amarillo { --fondo: #fff27a; }
+  .fz-rosa { --fondo: #ffb6d8; }
+  .fz-pieza:has(a:focus-visible) { outline: 3px dashed var(--tinta); outline-offset: 5px; }
+  .fz-pieza a:focus-visible { outline: 0; }
+  .fz-pieza .fz-foto { margin: -0.1rem -0.1rem 0.75rem; }
+  .fz-pieza .firma { color: var(--tenue); margin-bottom: 0.4rem; }
+  .fz-pieza h3 { margin: 0.1rem 0 0.5rem; font-size: 1.1rem; line-height: 1.3; }
+  .fz-pieza h3 a { text-decoration: none; color: inherit; }
+  /* Toda la pieza es el enlace (la cinta y la grapa quedan por encima, sin recibir clics) */
+  .fz-pieza h3 a::after { content: ""; position: absolute; inset: 0; z-index: 1; }
+  .fz-pieza:hover { --k: 0; z-index: 2; }
+  .fz-pieza:hover h3 span { text-decoration: underline wavy var(--acento) 2px; text-underline-offset: 0.2em; }
+  .fz-pieza .entradilla {
+    font-size: 0.95rem; line-height: 1.45;
+    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 6; overflow: hidden;
+  }
+  /* Cuatro maneras de titular */
+  .fz-t-recorte h3 { font-family: "Rubik Mono One", sans-serif; font-size: 1rem; line-height: 1.6; }
+  .fz-t-recorte h3 span { background: var(--tinta); color: var(--fondo, var(--hoja)); padding: 0.12em 0.35em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+  .fz-t-mano h3 { font-family: var(--f-mano); text-transform: none; font-size: 1.5rem; line-height: 1.15; letter-spacing: 0.01em; }
+  .fz-ancha.fz-t-mano h3 { font-size: 1.8rem; }
+  .fz-t-fosforito h3 { font-family: "Rubik Mono One", sans-serif; font-size: 1rem; line-height: 1.6; }
+  .fz-t-fosforito h3 span {
+    color: #111; padding: 0.06em 0.3em; box-decoration-break: clone; -webkit-box-decoration-break: clone;
+    background: linear-gradient(100deg, transparent 0.12em, var(--fz-amarillo) 0.22em calc(100% - 0.22em), transparent calc(100% - 0.12em));
+  }
+  .fz-amarillo.fz-t-fosforito h3 span { background-color: transparent; background-image: linear-gradient(100deg, transparent 0.12em, var(--fz-rosa) 0.22em calc(100% - 0.22em), transparent calc(100% - 0.12em)); }
+  .fz-t-maquina h3 { font-family: var(--f-texto); font-size: 1.25rem; letter-spacing: 0.03em; line-height: 1.3; }
+  .fz-t-maquina h3 span { text-decoration: underline 0.18em var(--fz-rosa); text-underline-offset: 0.18em; text-decoration-skip-ink: none; }
+  .fz-pieza:hover.fz-t-maquina h3 span { text-decoration: underline wavy 0.12em var(--fz-rosa); }
+
+  /* Subrayados de los amigos: tiras cortadas con tijera de picos y pasadas con fosforito */
+  .fz-subr .seccion { font-size: 1.7rem; }
+  .fz-tiras { display: grid; gap: 2.2rem 2rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); padding: 0.4rem 0.3rem 0; }
+  .recuadro .fz-tiras > li {
+    position: relative; padding: 1.5rem 1.2rem 1.4rem; border: 0; background: var(--hoja);
+    rotate: calc(var(--r, 0) * var(--k) * 1deg);
+    mask:
+      conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% 100% / 14px 51% repeat-x,
+      conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) 50% 0 / 14px 51% repeat-x;
+  }
+  .fz-tiras blockquote.subrayado { border: 0; padding: 0; margin: 0 0 0.9rem; font-style: normal; font-size: 1.05rem; line-height: 1.95; }
+  .fz-tiras blockquote.subrayado mark {
+    color: #111; padding: 0.1em 0.25em;
+    background: linear-gradient(98deg, transparent 0.1em, var(--fz-amarillo) 0.25em calc(100% - 0.3em), transparent calc(100% - 0.1em));
+  }
+  .fz-tira-rosa blockquote.subrayado mark { background-image: linear-gradient(98deg, transparent 0.1em, var(--fz-rosa) 0.25em calc(100% - 0.3em), transparent calc(100% - 0.1em)); }
+  .fz-tiras .firma-subrayado .quien { font-family: var(--f-mano); font-size: 1.1rem; text-transform: none; letter-spacing: 0.01em; }
+
+  /* Entrada: cada pieza «cae» y se pega */
+  @media (prefers-reduced-motion: no-preference) {
+    .fz .cascada > * { animation-name: fz-pegar; animation-duration: 0.4s; }
+    .fz-pieza, .fz-p, .fz-nota { transition: rotate 0.2s ease-out, top 0.2s ease-out; }
+  }
+
+  /* Móvil: una columna con giros pequeños */
+  @media (width < 48rem) {
+    .portada.fz { --k: 0.4; }
+    .fz-tapa { padding: 0.85rem 0.85rem 1.2rem; }
+    .fz-pegatina { margin: 0 0.4rem 2.8rem 0; max-inline-size: 9.5rem; padding: 0.55rem 0.7rem; }
+    .fz-pegatina strong { font-size: 1.3rem; }
+    .fz-pegatina span { font-size: 0.9rem; }
+    .fz-flecha { inline-size: 4.6rem; margin: 0 8.8rem 1.4rem 0; }
+    .fz-titular-tapa { margin: -1.6rem 0 0 -0.4rem; }
+    .fz-papelito { margin: 1.1rem 0 0; justify-self: stretch; }
+    .fz-pieza .entradilla { -webkit-line-clamp: 4; }
+    :is(.fz-s-esquinas, .fz-tapa, .lectura)::before { inset-inline-start: -0.9rem; inline-size: 4.2rem; }
+    :is(.fz-s-esquinas, .fz-tapa, .lectura)::after { inset-inline-end: -0.9rem; inline-size: 4.2rem; }
+    .nota .entradilla { font-size: 0.95rem; }
+  }
+
+  /* ---------- Artículo: hoja mecanografiada pegada sobre la mesa ---------- */
+  .lectura {
+    position: relative; max-width: 46rem; margin-top: 1.25rem; background: var(--hoja);
+    padding: clamp(1.4rem, 4vw, 3rem) clamp(1.1rem, 4.5vw, 3.4rem) 2.5rem;
+    box-shadow: 0.2rem 0.35rem 0 var(--sombra);
+  }
+  .lectura .antetitulo {
+    font-family: var(--f-mano); font-size: 1.55rem; font-weight: 400; text-transform: none; letter-spacing: 0.01em;
+    color: var(--tinta); inline-size: fit-content; rotate: -2deg; padding: 0 0.3em; margin-bottom: 1rem;
+    background: linear-gradient(176deg, transparent 48%, var(--rotulador) 48% 90%, transparent 90%);
+  }
+  /* Titular recortado: cada renglón es una tira de papel negro */
+  .lectura h1 {
+    display: inline; font-size: clamp(1.4rem, 0.95rem + 1.7vw, 2.15rem); line-height: 1.66; letter-spacing: -0.03em;
+    background: var(--tinta); color: var(--hoja); padding: 0.1em 0.35em;
+    box-decoration-break: clone; -webkit-box-decoration-break: clone;
+  }
+  .lectura .firma {
+    border: 0; border-block: 2px dashed var(--tinta); margin: 1.4rem 0 1.6rem; padding: 0.45rem 0; color: var(--tenue);
+  }
+  .lectura .firma a { text-decoration: underline; text-decoration-color: var(--fz-rosa); text-decoration-thickness: 2px; }
+  /* La pista, como nota al margen escrita a mano */
+  .lectura .pista { font-family: var(--f-mano); font-style: normal; font-size: 1.02rem; line-height: 1.25; color: var(--tenue); rotate: -1.5deg; }
+  .lectura .pista::before { content: "\2192\FE0E  "; }
+  @media (width >= 82rem) {
+    .lectura .pista {
+      position: absolute; inset-inline-end: calc(100% + 1.6rem); inline-size: 11rem; margin: 0; text-align: end; rotate: -5deg;
+      color: var(--tinta);
+    }
+    .lectura .pista::before { content: none; }
+    .lectura .pista::after { content: " \2198\FE0E"; color: var(--acento); font-size: 1.3em; }
+  }
+  .cuerpo { font-size: 1.1rem; line-height: 1.72; hyphens: auto; }
+  .cuerpo a { text-decoration-color: var(--acento); text-decoration-thickness: 2px; }
+  .cuerpo > p.con-capitular::first-letter {
+    font-family: "Rubik Mono One", sans-serif; font-weight: 400; font-size: 3.3em; line-height: 0.95;
+    background: var(--fz-rosa); color: #111; padding: 0.08em 0.14em 0.02em; margin: 0.08em 0.18em 0 0;
+  }
+  .cuerpo :is(h2, h3, h4) {
+    font-family: "Rubik Mono One", sans-serif; font-size: 1.15rem; line-height: 1.5; inline-size: fit-content;
+    background: linear-gradient(transparent 55%, var(--rotulador) 55% 92%, transparent 92%); padding-inline: 0.2em;
+  }
+  .cuerpo blockquote { border-inline-start: 4px solid var(--fz-rosa); font-style: normal; font-family: var(--f-mano); font-size: 1.15em; line-height: 1.45; }
+  .cuerpo mark.marca-mia {
+    color: #111; border-radius: 0;
+    background: linear-gradient(99deg, transparent 0.08em, var(--fz-amarillo) 0.2em calc(100% - 0.2em), transparent calc(100% - 0.08em));
+  }
+  .cuerpo mark.marca-otro { text-decoration: underline 3px var(--fz-rosa); text-underline-offset: 0.22em; text-decoration-skip-ink: none; }
+  .cuerpo mark.marca-mia.marca-otro, .cuerpo mark.marca-otro mark.marca-mia { background-color: var(--fz-amarillo); }
+  /* El fin: línea de corte */
+  .fin { font-size: 0; block-size: 0; border-top: 2px dashed var(--tinta); position: relative; margin: 2.75rem 0 2rem; color: var(--tinta); }
+  .fin::after {
+    content: "\2702\FE0E"; position: absolute; inset-inline-start: 50%; inset-block-start: -0.8em; translate: -50% 0;
+    font-family: system-ui, sans-serif; font-size: 1.4rem; line-height: 1; background: var(--hoja); padding-inline: 0.35rem;
+  }
+  .seguir-original .tenue { font-family: var(--f-mano); font-size: 1.05rem; }
+
+  /* Botones: etiqueta negra con sombra de fosforito */
+  .boton {
+    font-family: var(--f-texto); font-weight: 400; letter-spacing: 0.06em; border: 2px solid var(--tinta);
+    box-shadow: 0.2rem 0.2rem 0 var(--fz-rosa); rotate: -1deg;
+  }
+  .boton:hover { background: var(--fz-rosa); border-color: var(--tinta); color: #111; }
+  .boton.secundario { border-style: dashed; box-shadow: none; }
+  .boton.secundario:hover { color: #111; background: var(--fz-amarillo); }
+  input[type="text"], input[type="url"], input[type="password"], input[type="search"], textarea, .ajustes select {
+    background: var(--hoja); border: 2px solid var(--tinta); font-family: var(--f-texto);
+  }
+
+  /* Cartas al director: papelitos pegados */
+  .cartas-cab { border-block: 2px dashed var(--tinta); }
+  .cartas-cab h2 { font-family: var(--f-mano); font-weight: 400; text-transform: none; letter-spacing: 0.01em; font-size: clamp(1.6rem, 1.2rem + 1.4vw, 2.3rem); }
+  /* Rejilla en vez de columnas: un papelito partido entre dos columnas dejaba su cinta suelta */
+  .cartas-cuerpo {
+    columns: auto; display: grid; gap: 2.2rem 2.5rem; align-items: start; padding-top: 1rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  }
+  .carta-d {
+    position: relative; background: var(--hoja); border: 0; padding: 1.2rem 1.1rem 1rem; margin: 0 0 2rem;
+    box-shadow: 0.12rem 0.2rem 0 var(--sombra); rotate: 0.7deg; margin: 0;
+  }
+  .carta-d:nth-child(even) { rotate: -0.9deg; }
+  .carta-d h3 { font-family: var(--f-mano); font-weight: 400; text-transform: none; letter-spacing: 0.01em; font-size: 1.15rem; }
+  .carta-texto { text-align: start; }
+  .carta-texto mark { color: #111; font-style: normal; background: var(--fz-amarillo); }
+  .carta-nota { font-family: var(--f-mano); font-style: normal; }
+  .carta-tuya {
+    rotate: 0deg;
+    background: repeating-linear-gradient(transparent 0 1.6rem, var(--rayas) 1.6rem calc(1.6rem + 1px)), var(--hoja);
+  }
+  .carta-tuya h3 { font-family: var(--f-mano); font-size: 1.35rem; }
+  .sello { font-family: var(--f-mano); font-weight: 400; letter-spacing: 0.03em; color: var(--tinta); border: 3px solid var(--fz-rosa); background: transparent; }
+
+  /* ---------- Otras páginas ---------- */
+  .fichas { border: 0; gap: 2rem 1.6rem; padding: 0.6rem 0.3rem 0; }
+  .fichas > li {
+    position: relative; border: 0; padding: 1.1rem 1.1rem 1rem; background: var(--hoja);
+    box-shadow: 0.12rem 0.2rem 0 var(--sombra); rotate: 0.6deg;
+  }
+  .fichas > li:nth-child(even) { rotate: -0.8deg; }
+  .fichas > li:nth-child(3n) { rotate: 0.3deg; }
+  .fichas h3 { font-size: 1rem; line-height: 1.35; }
+  .fichas > li:target { background: var(--fz-amarillo); color: #111; }
+  .caja { border: 2px dashed var(--tinta); background: var(--hoja); }
+  .aviso { border: 2px solid var(--tinta); background: var(--fz-rosa); color: #111; }
+  .pie {
+    border-top: 2px dashed var(--tinta); font-family: var(--f-texto); letter-spacing: 0.05em;
+    padding-block-start: 2.5rem; /* separa la línea de sombras de botones (p. ej. Salir en Ajustes) */
+  }
+  #aj-cuenta { padding-block-end: 0.15rem; }
+  .paginas { border-top: 2px dashed var(--tinta); font-family: var(--f-texto); font-weight: 400; }
+  .perfil-nombre { font-weight: 400; letter-spacing: -0.03em; }
+  .columnista { border-block-end: 2px dashed var(--tinta); }
+  .columnista-bio { font-family: var(--f-mano); font-style: normal; }
+  .cifras { border-block-end: 2px dashed var(--tinta); }
+  .cifras dd { font-weight: 400; }
+  .desplegable > summary { font-family: var(--f-texto); font-weight: 400; }
+  .barra-subrayado { font-family: var(--f-texto); box-shadow: 0.25rem 0.25rem 0 var(--fz-rosa); }
+  .aviso-flotante { font-family: var(--f-texto); box-shadow: 0.25rem 0.25rem 0 var(--fz-rosa); }
+  /* Retratos de las listas de lectores y del perfil */
+  blockquote.subrayado { border-inline-start: 4px solid var(--fz-rosa); font-style: normal; }
+  blockquote.subrayado mark { color: #111; background: var(--fz-amarillo); }
+  .frase::before { color: var(--fz-rosa); }
+  .frase p { font-style: normal; }
+  .frase mark { color: #111; }
+
+  /* Esqueletos: bloques de fotocopia gris */
+  .esq { border-radius: 0; background-color: color-mix(in srgb, var(--tinta) 12%, var(--papel)); }
+
+  /* ---------- Miniatura de Ajustes ---------- */
+  .tema-muestra {
+    background-color: var(--papel);
+    background-image: radial-gradient(var(--grano) 0.7px, transparent 1.15px), radial-gradient(var(--grano) 0.6px, transparent 1px);
+    background-size: 4px 5px, 7px 6px;
+  }
+  .tm-pagina .cabecera { padding-top: 1.2rem; }
+  .tm-pagina .nombre {
+    inline-size: fit-content; margin: 0.4rem auto 0.6rem; font-size: 5.2rem; color: var(--fz-crema); background: #111;
+    padding: 0.05em 0.2em; rotate: -2deg; text-transform: uppercase;
+  }
+  .tm-pagina .nombre::first-letter { color: #111; background: var(--fz-rosa); }
+  .tm-pagina .lema { inline-size: fit-content; margin: 0 auto 1rem; font-size: 1.6rem; }
+  .tm-pagina .franja { font-size: 1.2rem; }
+  .tm-pagina .principal { border: 0; padding: 1.2rem; background: var(--hoja); rotate: -0.8deg; margin-top: 1rem; box-shadow: 0.3rem 0.4rem 0 var(--sombra); }
+  .tm-pagina .principal .seccion { font-size: 2rem; }
+  .tm-pagina .principal h2 { font-size: 2.6rem; line-height: 1.5; }
+  .tm-pagina .principal h2 { background: #111; color: var(--fz-crema); display: inline; padding: 0.05em 0.25em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+  .tm-pagina .entradilla { margin-top: 1rem; }
+  .tm-pagina .tm-foto {
+    rotate: 3deg; border: 0.5rem solid var(--fz-crema);
+    background: radial-gradient(#111 1.6px, transparent 2.4px) 0 0 / 7px 7px, linear-gradient(140deg, var(--fz-rosa), #ffd0e6);
+  }
+}
+
+/* Retratos */
+@scope ([data-tema="punk"]) to ([data-tema]:not([data-tema="punk"])) {
+  /* Recorte de revista con tijera: bordes irregulares, foto quemada con trama gruesa */
+  .retrato {
+    border-radius: 0; border: 0; box-shadow: none; margin: 2px; overflow: hidden;
+    background: var(--fz-amarillo); rotate: -4deg;
+    clip-path: polygon(4% 3%, 31% 0, 63% 5%, 97% 0, 100% 34%, 95% 66%, 100% 97%, 67% 100%, 36% 95%, 3% 100%, 0 65%, 4% 33%);
+  }
+  .retrato img { filter: contrast(1.85) brightness(1.1) saturate(1.12); }
+  .retrato:has(img)::after {
+    mix-blend-mode: multiply;
+    background-image: radial-gradient(circle, rgb(0 0 0 / 0.35) 0.6px, transparent 1.1px);
+    background-size: 3px 3px;
+  }
+  .retrato-iniciales { font-family: "Rubik Mono One", sans-serif; font-weight: 400; color: #111; }
+  .fz-nota:nth-child(even) .retrato, .fz-tiras > li:nth-child(odd) .retrato { rotate: 5deg; background: var(--fz-rosa); }
+}

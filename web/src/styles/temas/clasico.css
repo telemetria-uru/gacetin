@@ -1,0 +1,351 @@
+/* El Diario — periódico clásico de gran formato.
+   Todo lo de este tema vive aquí: variables, detalles de página (@scope … to ([data-tema]) para no
+   contaminar las muestras de otros temas en Ajustes) y retratos. Su portada: components/portadas/Diario.astro
+
+   Identidad: el gran diario de referencia en papel sábana. Tinta negra sobre papel crema, rejilla de 6 columnas
+   con filetes finos, cabecera gótica con orejas en línea, titulares en Playfair, texto justificado con guiones,
+   versalitas para antetítulos y firmas, y un único acento rojo muy contenido (antetítulos y poco más). */
+
+/* Cursiva de Playfair (citas de «Opinión» y «La frase del día»). Google Fonts, OFL; subconjunto latin. */
+@font-face {
+  font-family: "Playfair Display"; font-style: italic; font-weight: 400 900; font-display: block;
+  src: url("/fonts/PlayfairDisplay-italic.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* Clásico: mismos valores que :root. Declararlo aquí hace que su tarjeta de Ajustes no herede el tema activo. */
+[data-tema="clasico"] {
+  --papel: light-dark(#f5efe3, #1b1a17);
+  --tinta: light-dark(#1c1a16, #ece4d4);
+  --tenue: light-dark(#5d5649, #b3a993);
+  --regla: light-dark(#2a261f, #8c8370);
+  --acento: light-dark(#8c1c13, #e58a72);
+  --resalte: light-dark(#f2dc8f, #5c4a18);
+  --f-cabecera: "UnifrakturMaguntia", "Old English Text MT", serif;
+  --f-titular: "Playfair Display", Georgia, serif;
+  --f-texto: "Source Serif 4", Georgia, serif;
+  --f-etiqueta: "Libre Franklin", "Helvetica Neue", Arial, sans-serif;
+  /* Medianil (espacio entre columnas, partido por un filete) y filetes finos */
+  --medianil: 1.75rem;
+  --filete: 1px solid var(--regla);
+  --filete-suave: 1px solid color-mix(in srgb, var(--regla) 35%, transparent);
+}
+
+@scope ([data-tema="clasico"]) to ([data-tema]) {
+  /* ================= Recursos comunes ================= */
+  /* Versalitas: antetítulos, firmas y etiquetas */
+  .antetitulo, .firma, .folio {
+    font-family: var(--f-texto); font-variant-caps: all-small-caps; text-transform: none;
+    letter-spacing: 0.07em; font-size: 0.95rem;
+  }
+  .firma { color: var(--tenue); margin: 0 0 0.35rem; }
+  .antetitulo { color: var(--acento); font-weight: 600; margin: 0 0 0.3rem; }
+
+  /* Cabecera de sección: filete grueso arriba, fino abajo */
+  .seccion {
+    font-family: var(--f-etiqueta); font-size: 0.74rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.16em;
+    border-top: 3px solid var(--regla); border-bottom: var(--filete); padding: 0.4rem 0 0.35rem; margin: 0 0 1rem;
+  }
+
+  /* ================= Cabecera ================= */
+  .nombre { letter-spacing: 0; }
+  .lema { font-size: 0.98rem; }
+  /* Franja de fecha y secciones entre filetes dobles (grueso por fuera, fino por dentro) */
+  .franja {
+    outline: none; border-block: var(--filete);
+    box-shadow: 0 -3px 0 var(--papel), 0 -5px 0 var(--regla), 0 3px 0 var(--papel), 0 5px 0 var(--regla);
+    margin: 5px 0 1.6rem; padding: 0.4rem 0.25rem;
+    font-family: var(--f-texto); font-variant-caps: all-small-caps; text-transform: none; letter-spacing: 0.09em; font-size: 0.92rem;
+  }
+  .franja nav a { font-weight: 600; }
+
+  @media (width >= 48rem) {
+    /* Orejas en una sola línea arriba (como el noticiero): fundado a la izquierda, usuario a la derecha */
+    header.cabecera {
+      display: grid; grid-template-columns: 1fr;
+      grid-template-areas: "orejas" "nombre" "lema" "franja";
+      padding-top: 1.5rem;
+    }
+    header.cabecera .orejas {
+      grid-area: orejas; display: flex; justify-content: space-between; align-items: baseline;
+      gap: 1rem; margin: 0 0 0.35rem; font-family: var(--f-etiqueta); font-size: 0.75rem;
+      text-transform: uppercase; letter-spacing: 0.08em; color: var(--tenue);
+    }
+    header.cabecera .fundado { text-align: start; font-variant-caps: all-small-caps; }
+    header.cabecera .fundado::after { content: none; }
+    header.cabecera .orejas > span:last-child { text-align: end; }
+    header.cabecera .usuario {
+      display: inline-flex; flex-wrap: wrap; align-items: baseline; justify-content: flex-end; gap: 0;
+    }
+    header.cabecera .usuario::before { content: none; }
+    header.cabecera .usuario-nombre { font-weight: 600; font-variant-caps: all-small-caps; }
+    header.cabecera .usuario-sep {
+      font-size: 0; font-weight: 400;
+    }
+    header.cabecera .usuario-sep::after {
+      content: " – "; font-size: 0.75rem; letter-spacing: 0.08em;
+    }
+    header.cabecera .usuario form { display: inline; }
+    header.cabecera .usuario .enlace { min-block-size: 1.6rem; font-variant-caps: all-small-caps; }
+    header.cabecera .nombre {
+      grid-area: nombre; font-size: clamp(4rem, 1.5rem + 6.5vw, 7.6rem); margin: 0; line-height: 0.95; text-align: center;
+    }
+    header.cabecera .lema { grid-area: lema; margin: 0.35rem 0 0.7rem; text-align: center; }
+    header.cabecera .franja { grid-area: franja; }
+  }
+
+  /* ================= Portada ================= */
+  .portada.diario { display: block; }
+  .portada.diario > aside { border: 0; padding: 0; }
+  .diario :is(h2, h3) a { text-decoration: none; }
+  .diario :is(h2, h3) a:hover { text-decoration: underline; text-decoration-thickness: 1px; }
+  .diario figure { margin: 0; }
+  .diario .d-foto img {
+    display: block; inline-size: 100%; block-size: auto; aspect-ratio: 3 / 2; object-fit: cover; margin: 0; max-block-size: none;
+    filter: grayscale(0.3) contrast(1.05) sepia(0.06);
+  }
+  .diario .entradilla { text-align: justify; hyphens: auto; }
+  .diario .nota { border-bottom: 0; padding-bottom: 0; margin-bottom: 0; }
+
+  /* Línea de folio: año y número de la edición; noticias y fuentes */
+  .folio {
+    display: flex; margin-top: -0.6rem; flex-wrap: wrap; justify-content: space-between; gap: 0 1.5rem;
+    margin: 0 0 1.4rem; padding-bottom: 0.3rem; border-bottom: var(--filete-suave); color: var(--tenue);
+  }
+
+  /* Rejilla de 6 columnas. Cada pieza deja medio medianil a cada lado; el filete vertical cae en medio. */
+  .d-primera, .d-medianas, .d-terceras, .d-pie {
+    display: grid; grid-template-columns: minmax(0, 1fr); margin-inline: calc(var(--medianil) / -2);
+  }
+  :is(.d-primera, .d-medianas, .d-terceras, .d-pie) > * { padding-inline: calc(var(--medianil) / 2); min-inline-size: 0; }
+  /* Bandas separadas por filetes horizontales */
+  /* (el filete se dibuja como fondo para que no asome por el medio medianil de los extremos) */
+  .d-medianas, .d-terceras, .d-pie {
+    --linea: linear-gradient(var(--regla), var(--regla)) top center / calc(100% - var(--medianil)) 1px no-repeat;
+    background: var(--linea); padding-top: 1.25rem; margin-top: 1.5rem;
+  }
+
+  /* --- Noticia principal --- */
+  .diario .principal { border: 0; padding: 0; margin: 0; }
+  .diario .principal .titular {
+    font-family: var(--f-titular); font-weight: 800; font-size: clamp(2.1rem, 1.2rem + 3vw, 4.1rem);
+    line-height: 1.02; letter-spacing: -0.012em; margin: 0 0 0.9rem;
+  }
+  .diario .principal .d-foto { margin-bottom: 0.6rem; }
+  .diario .principal .d-foto img { max-block-size: 34rem; }
+  .diario figcaption {
+    font-size: 0.82rem; font-style: italic; color: var(--tenue); line-height: 1.35;
+    padding: 0.3rem 0 0.35rem; border-bottom: var(--filete-suave);
+  }
+  .diario .principal > .firma { margin-top: 0.5rem; }
+  .diario .principal .entradilla { font-size: 1.16rem; line-height: 1.55; max-inline-size: none; }
+  /* Capitular de tres líneas */
+  .diario .principal .entradilla::first-letter {
+    float: inline-start; font-family: var(--f-titular); font-weight: 800; font-size: 3.55em; line-height: 0.8;
+    margin: 0.07em 0.09em 0 0;
+  }
+  @supports (initial-letter: 3) {
+    .diario .principal .entradilla::first-letter { float: none; font-size: inherit; line-height: inherit; initial-letter: 3; margin: 0 0.12em 0 0; }
+  }
+
+  /* --- Opinión: lo que recomiendan los amigos --- */
+  .d-opinion .recuadro { margin: 0; }
+  .d-opinion ol { counter-reset: none; }
+  .d-opinion li { padding: 0.75rem 0 0.8rem; border-bottom: var(--filete-suave); }
+  .d-opinion li:first-child { padding-top: 0.2rem; }
+  .d-opinion li:last-child { border-bottom: 0; }
+  .d-opinion .quien {
+    display: flex; align-items: center; gap: 0.7rem; margin: 0 0 0.45rem;
+    font-family: var(--f-texto); font-size: 1rem; font-weight: 600; font-variant-caps: all-small-caps; letter-spacing: 0.07em;
+  }
+  .d-opinion .quien a { text-decoration: none; }
+  .d-opinion .retrato { --lado: 2.75rem; }
+  .d-opinion .cita {
+    font-family: var(--f-titular); font-style: italic; font-weight: 400; font-size: 1.22rem; line-height: 1.3; margin: 0 0 0.5rem;
+  }
+  .d-opinion h3 { font-family: var(--f-texto); font-weight: 600; font-size: 1rem; line-height: 1.3; margin: 0 0 0.15rem; }
+  .d-opinion .firma { margin: 0; font-size: 0.85rem; }
+
+  /* --- Medianas a tres columnas --- */
+  .d-mediana h3 { font-weight: 700; font-size: clamp(1.45rem, 1.1rem + 1vw, 1.95rem); line-height: 1.08; margin-bottom: 0.7rem; }
+  .d-mediana-cuerpo { display: grid; gap: 0.75rem 1.1rem; }
+  .d-mediana .entradilla { font-size: 1rem; line-height: 1.5; }
+
+  /* --- La frase del día --- */
+  .d-frase {
+    margin-top: 1.75rem; padding: 0.2rem 0 1.4rem; text-align: center;
+    border-block: 4px double var(--regla);
+  }
+  .d-frase .seccion {
+    display: flex; align-items: center; gap: 1rem; border: 0; margin: 0.9rem 0 0.6rem; padding: 0; color: var(--acento);
+  }
+  .d-frase .seccion::before, .d-frase .seccion::after { content: ""; flex: 1; border-top: var(--filete-suave); }
+  .d-frase figure { margin: 0 auto; max-inline-size: 52rem; }
+  .d-frase blockquote.subrayado { margin: 0 0 0.9rem; padding: 0; border: 0; font-style: normal; line-height: inherit; }
+  .d-frase blockquote p {
+    margin: 0; font-family: var(--f-titular); font-style: italic; font-weight: 400;
+    font-size: clamp(1.45rem, 1rem + 1.6vw, 2.3rem); line-height: 1.25; text-wrap: balance;
+  }
+  .d-frase blockquote p::before { content: "«"; } .d-frase blockquote p::after { content: "»"; }
+  .d-frase figcaption {
+    display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0.2rem 0.6rem; border: 0; padding: 0;
+    font-style: normal; color: var(--tenue);
+  }
+  .d-frase figcaption .quien { color: var(--tinta); font-weight: 600; text-decoration: none; }
+  .d-frase figcaption .donde a { font-style: italic; font-variant-caps: normal; letter-spacing: 0; }
+
+  /* --- Terceras a dos columnas --- */
+  .d-terceras { background: none; margin-top: 0; }
+  .d-tercera .d-foto { margin-bottom: 0.6rem; }
+  .d-tercera h3 { font-weight: 700; font-size: 1.32rem; line-height: 1.12; }
+  .d-tercera .entradilla { font-size: 0.97rem; line-height: 1.5; }
+
+  /* --- En breve (sin foto, columnas estrechas) y subrayados --- */
+  .d-breves-col { columns: 3 13rem; column-gap: var(--medianil); column-rule: var(--filete-suave); }
+  .diario .d-breve { break-inside: avoid; margin: 0 0 1rem; padding: 0 0 1rem; position: relative; }
+  /* Filete corto centrado entre breves */
+  .d-breve:not(:last-child)::after {
+    content: ""; position: absolute; inset-block-end: 0; inset-inline-start: 50%; translate: -50% 0;
+    inline-size: 3rem; border-top: var(--filete);
+  }
+  .d-breve h3 { font-weight: 700; font-size: 1.08rem; line-height: 1.18; margin-bottom: 0.25rem; }
+  .d-breve .firma { font-size: 0.85rem; }
+  .d-breve .entradilla { font-size: 0.93rem; line-height: 1.45; }
+
+  .d-subrayados .recuadro { margin: 0; }
+  .diario .firma-subrayado .donde { font-variant-caps: normal; letter-spacing: 0; font-style: italic; font-size: 0.88rem; }
+  .diario .firma-subrayado .quien { font-weight: 600; }
+  .d-subrayados blockquote.subrayado { border-inline-start: 2px solid var(--regla); padding-inline-start: 0.8rem; font-size: 0.98rem; }
+
+  /* Tableta: la principal a todo lo ancho; Opinión debajo en dos columnas */
+  @media (width >= 40rem) {
+    .d-medianas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .d-terceras { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    :is(.d-medianas, .d-terceras) > * + * { border-inline-start: var(--filete); }
+    .diario .principal .entradilla { columns: 2; column-gap: var(--medianil); column-rule: var(--filete-suave); }
+    .d-opinion { margin-top: 1.75rem; }
+    .d-opinion ol { columns: 2; column-gap: var(--medianil); column-rule: var(--filete-suave); }
+    .d-opinion li { break-inside: avoid; }
+    .d-opinion li:first-child { padding-top: 0.9rem; }
+    .d-subrayados { margin-top: 1rem; }
+    .d-subrayados ul { columns: 2; column-gap: var(--medianil); column-rule: var(--filete-suave); }
+    .d-subrayados li { break-inside: avoid; }
+  }
+
+  /* Escritorio: rejilla completa de 6 columnas */
+  @media (width >= 64rem) {
+    .d-primera, .d-medianas, .d-terceras, .d-pie { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    .d-hoy { grid-column: span 4; }
+    .d-opinion { grid-column: span 2; margin-top: 0; border-inline-start: var(--filete); }
+    .d-opinion ol { columns: 1; }
+    .d-opinion li:first-child { padding-top: 0.2rem; }
+    .d-mediana { grid-column: span 3; }
+    .d-mediana-cuerpo:has(.d-foto) { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
+    .d-tercera { grid-column: span 2; }
+    .d-breves { grid-column: span 4; }
+    .d-pie:not(:has(.d-subrayados)) .d-breves { grid-column: 1 / -1; }
+    .d-pie:not(:has(.d-subrayados)) .d-breves-col { columns: 4 13rem; }
+    .d-subrayados { grid-column: span 2; margin-top: 0; border-inline-start: var(--filete); }
+    .d-subrayados ul { columns: 1; }
+    .d-pie:not(:has(.d-breves)) .d-subrayados { grid-column: 1 / -1; border: 0; }
+    .d-pie:not(:has(.d-breves)) .d-subrayados ul { columns: 3; }
+  }
+
+  /* Móvil: una columna; las terceras, compactas con miniatura */
+  @media (width < 40rem) {
+    .folio { justify-content: center; text-align: center; font-size: 0.85rem; }
+    .diario .principal .titular { font-size: clamp(1.95rem, 1.2rem + 4vw, 2.6rem); }
+    .diario .principal .d-foto img { aspect-ratio: 4 / 3; }
+    .d-mediana + .d-mediana, .d-tercera + .d-tercera {
+      background: linear-gradient(var(--regla), var(--regla)) top center / calc(100% - var(--medianil)) 1px no-repeat;
+      margin-top: 1.1rem; padding-top: 1.1rem;
+    }
+    .d-tercera { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); column-gap: 0.9rem; align-items: start; }
+    .d-tercera > .d-foto { grid-row: 1 / span 4; margin: 0; }
+    .d-tercera > .d-foto img { aspect-ratio: 1; }
+    .d-tercera > :not(.d-foto) { grid-column: 2; }
+    .d-tercera h3 { font-size: 1.12rem; }
+    .d-tercera .entradilla { display: none; }
+    .d-opinion { margin-top: 1.75rem; }
+    .d-subrayados { margin-top: 1.5rem; }
+    .diario .entradilla { text-align: start; }
+  }
+
+  /* ================= Artículo ================= */
+  .lectura { max-inline-size: 44rem; }
+  .lectura > .antetitulo {
+    display: flex; align-items: center; gap: 0.9rem; justify-content: center; text-align: center;
+    font-family: var(--f-texto); font-weight: 600; text-transform: none; letter-spacing: 0.09em; font-size: 1.05rem; margin: 0.5rem 0 0.8rem;
+  }
+  .lectura > .antetitulo::before, .lectura > .antetitulo::after { content: ""; flex: 0 1 4rem; border-top: var(--filete-suave); }
+  .lectura h1 {
+    text-align: center; font-weight: 800; font-size: clamp(2rem, 1.3rem + 2.4vw, 3.3rem);
+    line-height: 1.04; letter-spacing: -0.012em; margin-inline: auto; max-inline-size: 34ch;
+  }
+  .lectura > .firma {
+    text-align: center; border-block: var(--filete); padding: 0.4rem 0; margin: 1rem 0 0.4rem;
+    box-shadow: 0 3px 0 var(--papel), 0 4px 0 var(--regla);
+  }
+  .lectura > .pista { text-align: center; margin: 0.9rem 0 1.4rem; }
+  .cuerpo { font-size: 1.12rem; line-height: 1.6; text-align: justify; hyphens: auto; }
+  /* Párrafos de periódico: sin aire entre ellos, con sangría (salvo el primero y el que va tras un título o foto) */
+  .cuerpo > p { margin: 0; }
+  .cuerpo > p + p:not(:has(img)) { text-indent: 1.4em; }
+  .cuerpo > :not(p) + p { margin-top: 0.9em; }
+  .cuerpo > p:has(+ :not(p)) { margin-bottom: 0.9em; }
+  .cuerpo > p.con-capitular::first-letter {
+    font-size: 3.55em; line-height: 0.8; margin: 0.07em 0.09em 0 0; color: var(--tinta);
+  }
+  @supports (initial-letter: 3) {
+    .cuerpo > p.con-capitular::first-letter { float: none; font-size: inherit; line-height: inherit; initial-letter: 3; margin: 0 0.12em 0 0; }
+  }
+  .cuerpo blockquote { border-inline-start: 0; border-block: var(--filete-suave); padding: 0.6rem 0; margin: 1rem 0; text-align: start; }
+  /* Artículo corto (pocas piezas) en escritorio: dos columnas justificadas, como en la página impresa.
+     Los largos van a una columna para no obligar a subir y bajar. */
+  @media (width >= 64rem) {
+    .lectura:not(:has(.cuerpo > :nth-child(13))) { max-inline-size: 62rem; }
+    .lectura:not(:has(.cuerpo > :nth-child(13))) > :is(.antetitulo, h1, .firma, .pista, .seguir-original) { max-inline-size: 46rem; margin-inline: auto; }
+    .lectura .cuerpo:not(:has(> :nth-child(13))) { columns: 2; column-gap: 2.5rem; column-rule: var(--filete-suave); }
+    .lectura .cuerpo:not(:has(> :nth-child(13))) > :is(figure, h2, h3, h4, pre, table, .pie-de-foto) { column-span: all; }
+    .lectura .cuerpo:not(:has(> :nth-child(13))) > figure:first-child { margin-top: 0; }
+  }
+  .fin { color: var(--tinta); }
+
+  /* Cartas al director */
+  .cartas-cab h2 { font-variant-caps: normal; letter-spacing: 0.06em; }
+  .carta-d:not(.carta-tuya) h3 { font-family: var(--f-texto); font-size: 1rem; font-variant-caps: all-small-caps; text-transform: none; letter-spacing: 0.07em; }
+
+  /* ================= Otras páginas ================= */
+  .fichas { border-top: 0; }
+  .fichas > li { border-bottom: var(--filete-suave); }
+  .fichas h3 { font-weight: 700; }
+  .perfil-nombre { font-weight: 800; letter-spacing: -0.01em; }
+  .pie { border-top: 0; box-shadow: 0 -1px 0 var(--regla), 0 -4px 0 var(--papel), 0 -6px 0 var(--regla); }
+
+  /* ================= Miniatura de Ajustes ================= */
+  .tm-pagina .nombre { font-size: 6rem; text-align: center; }
+  .tm-pagina .lema { text-align: center; }
+  .tm-pagina .franja { display: flex; margin-bottom: 1.2rem; }
+  .tm-pagina .principal { grid-template-columns: 2fr 1fr; gap: 0; }
+  .tm-pagina .principal > * { padding-inline: 0.9rem; }
+  .tm-pagina .principal > :first-child { padding-inline-start: 0; }
+  .tm-pagina .principal > .tm-foto { border-inline-start: var(--filete); background-clip: content-box; }
+  .tm-pagina .principal h2 { font-weight: 800; font-size: 3.3rem; line-height: 1.02; }
+  .tm-pagina .entradilla { font-size: 1.3rem; text-align: justify; hyphens: auto; }
+  .tm-pagina .tm-foto {
+    aspect-ratio: 3 / 4;
+    background-color: color-mix(in srgb, var(--tinta) 45%, var(--papel));
+    background-image: radial-gradient(circle at 40% 35%, color-mix(in srgb, var(--papel) 50%, transparent), transparent 60%);
+  }
+}
+
+/* Retratos: grabado al buril (líneas finas en diagonal sobre la foto en blanco y negro), doble filete */
+@scope ([data-tema="clasico"]) to ([data-tema]:not([data-tema="clasico"])) {
+  .retrato { background: color-mix(in srgb, var(--tinta) 8%, var(--papel)); }
+  .retrato img { filter: contrast(1.35) brightness(1.08) saturate(1.06); }
+  .retrato:has(img)::after {
+    background-image: repeating-linear-gradient(-38deg, color-mix(in srgb, var(--papel) 42%, transparent) 0 0.7px, transparent 0.7px 2.3px);
+    background-size: auto;
+  }
+  .retrato-iniciales { font-style: italic; }
+}

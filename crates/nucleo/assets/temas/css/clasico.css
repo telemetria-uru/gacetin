@@ -1,0 +1,35 @@
+/* El Diario: gran periódico de referencia. El EPUB base ya es el periódico clásico; aquí se refuerza
+   con filetes dobles (grueso + fino), versalitas, titulares centrados y jerarquía de primera plana.
+   Solo bloques, bordes y tipografía: nada de grid/flex ni color (e-ink). */
+.cabecera { border-bottom: none; padding-bottom: 0; margin-bottom: 0.6em; }
+.cabecera .nombre { font-size: 3.4em; }
+.cabecera .lema { font-size: 0.85em; margin: 0.15em 0 0.35em; }
+/* Franja entre filetes dobles: grueso por fuera, fino por dentro */
+.franja { border-top: 3px double black; border-bottom: 3px double black; padding: 0.3em 0;
+          font-variant: small-caps; text-transform: none; letter-spacing: 0.1em; font-size: 0.8em; }
+/* Cabeceras de sección: filete grueso arriba, fino abajo */
+h2.seccion { border-top: 2px solid black; border-bottom: 1px solid black; padding: 0.2em 0 0.15em;
+             font-family: sans-serif; font-weight: bold; letter-spacing: 0.16em; font-size: 0.72em; margin: 1.6em 0 0.8em; }
+/* Primera plana: la principal, a cuerpo grande y separada por filete doble */
+.sumario { border-bottom: 1px solid black; }
+.sumario.principal { border-bottom: 3px double black; padding-bottom: 0.9em; margin-bottom: 1.1em; }
+.sumario.principal .titular { font-size: 1.85em; line-height: 1.08; margin-bottom: 0.3em; }
+.sumario.principal .entradilla { font-size: 1.05em; text-align: justify; }
+.titular { font-family: serif; }
+.firma, .antetitulo { font-variant: small-caps; text-transform: none; letter-spacing: 0.08em; }
+.amigo { border-left: 1px solid black; padding-left: 0.5em; }
+/* Artículo: cintillo con filete doble, antetítulo y titular centrados, firma entre filetes */
+.cintillo { border-bottom: 3px double black; padding-bottom: 0.15em; }
+article .antetitulo { text-align: center; border-bottom: none; padding-bottom: 0; margin: 0.6em 0 0.2em; text-indent: 0; }
+article h1 { text-align: center; font-size: 1.8em; line-height: 1.1; margin: 0.2em 0 0.4em; }
+article > .firma { text-align: center; border-top: 1px solid black; border-bottom: 3px double black;
+                   padding: 0.25em 0; margin: 0 0 0.9em; text-indent: 0; }
+/* Párrafos de periódico: justificados, sin aire entre ellos y con sangría */
+article p { margin: 0; text-indent: 1.2em; hyphens: auto; -webkit-hyphens: auto; }
+article p.antetitulo, article p.firma, article p.fin, article p.fuente { text-indent: 0; }
+article h2, article h3 { margin: 1em 0 0.3em; text-align: left; }
+article blockquote { border-top: 1px solid black; border-bottom: 1px solid black; padding: 0.4em 0; margin: 0.8em 0; }
+.lectores h2.seccion { text-align: center; }
+blockquote.subrayado { border-left: 2px solid black; }
+.fin { font-size: 1.3em; }
+.fuente { border-top: 3px double black; font-variant: small-caps; }

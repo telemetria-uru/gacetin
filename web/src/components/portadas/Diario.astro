@@ -1,0 +1,230 @@
+---
+/**
+ * Portada de «El Diario» (tema clasico): primera plana de un gran diario de referencia en formato sábana.
+ * Rejilla de 6 columnas con filetes verticales y jerarquía decreciente:
+ *   1. Línea de folio (año y número de la edición, derivados de la fecha de fundación; nº de noticias y fuentes).
+ *   2. Noticia principal a 4 columnas + columna de «Opinión» (lo que recomiendan los amigos, con retratos grabados).
+ *   3. Dos piezas medianas a 3 columnas.
+ *   4. «La frase del día»: el primer subrayado de los amigos, en recuadro a toda la anchura.
+ *   5. Tres piezas a 2 columnas con foto pequeña.
+ *   6. «En breve»: el resto, sin foto, en columnas estrechas; a su lado, los demás subrayados.
+ * Los artículos llegan por fecha (más reciente primero) y se reparten en ese orden: nada se reordena ni se inventa.
+ */
+import Retrato from "../Retrato.astro";
+import { fechaCorta } from "../../lib/api";
+
+interface Props {
+  /** Respuesta de /api/portada: articles[], recs[], hls[], n_feeds */
+  d: any;
+  t: any;
+  locale: string;
+}
+const { d, t, locale } = Astro.props;
+const articulos: any[] = d.articles ?? [];
+const [principal, ...resto] = articulos;
+const medianas = resto.slice(0, 2);
+const terceras = resto.slice(2, 5);
+const breves = resto.slice(5);
+const [frase, ...subrayados] = d.hls ?? [];
+
+// Textos propios de esta portada (no están en i18n.ts)
+const idioma = (locale ?? "es").slice(0, 2);
+const TX: Record<string, { frase: string; breve: string; foto: string; folio: (a: string, n: number) => string; edicion: (n: number, f: number) => string }> = {
+  es: {
+    frase: "La frase del día", breve: "En breve", foto: "Foto",
+    folio: (a, n) => `Año ${a} · Número ${n}`,
+    edicion: (n, f) => `${n} ${n === 1 ? "noticia" : "noticias"} de ${f} ${f === 1 ? "fuente" : "fuentes"}`,
+  },
+  en: {
+    frase: "Quote of the day", breve: "In brief", foto: "Photo",
+    folio: (a, n) => `Vol. ${a} · No. ${n}`,
+    edicion: (n, f) => `${n} ${n === 1 ? "story" : "stories"} from ${f} ${f === 1 ? "source" : "sources"}`,
+  },
+  pt: {
+    frase: "A frase do dia", breve: "Breves", foto: "Foto",
+    folio: (a, n) => `Ano ${a} · Número ${n}`,
+    edicion: (n, f) => `${n} ${n === 1 ? "notícia" : "notícias"} de ${f} ${f === 1 ? "fonte" : "fontes"}`,
+  },
+  fr: {
+    frase: "La phrase du jour", breve: "En bref", foto: "Photo",
+    folio: (a, n) => `Année ${a} · Numéro ${n}`,
+    edicion: (n, f) => `${n} ${n === 1 ? "article" : "articles"} de ${f} ${f === 1 ? "source" : "sources"}`,
+  },
+  it: {
+    frase: "La frase del giorno", breve: "In breve", foto: "Foto",
+    folio: (a, n) => `Anno ${a} · Numero ${n}`,
+    edicion: (n, f) => `${n} ${n === 1 ? "notizia" : "notizie"} da ${f} ${f === 1 ? "fonte" : "fonti"}`,
+  },
+  ja: {
+    frase: "今日の一文", breve: "短信", foto: "写真",
+    folio: (a, n) => `第${a}年 第${n}号`,
+    edicion: (n, f) => `記事${n}本・${f}の情報源`,
+  },
+  zh: {
+    frase: "今日一句", breve: "简讯", foto: "图片",
+    folio: (a, n) => `第${a}年 第${n}期`,
+    edicion: (n, f) => `${n}篇文章 · 来自${f}个来源`,
+  },
+};
+const tx = TX[idioma] ?? TX.es;
+
+// Año y número de la edición: el diario se fundó en 2026 («Fundado en 2026»); el número es el día desde el 1 de enero de 2026
+const FUNDACION = Date.UTC(2026, 0, 1);
+const hoy = new Date();
+const numero = Math.max(1, Math.floor((Date.UTC(hoy.getFullYear(), hoy.getMonth(), hoy.getDate()) - FUNDACION) / 86400000) + 1);
+const romano = (n: number) => {
+  const tabla: [number, string][] = [[1000, "M"], [900, "CM"], [500, "D"], [400, "CD"], [100, "C"], [90, "XC"], [50, "L"], [40, "XL"], [10, "X"], [9, "IX"], [5, "V"], [4, "IV"], [1, "I"]];
+  let s = "";
+  for (const [v, r] of tabla) while (n >= v) { s += r; n -= v; }
+  return s;
+};
+const anio = ["ja", "zh"].includes(idioma) ? String(hoy.getFullYear() - 2025) : romano(hoy.getFullYear() - 2025);
+
+// Imágenes: la primera con prioridad; las ~8 siguientes VISIBLES se esperan antes de mostrar la página
+let vistas = 0;
+const espera = () => (vistas++ < 8 ? "" : undefined);
+const firma = (a: any) => [a.author ? `${t.por} ${a.author}` : null, fechaCorta(a.published, locale)].filter(Boolean).join(" · ");
+---
+<div class="portada diario">
+  {principal && (
+    <p class="folio">
+      <span>{tx.folio(anio, numero)}</span>
+      <span>{tx.edicion(articulos.length, d.n_feeds)}</span>
+    </p>
+  )}
+
+  <div class="d-primera">
+    <section class="d-hoy" aria-labelledby="sec-hoy">
+      <h2 class="seccion oculto-visual" id="sec-hoy">{t.portada}</h2>
+      {!principal ? (
+        <div class="principal d-vacia">
+          <h3>{d.n_feeds ? t.sinArticulos : t.sinRedaccion}</h3>
+          <p class="entradilla">
+            {d.n_feeds ? t.sinArticulosMes : <>{t.anadeBlogs1} <a href="/fuentes">{t.nav.fuentes}</a>{t.anadeBlogs2}</>}
+          </p>
+        </div>
+      ) : (
+        <article class="principal">
+          <p class="antetitulo">{principal.feed_title}</p>
+          <h3 class="titular"><a href={`/articulo/${principal.id}`}>{principal.title}</a></h3>
+          {principal.image && (
+            <figure class="d-foto">
+              <img src={principal.image} alt="" fetchpriority="high" loading="eager" data-espera={espera()} />
+              <figcaption>{tx.foto}: {principal.feed_title}</figcaption>
+            </figure>
+          )}
+          <p class="firma">{firma(principal)}</p>
+          {principal.entradilla && <p class="entradilla">{principal.entradilla}</p>}
+        </article>
+      )}
+    </section>
+
+    <aside class="d-opinion" aria-labelledby="sec-recs">
+      <section class="recuadro">
+        <h2 class="seccion" id="sec-recs">{t.recomiendanAmigos}</h2>
+        {d.recs.length ? (
+          <ol class="cascada">
+            {d.recs.map((r: any) => (
+              <li>
+                <p class="quien"><Retrato username={r.username} nombre={r.name} tam="medio" /><a href={`/u/${r.username}`}>{r.name}</a></p>
+                {r.comment && <p class="cita">{r.comment}</p>}
+                <h3><a href={`/articulo/${r.id}`}>{r.title}</a></h3>
+                <p class="firma">{r.feed_title}</p>
+              </li>
+            ))}
+          </ol>
+        ) : (
+          <p class="tenue">{t.cuandoSigas1} <a href="/lectores">{t.cuandoSigas2}</a>{t.cuandoSigas3}</p>
+        )}
+      </section>
+    </aside>
+  </div>
+
+  {medianas.length > 0 && (
+    <div class="d-medianas cascada">
+      {medianas.map((a: any) => (
+        <article class="nota d-mediana">
+          <p class="antetitulo">{a.feed_title}</p>
+          <h3><a href={`/articulo/${a.id}`}>{a.title}</a></h3>
+          <div class="d-mediana-cuerpo">
+            {a.image && (
+              <figure class="d-foto">
+                <img src={a.image} alt="" loading="eager" data-espera={espera()} />
+              </figure>
+            )}
+            <div>
+              <p class="firma">{firma(a)}</p>
+              {a.entradilla && <p class="entradilla">{a.entradilla}</p>}
+            </div>
+          </div>
+        </article>
+      ))}
+    </div>
+  )}
+
+  {frase && (
+    <section class="d-frase" aria-labelledby="sec-frase">
+      <h2 class="seccion" id="sec-frase">{tx.frase}</h2>
+      <figure>
+        <blockquote class="subrayado"><p>{frase.text}</p></blockquote>
+        <figcaption class="firma">
+          <Retrato username={frase.username} nombre={frase.name} />
+          <a class="quien" href={`/u/${frase.username}`}>{frase.name}</a>
+          <span class="donde">{t.en} <a href={`/articulo/${frase.id}`}>{frase.title}</a></span>
+        </figcaption>
+      </figure>
+    </section>
+  )}
+
+  {terceras.length > 0 && (
+    <div class="d-terceras cascada">
+      {terceras.map((a: any) => (
+        <article class="nota d-tercera">
+          {a.image && (
+            <figure class="d-foto">
+              <img src={a.image} alt="" loading="eager" data-espera={espera()} />
+            </figure>
+          )}
+          <p class="antetitulo">{a.feed_title}</p>
+          <h3><a href={`/articulo/${a.id}`}>{a.title}</a></h3>
+          <p class="firma">{firma(a)}</p>
+          {a.entradilla && <p class="entradilla">{a.entradilla}</p>}
+        </article>
+      ))}
+    </div>
+  )}
+
+  {(breves.length > 0 || subrayados.length > 0) && (
+    <div class="d-pie">
+      {breves.length > 0 && (
+        <section class="d-breves" aria-labelledby="sec-breves">
+          <h2 class="seccion" id="sec-breves">{tx.breve}</h2>
+          <div class="d-breves-col cascada">
+            {breves.map((a: any) => (
+              <article class="nota d-breve">
+                <h3><a href={`/articulo/${a.id}`}>{a.title}</a></h3>
+                <p class="firma">{a.feed_title} · {fechaCorta(a.published, locale)}</p>
+                {a.entradilla && <p class="entradilla">{a.entradilla}</p>}
+              </article>
+            ))}
+          </div>
+        </section>
+      )}
+      {subrayados.length > 0 && (
+        <aside class="d-subrayados" aria-labelledby="sec-hls">
+          <section class="recuadro">
+            <h2 class="seccion" id="sec-hls">{t.subrayadoAmigos}</h2>
+            <ul class="cascada">
+              {subrayados.map((h: any) => (
+                <li>
+                  <blockquote class="subrayado"><mark>{h.text}</mark></blockquote>
+                  <p class="firma firma-subrayado"><Retrato username={h.username} nombre={h.name} /><a class="quien" href={`/u/${h.username}`}>{h.name}</a><span class="donde">{t.en} <a href={`/articulo/${h.id}`}>{h.title}</a></span></p>
+                </li>
+              ))}
+            </ul>
+          </section>
+        </aside>
+      )}
+    </div>
+  )}
+</div>

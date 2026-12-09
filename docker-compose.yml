@@ -1,0 +1,125 @@
+# Gacetín distribuido en una sola máquina (desarrollo e integración).
+# Para repartirlo en los cinco nodos del laboratorio, ver despliegue/laboratorio/.
+#
+#   (cd web && npm ci && npm run build)    # la web se compila fuera de Docker
+#   docker compose up -d --build
+#   docker compose --profile laboratorio up -d feeds    # feeds sintéticos para la carga
+#   docker compose run --rm carga sembrar --base http://pasarela:8080 --feeds-url http://feeds:8099
+#   docker compose run --rm carga correr --base http://pasarela:8080 --usuarios 50 --duracion 600
+#
+# Escalar un servicio: docker compose up -d --scale fuentes=2 (las réplicas se reparten los feeds).
+name: gacetin-distribuido
+
+x-servicio: &servicio
+  image: gacetin-distribuido:latest
+  restart: unless-stopped
+  environment: &entorno
+    DATABASE_URL: postgres://gacetin:${POSTGRES_PASSWORD:-gacetin}@postgres:5432/gacetin
+    ADMIN_TOKEN: ${ADMIN_TOKEN:-}
+    GRPC_REINTENTOS: ${GRPC_REINTENTOS:-2}
+    FALLO_HTTP_500: ${FALLO_HTTP_500:-0}
+    FALLO_GRPC: ${FALLO_GRPC:-0}
+    FALLO_GRPC_CODIGO: ${FALLO_GRPC_CODIGO:-UNAVAILABLE}
+    FALLO_LATENCIA_MS: ${FALLO_LATENCIA_MS:-0}
+    GACETIN_PUBLIC_URL: ${GACETIN_PUBLIC_URL:-}
+    # Únicas direcciones internas que se pueden descargar: los feeds sintéticos de la carga.
+    GACETIN_HOSTS_INTERNOS: ${GACETIN_HOSTS_INTERNOS:-feeds:8099}
+  depends_on:
+    postgres:
+      condition: service_healthy
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: gacetin
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-gacetin}
+      POSTGRES_DB: gacetin
+    volumes:
+      - ./data/postgres:/var/lib/postgresql/data
+    ports:
+      - "55432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U gacetin"]
+      interval: 5s
+      retries: 20
+
+  lectores:
+    <<: *servicio
+    build: .
+    command: lectores
+    environment:
+      <<: *entorno
+      LIMITE_REGISTRO_IP: ${LIMITE_REGISTRO_IP:-10}
+      LIMITE_ENTRAR_IP: ${LIMITE_ENTRAR_IP:-30}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      SMTP_FROM: ${SMTP_FROM:-}
+
+  fuentes:
+    <<: *servicio
+    command: fuentes
+
+  imagenes:
+    <<: *servicio
+    command: imagenes
+    volumes:
+      - cache-img:/cache
+
+  ediciones:
+    <<: *servicio
+    command: ediciones
+    environment:
+      <<: *entorno
+      IMAGENES_URLS: http://imagenes:50054
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      SMTP_FROM: ${SMTP_FROM:-}
+
+  pasarela:
+    <<: *servicio
+    command: pasarela
+    ports:
+      - "8060:8080"
+    environment:
+      <<: *entorno
+      LECTORES_URLS: http://lectores:50051
+      FUENTES_URLS: http://fuentes:50052
+      EDICIONES_URLS: http://ediciones:50053
+      IMAGENES_URLS: http://imagenes:50054
+    depends_on:
+      - lectores
+      - fuentes
+      - ediciones
+      - imagenes
+
+  web:
+    build: ./web
+    restart: unless-stopped
+    ports:
+      - "8061:4321"
+    environment:
+      API_URL: http://pasarela:8080
+    depends_on:
+      - pasarela
+
+  # ---- laboratorio ----
+  feeds:
+    image: gacetin-distribuido:latest
+    profiles: ["laboratorio"]
+    command: carga feeds --escuchar 0.0.0.0:8099 --feeds 40
+
+  carga:
+    image: gacetin-distribuido:latest
+    profiles: ["laboratorio"]
+    entrypoint: ["carga"]
+    volumes:
+      - ./informes:/informes
+
+volumes:
+  cache-img:

@@ -1,0 +1,331 @@
+---
+import "../styles/fuentes.css";
+import "../styles/global.css";
+import "../styles/retrato.css";
+import "../styles/temas.css";
+import "../styles/temas/clasico.css";
+import "../styles/temas/noir.css";
+import "../styles/temas/punk.css";
+import "../styles/temas/contemporaneo.css";
+import { ClientRouter, fade } from "astro:transitions";
+import { fechaLarga, type Contexto } from "../lib/api";
+interface Props {
+  title?: string;
+  ctx: Contexto;
+  /** Forma del esqueleto que se ve mientras la página termina de cargar */
+  esqueleto?: "portada" | "articulo" | "lista";
+  /** Descripción para buscadores y para compartir el enlace */
+  descripcion?: string;
+  /** false en páginas privadas: los buscadores no las indexan */
+  indexar?: boolean;
+  /** Portada pública al estilo app de consumo (sin cabecera del periódico) */
+  marketing?: boolean;
+  /** Páginas sueltas (acceso) que no llevan pie */
+  sinPie?: boolean;
+}
+const { title = "Gacetín", ctx, esqueleto = "lista", descripcion, indexar = false, marketing = false, sinPie = false } = Astro.props;
+const { user, t, idioma, tema, locale } = ctx;
+const ruta = Astro.url.pathname;
+const nav = [
+  ["/", t.nav.portada],
+  ["/fuentes", t.nav.fuentes],
+  ["/lectores", t.nav.lectores],
+  [`/u/${user?.username}`, t.nav.perfil],
+  ["/ajustes", t.nav.ajustes],
+];
+
+// Fuentes de cada tema: se precargan y la página espera a tenerlas (nunca texto con fuentes por defecto)
+const FUENTES: Record<string, { archivos: string[]; familias: string[] }> = {
+  clasico: {
+    archivos: ["SourceSerif4-normal", "PlayfairDisplay-normal", "PlayfairDisplay-italic", "UnifrakturMaguntia-normal", "LibreFranklin-normal"],
+    familias: ['400 1em "Source Serif 4"', '700 1em "Playfair Display"', 'italic 400 1em "Playfair Display"', '1em "UnifrakturMaguntia"', '700 1em "Libre Franklin"'],
+  },
+  noir: {
+    archivos: ["Anton-normal-400", "PTSerif-normal-400", "PTSerif-normal-700", "Oswald-normal-500"],
+    familias: ['1em "Anton"', '400 1em "PT Serif"', '700 1em "PT Serif"', '500 1em "Oswald"'],
+  },
+  punk: {
+    archivos: ["RubikMonoOne-normal-400", "SpecialElite-normal-400", "PermanentMarker-normal-400"],
+    familias: ['1em "Rubik Mono One"', '1em "Special Elite"', '1em "Permanent Marker"'],
+  },
+  contemporaneo: { archivos: ["LibreFranklin-normal"], familias: ['700 1em "Franklin Digital"'] },
+};
+const fuentes = FUENTES[tema] ?? FUENTES.clasico;
+// Color de la barra del navegador (claro, oscuro): el papel de cada medio
+const BARRA: Record<string, [string, string]> = {
+  clasico: ["#f5efe3", "#1b1a17"], noir: ["#e7e4dc", "#121212"],
+  punk: ["#efefea", "#161616"], contemporaneo: ["#ffffff", "#0b1020"],
+};
+const colorBarra = BARRA[tema] ?? BARRA.clasico;
+// La cabecera se conserva al navegar, salvo si cambian el idioma, el tema o la sesión
+// Fecha corta para el móvil: «mar, 24 nov»
+const fechaCortaCabecera = new Intl.DateTimeFormat(locale, { weekday: "short", day: "numeric", month: "short" }).format(new Date());
+const claveCabecera = `cabecera-${idioma}-${tema}-${user?.username ?? "anon"}`;
+---
+<!doctype html>
+<html lang={idioma} data-tema={tema} data-marketing={marketing ? "" : undefined}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
+    <link rel="alternate icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <title>{title}</title>
+    <meta name="description" content={descripcion ?? t.metaDescripcion} />
+    <meta name="robots" content={indexar ? "index, follow" : "noindex, nofollow"} />
+    <meta name="theme-color" content={colorBarra[0]} media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content={colorBarra[1]} media="(prefers-color-scheme: dark)" />
+    <link rel="canonical" href={new URL(Astro.originPathname, Astro.url.origin).href} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Gacetín" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={descripcion ?? t.metaDescripcion} />
+    <meta property="og:url" content={new URL(Astro.originPathname, Astro.url.origin).href} />
+    <meta property="og:image" content={new URL("/capturas/portada.jpg", Astro.url.origin).href} />
+    <meta name="twitter:card" content="summary_large_image" />
+    {fuentes.archivos.map((f) => <link rel="preload" href={`/fonts/${f}.woff2`} as="font" type="font/woff2" crossorigin />)}
+    <script is:inline>
+      // Modo y tamaño de texto guardados en este dispositivo: se aplican antes de pintar para evitar parpadeos
+      try {
+        const h = document.documentElement;
+        const modo = localStorage.getItem("mb-modo");
+        const texto = localStorage.getItem("mb-texto");
+        if (modo === "claro" || modo === "oscuro") h.dataset.modo = modo;
+        if (texto === "grande" || texto === "muygrande") h.dataset.texto = texto;
+      } catch {}
+    </script>
+    {!marketing && <script is:inline define:vars={{ familias: fuentes.familias }}>
+      // Primera carga: la página queda en color papel hasta tener las fuentes y aparece con un fundido
+      // (nunca se ve texto con fuentes por defecto). Máximo 2,5 s; además hay una red de seguridad a los 4 s.
+      // Al navegar con el enrutador (p. ej. cambiar de tema) este script se vuelve a ejecutar: entonces NO se
+      // oculta nada, solo se piden las fuentes nuevas (ocultar sin poder volver a mostrar dejaba la página en blanco).
+      (() => {
+        const html = document.documentElement;
+        const pedir = () => Promise.all(familias.map((f) => document.fonts.load(f))).then(() => document.fonts.ready).catch(() => {});
+        if (window.__mbPrimeraCargaHecha) {
+          pedir();
+          return;
+        }
+        window.__mbPrimeraCargaHecha = true;
+        html.classList.add("cargando");
+        let hecho = false;
+        const terminar = () => {
+          if (hecho) return;
+          hecho = true;
+          html.classList.remove("cargando");
+          html.classList.add("recien-cargado");
+          setTimeout(() => html.classList.remove("recien-cargado"), 500);
+        };
+        setTimeout(terminar, 4000);
+        const esperar = () => Promise.race([pedir(), new Promise((r) => setTimeout(r, 2500))]).then(terminar);
+        // Las fuentes se piden cuando las hojas de estilo ya están leídas
+        if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", esperar);
+        else esperar();
+      })();
+    </script>}
+    <noscript><style>main[data-espera-imagenes] { visibility: visible !important; position: static !important; } .esqueleto { display: none !important; }</style></noscript>
+    <script is:inline>
+      // Red de seguridad: si por cualquier motivo la página no se llegara a revelar, se muestra a los 10 s
+      setInterval(() => {
+        document.querySelectorAll("main[data-espera-imagenes]:not([data-revelado])").forEach((m) => {
+          if (!m.dataset.desde) m.dataset.desde = String(Date.now());
+          else if (Date.now() - Number(m.dataset.desde) > 10000) m.dataset.revelado = "1";
+        });
+      }, 2000);
+    </script>
+    {!marketing && <ClientRouter />}
+    {marketing && <link rel="expect" href="#principal" blocking="render" />}
+  </head>
+  <body>
+    <div class:list={["hoja", { "hoja--marketing": marketing }]}>
+      {!marketing && (
+      <header class="cabecera" transition:persist={claveCabecera} transition:name="cabecera" transition:animate="none">
+        <div class="orejas">
+          {
+            user && (
+              <button class="menu-boton" type="button" popovertarget="menu-nav" popovertargetaction="toggle" aria-controls="menu-nav">
+                <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
+                  <path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none" />
+                </svg>
+                <span class="oculto-visual">{t.menuNavegacion}</span>
+              </button>
+            )
+          }
+          <span class="fundado">{t.fundado}</span>
+          {
+            user ? (
+              <span class="usuario">
+                <span class="usuario-nombre">{user.display_name}</span><span class="usuario-sep"> ·</span>{" "}
+                <form method="post" action="/api/auth/salir" data-astro-reload>
+                  <button class="enlace" type="submit">{t.salir}</button>
+                </form>
+              </span>
+            ) : (
+              <span>{t.edicionDigital}</span>
+            )
+          }
+        </div>
+        <p class="nombre"><a href="/" aria-label="Gacetín">{[..."Gacetín"].map((l, i) => <span class="letra" style={`--i:${i}`} aria-hidden="true">{l}</span>)}</a></p>
+        <p class="lema">{t.lema}</p>
+        <div class="franja">
+          <span class="fecha-larga">{fechaLarga(locale)}</span>
+          <span class="fecha-corta">{fechaCortaCabecera}</span>
+          {
+            user && (
+              <nav aria-label={t.ajustes}>
+                <ul id="menu-nav" popover="auto">
+                  {nav.map(([href, texto]) => (
+                    <li>
+                      <a href={href} aria-current={ruta === href ? "page" : undefined}>
+                        {texto}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            )
+          }
+        </div>
+      </header>
+      )}
+
+      {!marketing && <Fragment>
+      <!-- Esqueletos: forma de cada tipo de página mientras termina de cargar (se elige por data-esqueleto de <main>) -->
+      <div class="esqueleto esq-v-portada" aria-hidden="true">
+        <div class="esq-portada">
+          <div class="esq-cuerpo">
+            <div class="esq-principal">
+              <span class="esq esq-etiqueta"></span>
+              <span class="esq esq-titular"></span>
+              <span class="esq esq-titular corto"></span>
+              <span class="esq esq-imagen"></span>
+              <span class="esq esq-linea"></span>
+              <span class="esq esq-linea media"></span>
+            </div>
+            <div class="esq-columnas">
+              {
+                [1, 2, 3].map(() => (
+                  <div>
+                    <span class="esq esq-imagen pequena" />
+                    <span class="esq esq-etiqueta" />
+                    <span class="esq esq-subtitular" />
+                    <span class="esq esq-linea" />
+                    <span class="esq esq-linea media" />
+                  </div>
+                ))
+              }
+            </div>
+          </div>
+          <div class="esq-lateral">
+            {
+              [1, 2, 3, 4].map(() => (
+                <div class="esq-bloque">
+                  <span class="esq esq-etiqueta" />
+                  <span class="esq esq-subtitular" />
+                  <span class="esq esq-linea media" />
+                </div>
+              ))
+            }
+          </div>
+        </div>
+      </div>
+      <div class="esqueleto esq-v-articulo" aria-hidden="true">
+        <div class="esq-lectura">
+          <span class="esq esq-etiqueta"></span>
+          <span class="esq esq-titular"></span>
+          <span class="esq esq-titular corto"></span>
+          <span class="esq esq-linea corta"></span>
+          <span class="esq esq-imagen"></span>
+          {[1, 2, 3, 4, 5, 6].map((n) => <span class={`esq esq-linea ${n % 3 === 0 ? "media" : ""}`} />)}
+        </div>
+      </div>
+      <div class="esqueleto esq-v-lista" aria-hidden="true">
+        <div class="esq-lista">
+          <span class="esq esq-seccion"></span>
+          <div class="esq-tarjetas">
+            {
+              [1, 2, 3, 4, 5, 6].map(() => (
+                <div class="esq-tarjeta">
+                  <span class="esq esq-subtitular" />
+                  <span class="esq esq-linea" />
+                  <span class="esq esq-linea media" />
+                  <span class="esq esq-boton" />
+                </div>
+              ))
+            }
+          </div>
+        </div>
+      </div>
+      </Fragment>}
+
+      <main id={marketing ? "principal" : undefined} transition:name={marketing ? undefined : "pagina"} transition:animate={marketing ? undefined : fade({ duration: "0.2s" })} data-espera-imagenes={marketing ? undefined : true} data-esqueleto={marketing ? undefined : esqueleto}>
+        <slot />
+      </main>
+      {sinPie ? null : marketing ? (
+        <footer class="pie">
+          <div class="pie-mkt">
+            <p class="pie-mkt-marca"><img src="/icono.svg" width="32" height="32" alt="" loading="lazy" />Gacetín</p>
+            <div class="pie-mkt-columnas">
+              <nav aria-labelledby="pie-explora">
+                <h2 id="pie-explora">{t.landingNavComo}</h2>
+                <ul>
+                  <li><a href="/#faq">{t.landingNavFaq}</a></li>
+                </ul>
+              </nav>
+              <nav aria-labelledby="pie-legal">
+                <h2 id="pie-legal">Legal</h2>
+                <ul>
+                  <li><a href="/terminos">{t.terminos}</a></li>
+                  <li><a href="/privacidad">{t.privacidad}</a></li>
+                </ul>
+              </nav>
+              <nav aria-labelledby="pie-mas">
+                <h2 id="pie-mas">Gacetín</h2>
+                <ul>
+                  <li><a href="/autores">{t.autoresEnlace}</a></li>
+                  <li><a href="/agradecimientos">{t.agradecimientos}</a></li>
+                </ul>
+              </nav>
+            </div>
+            <p class="pie-mkt-lema">{t.pie}</p>
+          </div>
+        </footer>
+      ) : (
+      <footer class="pie">
+        <p>{t.pie}</p>
+        <nav class="pie-enlaces" aria-label="Legal"><a href="/terminos">{t.terminos}</a> <a href="/privacidad">{t.privacidad}</a> <a href="/agradecimientos">{t.agradecimientos}</a> <a href="/autores">{t.autoresEnlace}</a></nav>
+      </footer>
+      )}
+    </div>
+    <!-- Textos para los scripts del navegador, en el idioma de la página -->
+    <script type="application/json" id="textos-js" set:html={JSON.stringify(t.js).replace(/</g, "\\u003c")} />
+    <script>
+      import "../scripts/app.js";
+      import "../scripts/subrayar.js";
+      // La cabecera no se vuelve a pintar al navegar: se marca aquí la sección activa
+      document.addEventListener("astro:page-load", () => {
+        const menu = document.getElementById("menu-nav");
+        if (menu?.matches(":popover-open")) menu.hidePopover();
+        for (const a of document.querySelectorAll(".franja nav a")) {
+          if (a.getAttribute("href") === location.pathname) a.setAttribute("aria-current", "page");
+          else a.removeAttribute("aria-current");
+        }
+      });
+      // Si la siguiente sección tarda, se muestra el esqueleto en vez de la página vieja quieta
+      let espera: ReturnType<typeof setTimeout> | undefined;
+      document.addEventListener("astro:before-preparation", () => {
+        espera = setTimeout(() => {
+          document.documentElement.classList.add("navegando");
+          document.querySelector("main")?.setAttribute("aria-busy", "true");
+        }, 160);
+      });
+      document.addEventListener("astro:after-preparation", () => {
+        clearTimeout(espera);
+        document.documentElement.classList.remove("navegando");
+        document.querySelector("main")?.removeAttribute("aria-busy");
+      });
+    </script>
+  </body>
+</html>

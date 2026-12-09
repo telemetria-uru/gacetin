@@ -1,0 +1,464 @@
+/* La Revista — revista mensual de lujo y cultura (tema deco).
+   Todo lo de este tema vive aquí: fuentes, variables, detalles de página (@scope … to ([data-tema]) para no
+   contaminar las muestras de otros temas en Ajustes) y retratos. Su portada: components/portadas/Revista.astro
+   Tipografía: Bodoni Moda (didona de alto contraste, eje óptico: fina y afilada en tamaños enormes) para la
+   cabecera y los titulares; Cormorant Garamond para el texto; Josefin Sans en versalitas muy espaciadas para
+   las etiquetas. Paleta: blanco roto, negro y un acento terracota apagado; de noche, negro de galería y marfil. */
+
+/* Fuentes propias (Google Fonts, OFL; subconjunto latin, fuentes variables) */
+@font-face { font-family: "Bodoni Moda"; font-style: normal; font-weight: 400 900; font-display: block; src: url("/fonts/BodoniModa-normal.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Bodoni Moda"; font-style: italic; font-weight: 400 900; font-display: block; src: url("/fonts/BodoniModa-italic.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Cormorant Garamond"; font-style: normal; font-weight: 300 700; font-display: block; src: url("/fonts/CormorantGaramond-normal-500.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Cormorant Garamond"; font-style: italic; font-weight: 300 700; font-display: block; src: url("/fonts/CormorantGaramond-italic.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+
+[data-tema="deco"] {
+  --papel: light-dark(#f6f3ed, #0d0c0b);
+  --tinta: light-dark(#121110, #eee7da);
+  --tenue: light-dark(#6a6259, #a79e8f);
+  --regla: light-dark(#121110, #8a8173);
+  --acento: light-dark(#9c3f26, #d98c6e);
+  --resalte: light-dark(#ecd6c8, #4b2a1f);
+  /* Propias de La Revista */
+  --papel-2: light-dark(#ede7dd, #17140f);           /* páginas de color (Los elegidos) */
+  --filete: color-mix(in srgb, var(--tinta) 16%, transparent); /* filetes finísimos */
+  --marfil: #f7f2e8;                                  /* texto sobre la foto de la cubierta */
+  --f-cabecera: "Bodoni Moda", "Didot", "Bodoni 72", Georgia, serif;
+  --f-titular: "Bodoni Moda", "Didot", "Bodoni 72", Georgia, serif;
+  --f-texto: "Cormorant Garamond", Garamond, Georgia, serif;
+  --f-etiqueta: "Josefin Sans", "Futura", "Century Gothic", sans-serif;
+  /* Cabecera de la cubierta: gigante y la misma medida en la cabecera y en la cubierta que la recibe */
+  --rv-mast: clamp(5.25rem, 1.6rem + 14.9vw, 13rem);
+  --rv-margen: max(1.5rem, (100vw - 76rem) / 2);
+}
+
+@scope ([data-tema="deco"]) to ([data-tema]) {
+  /* ================= Tipografía general ================= */
+  :scope { font-optical-sizing: auto; }
+  body { font-size: 1.15rem; line-height: 1.6; }
+  h1, h2, h3 { font-weight: 400; letter-spacing: -0.005em; line-height: 1.08; }
+  /* Las didonas no se ponen en negrita: anula los 700/800 del periódico */
+  :scope :is(.principal h2, .nota h3, .cifras dd, .conv-cab h2, .lectura h1) { font-weight: 400; }
+  :scope .cifras dd { font-style: italic; }
+  .firma {
+    font-family: var(--f-etiqueta); font-weight: 600; font-size: 0.66rem; letter-spacing: 0.26em; line-height: 1.6;
+  }
+  .seccion {
+    font-family: var(--f-etiqueta); font-weight: 600; font-size: 0.7rem; letter-spacing: 0.38em;
+    border-bottom: 1px solid var(--filete); padding-bottom: 0.7rem; margin-bottom: 1.75rem;
+  }
+  .subseccion { font-family: var(--f-titular); font-style: italic; font-weight: 400; }
+  .boton {
+    font-family: var(--f-etiqueta); font-weight: 600; font-size: 0.7rem; letter-spacing: 0.28em;
+    padding: 0.85rem 1.5rem 0.75rem;
+  }
+  .desplegable > summary { font-family: var(--f-etiqueta); font-weight: 600; font-size: 0.7rem; letter-spacing: 0.24em; }
+  .aviso { font-style: italic; }
+  .pie { border-top: 1px solid var(--filete); letter-spacing: 0.3em; font-size: 0.62rem; font-weight: 600; }
+  .perfil-nombre { font-style: italic; }
+  .fichas { border-top-color: var(--filete); }
+  .fichas > li { border-bottom-color: var(--filete); }
+  .fichas h3 { font-size: 1.35rem; }
+  .caja { border-color: var(--filete); }
+  input[type="text"], input[type="url"], input[type="password"], input[type="search"], textarea, select {
+    border-color: color-mix(in srgb, var(--tinta) 35%, transparent);
+  }
+  .paginas { border-top: 1px solid var(--filete); }
+
+  /* ================= Cabecera de las páginas interiores: discreta ================= */
+  .cabecera { padding-top: 1.5rem; }
+  .orejas { font-weight: 600; font-size: 0.62rem; letter-spacing: 0.26em; }
+  .nombre {
+    font-family: var(--f-cabecera); font-weight: 400; font-size: clamp(2.1rem, 1.5rem + 1.8vw, 3.3rem);
+    letter-spacing: 0.42em; padding-inline-start: 0.42em; /* el interletrado final no descentra el nombre */
+    line-height: 1; margin: 0.9rem 0 0.45rem;
+  }
+  .lema { font-family: var(--f-texto); font-style: italic; font-size: 1rem; letter-spacing: 0.01em; margin-bottom: 1.1rem; }
+  .franja {
+    outline: 0; border: 0; border-block-end: 1px solid var(--filete); justify-content: center; gap: 0.4rem 2.75rem;
+    font-weight: 600; font-size: 0.64rem; letter-spacing: 0.32em; padding: 0.9rem 0 0.85rem; margin: 0 0 3.5rem;
+  }
+  .franja .fecha-larga, .franja .fecha-corta { color: var(--tenue); }
+  .franja nav { gap: 0.25rem 2.25rem; }
+  .franja nav a { font-weight: 600; }
+  .franja nav a[aria-current="page"] { color: var(--acento); }
+  @media (width < 48rem) {
+    /* La lista desplegable del móvil vive en la capa superior: siempre en tinta sobre papel (en escritorio la
+       lista va en línea y hereda el color de la franja, marfil sobre la cubierta) */
+    :scope .cabecera .franja nav ul[popover] { color: var(--tinta); }
+    .franja nav ul[popover] { border: 1px solid var(--filete); box-shadow: 0 1.2rem 2.5rem rgb(0 0 0 / 0.18); }
+    .franja nav li a { border-bottom-color: var(--filete); letter-spacing: 0.24em; font-size: 0.72rem; }
+    :scope .cabecera:has(.menu-boton) .nombre { font-size: 1.65rem; letter-spacing: 0.3em; padding-inline-start: 0.3em; }
+    .menu-boton { border-color: var(--filete); }
+  }
+  /* La cabecera aparece letra a letra, como un logotipo que se revela */
+  @media (prefers-reduced-motion: no-preference) {
+    .nombre { animation: none; }
+    .nombre .letra { display: inline-block; animation: rv-letra 1.1s cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: calc(var(--i) * 70ms); }
+    @keyframes rv-letra { from { opacity: 0; translate: 0 0.12em; } }
+  }
+
+  /* ================= Portada: la cubierta recibe la cabecera ================= */
+  :scope:has(.cubierta) { overflow-x: clip; }
+  .hoja { position: relative; }
+  /* Solo cuando la portada ya se ve (mientras carga, la cabecera normal sobre el esqueleto) */
+  .hoja:has(> main[data-revelado] .cubierta) > .cabecera {
+    position: absolute; inset: 0 1rem auto; z-index: 3; color: var(--marfil); padding-top: 1.25rem;
+    & .orejas { color: color-mix(in srgb, var(--marfil) 85%, transparent); }
+    & .nombre {
+      font-weight: 500; font-size: var(--rv-mast); letter-spacing: 0.035em; padding-inline-start: 0.035em;
+      line-height: 0.86; margin: 0.15rem 0 0; text-shadow: 0 0.1em 0.6em rgb(0 0 0 / 0.18);
+    }
+    & .lema { display: none; }
+    & :is(.orejas, .franja) { text-shadow: 0 0 0.9em rgb(0 0 0 / 0.55); }
+    & .franja { color: var(--marfil); border-block-end-color: color-mix(in srgb, var(--marfil) 38%, transparent); margin: 0.6rem 0 0; }
+    & .franja .fecha-larga, & .franja .fecha-corta { color: color-mix(in srgb, var(--marfil) 85%, transparent); }
+    & .franja nav a[aria-current="page"] { color: var(--marfil); text-decoration: underline 1px; text-underline-offset: 0.5em; }
+    & .menu-boton { color: var(--marfil); border-color: color-mix(in srgb, var(--marfil) 45%, transparent); }
+    & a:hover, & .enlace:hover, & .menu-boton:hover { color: #f4cdb9; }
+    & :focus-visible { outline-color: var(--marfil); }
+  }
+  @media (width < 48rem) {
+    .hoja:has(> main[data-revelado] .cubierta) > .cabecera:has(.menu-boton) {
+      padding-top: 0.75rem;
+      & .nombre { grid-column: 1 / -1; grid-row: 2; font-size: var(--rv-mast); letter-spacing: 0.02em; padding-inline-start: 0.02em; margin-top: 0.6rem; }
+      & .franja { grid-row: 3; margin: 0.5rem 0 0; }
+      /* El menú desplegable es papel: la sección actual vuelve al acento, no al marfil de la cubierta */
+      & .franja nav ul[popover] a { text-shadow: none; }
+      & .franja nav ul[popover] a[aria-current="page"] { color: var(--acento); text-decoration: none; }
+    }
+  }
+
+  /* ---- La cubierta: foto a sangre, casi toda la pantalla ---- */
+  .revista { display: block; }
+  .cubierta {
+    position: relative; isolation: isolate; display: grid; overflow: hidden;
+    inline-size: 100vw; margin-inline: calc(50% - 50vw);
+    min-block-size: max(38rem, 88svh);
+    color: var(--marfil); background: #1c1714;
+  }
+  .cubierta-foto {
+    position: absolute; inset: 0; z-index: -2; inline-size: 100%; block-size: 100%; object-fit: cover;
+    max-block-size: none; margin: 0; filter: saturate(0.92) contrast(1.02);
+  }
+  /* Velo: degradados suaves arriba (cabecera), abajo (titular) y en el lateral (llamadas) */
+  .cubierta--foto::before {
+    content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background:
+      linear-gradient(to bottom, rgb(14 10 8 / 0.62), rgb(14 10 8 / 0.18) 28%, rgb(14 10 8 / 0) 42%),
+      linear-gradient(to top, rgb(14 10 8 / 0.86), rgb(14 10 8 / 0.42) 32%, rgb(14 10 8 / 0) 58%),
+      linear-gradient(to right, rgb(14 10 8 / 0.55), rgb(14 10 8 / 0.12) 34%, rgb(14 10 8 / 0) 50%);
+  }
+  /* Sin foto: cubierta tipográfica en un burdeos profundo, con un gran filete */
+  .cubierta--tipo {
+    background:
+      radial-gradient(120% 80% at 80% 0%, rgb(255 255 255 / 0.06), transparent 60%),
+      linear-gradient(160deg, #3a201a, #1d1311 70%);
+  }
+  .cubierta-interior {
+    display: grid; gap: 2rem 4rem; align-content: end;
+    grid-template-columns: minmax(0, 19rem) minmax(0, 1fr); grid-template-rows: 1fr auto;
+    padding: calc(var(--rv-mast) * 0.9 + 9.5rem) var(--rv-margen) clamp(2.25rem, 6svh, 4.5rem);
+  }
+  .cubierta a { text-decoration: none; }
+  .cubierta a:hover { color: #f4cdb9; }
+  .cubierta :focus-visible { outline-color: var(--marfil); outline-offset: 4px; }
+  /* «Llamadas de portada» en el lateral */
+  .llamadas { grid-column: 1; grid-row: 1; align-self: center; }
+  .llamadas-cab {
+    font-family: var(--f-etiqueta); font-weight: 600; font-size: 0.6rem; letter-spacing: 0.4em; text-transform: uppercase;
+    margin: 0 0 1.25rem; padding-bottom: 0.7rem; border-bottom: 1px solid color-mix(in srgb, var(--marfil) 40%, transparent);
+  }
+  .llamadas ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.4rem; }
+  .llamadas a { display: grid; grid-template-columns: 3rem minmax(0, 1fr); column-gap: 0.5rem; row-gap: 0.15rem; }
+  .llamada-num {
+    grid-row: span 2; font-family: var(--f-titular); font-style: italic; font-weight: 400; font-size: 2.4rem; line-height: 0.85;
+    color: #f0bfa8;
+  }
+  .llamada-fuente {
+    font-family: var(--f-etiqueta); font-weight: 600; font-size: 0.56rem; letter-spacing: 0.3em; text-transform: uppercase;
+    color: color-mix(in srgb, var(--marfil) 82%, transparent);
+  }
+  .llamada-titulo {
+    font-family: var(--f-titular); font-size: 1.08rem; line-height: 1.2; text-wrap: balance;
+    text-shadow: 0 1px 0.6rem rgb(0 0 0 / 0.35);
+  }
+  /* Titular principal enorme, abajo */
+  .cubierta .principal { border: 0; padding: 0; margin: 0; }
+  .cubierta-principal { grid-column: 1 / -1; grid-row: 2; max-inline-size: 64rem; }
+  .cubierta-principal .firma { color: color-mix(in srgb, var(--marfil) 88%, transparent); letter-spacing: 0.34em; margin-bottom: 0.9rem; }
+  .cubierta-num { font-family: var(--f-titular); font-style: italic; font-weight: 400; font-size: 1.15rem; letter-spacing: 0; text-transform: none; margin-inline-end: 0.75rem; color: #f0bfa8; }
+  .cubierta-principal h2 {
+    font-family: var(--f-titular); font-weight: 400; font-size: clamp(2.5rem, 0.9rem + 4.6vw, 6rem); line-height: 0.96;
+    letter-spacing: -0.02em; margin: 0 0 1.1rem; text-shadow: 0 0.04em 0.5em rgb(0 0 0 / 0.25);
+  }
+  .cubierta-principal .entradilla {
+    font-family: var(--f-texto); font-style: italic; font-size: clamp(1.15rem, 1rem + 0.5vw, 1.45rem); line-height: 1.4;
+    max-inline-size: 46ch; color: color-mix(in srgb, var(--marfil) 92%, transparent);
+    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden;
+  }
+  .cubierta--tipo .cubierta-principal h2 { font-style: italic; font-size: clamp(2.8rem, 1rem + 5.5vw, 7rem); }
+  .cubierta--tipo .cubierta-interior { padding-block-end: clamp(3rem, 10svh, 7rem); }
+  .cubierta--tipo .entradilla a { color: inherit; text-decoration: underline 1px; }
+
+  @media (width < 48rem) {
+    .cubierta { min-block-size: max(34rem, 92svh); }
+    .cubierta-interior { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; padding-block-start: calc(var(--rv-mast) * 0.9 + 8.25rem); padding-block-end: 2rem; }
+    .llamadas { align-self: start; max-inline-size: 15rem; }
+    .llamadas li:nth-child(n + 3) { display: none; } /* en el móvil caben dos llamadas; el resto, en el sumario */
+    .llamadas ol { gap: 1rem; }
+    .llamada-num { font-size: 1.9rem; }
+    .llamada-titulo { font-size: 0.98rem; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; }
+    .cubierta--foto::before {
+      background:
+        linear-gradient(to bottom, rgb(14 10 8 / 0.66), rgb(14 10 8 / 0.3) 30%, rgb(14 10 8 / 0.05) 48%),
+        linear-gradient(to top, rgb(14 10 8 / 0.9), rgb(14 10 8 / 0.5) 38%, rgb(14 10 8 / 0) 62%);
+    }
+    .cubierta-principal .entradilla { -webkit-line-clamp: 2; line-clamp: 2; }
+  }
+
+  /* ================= Títulos de sección de la revista ================= */
+  .rv-titulo {
+    font-family: var(--f-titular); font-style: italic; font-weight: 400; text-align: center;
+    font-size: clamp(2.4rem, 1.5rem + 3vw, 4.4rem); line-height: 1; margin: 0 0 clamp(2.5rem, 5vw, 4.5rem);
+  }
+  .rv-titulo::after { content: ""; display: block; inline-size: 2.5rem; block-size: 1px; background: var(--acento); margin: 1.4rem auto 0; }
+  .rv-titulo--peque {
+    font-family: var(--f-etiqueta); font-style: normal; font-weight: 600; font-size: 0.7rem; letter-spacing: 0.42em;
+    text-transform: uppercase; display: grid; gap: 0.5rem; justify-items: center;
+  }
+  .rv-titulo--peque .firma { margin: 0; letter-spacing: 0.3em; }
+
+  /* ================= Sumario: índice a dos columnas ================= */
+  .sumario {
+    display: grid; gap: 2.5rem 5rem; grid-template-columns: minmax(0, 1fr);
+    margin-block: clamp(4.5rem, 9vw, 8rem); padding-bottom: clamp(3rem, 6vw, 5rem); border-bottom: 1px solid var(--filete);
+  }
+  @media (width >= 60rem) { .sumario { grid-template-columns: minmax(17rem, 1fr) minmax(0, 2.6fr); } }
+  .sumario-cab h2 {
+    font-family: var(--f-titular); font-style: italic; font-weight: 400; font-size: clamp(3.2rem, 2rem + 2.6vw, 5rem);
+    line-height: 0.9; letter-spacing: -0.02em; margin: 0;
+  }
+  .sumario-mes { font-family: var(--f-texto); font-style: italic; font-size: 1.45rem; margin: 1.1rem 0 0.2rem; }
+  .sumario-cab .firma { margin: 0; }
+  @media (width >= 60rem) { .sumario-cab { position: sticky; inset-block-start: 2rem; align-self: start; } }
+  .sumario-lista { list-style: none; margin: 0; padding: 0; columns: 2 19rem; column-gap: 3.5rem; }
+  .sumario-lista li {
+    break-inside: avoid; display: grid; grid-template-columns: 3.5rem minmax(0, 1fr); align-items: baseline;
+    padding: 1.05rem 0 1.15rem; border-top: 1px solid var(--filete);
+  }
+  .sumario-num { font-family: var(--f-titular); font-style: italic; font-size: 2.3rem; line-height: 1; color: var(--acento); }
+  .sumario-texto a {
+    display: block; font-family: var(--f-titular); font-size: 1.12rem; line-height: 1.25; text-decoration: none;
+    text-wrap: balance; margin-bottom: 0.4rem;
+  }
+  .sumario-texto .firma { display: block; margin: 0; }
+
+  /* ================= Reportajes: foto grande alternando lados ================= */
+  .reportajes { display: grid; gap: clamp(4.5rem, 10vw, 9rem); margin-block: clamp(4.5rem, 9vw, 8rem); }
+  .reportajes > .rv-titulo { margin-bottom: 0; }
+  .reportaje { display: grid; gap: 1.75rem 5rem; align-items: center; }
+  @media (width >= 52rem) {
+    .reportaje { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+    .reportaje:nth-of-type(even) { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+    .reportaje:nth-of-type(even) .reportaje-foto { order: 2; }
+  }
+  .reportaje-foto { display: block; overflow: hidden; }
+  /* Todas las fotos con la misma proporción (3:2, recortadas): el ritmo de la sección es parejo aunque la foto sea vertical */
+  .reportaje-foto img { display: block; inline-size: 100%; aspect-ratio: 3 / 2; object-fit: cover; }
+  @media (prefers-reduced-motion: no-preference) {
+    .reportaje-foto img { transition: scale 1.2s cubic-bezier(0.2, 0.7, 0.2, 1); }
+    .reportaje:hover .reportaje-foto img { scale: 1.03; }
+  }
+  .reportaje-texto { max-inline-size: 34rem; }
+  .reportaje:nth-of-type(even) .reportaje-texto { justify-self: end; }
+  .reportaje-num { font-family: var(--f-etiqueta); font-weight: 600; font-size: 0.68rem; letter-spacing: 0.4em; color: var(--acento); margin: 0 0 1.2rem; }
+  .reportaje h3 {
+    font-family: var(--f-titular); font-style: italic; font-size: clamp(2rem, 1.2rem + 2.3vw, 3.4rem); line-height: 1.04;
+    letter-spacing: -0.015em; margin: 0.35rem 0 1.25rem;
+  }
+  .reportaje h3 a { text-decoration: none; }
+  .reportaje .entradilla {
+    font-family: var(--f-texto); font-style: italic; font-size: 1.3rem; line-height: 1.5; margin: 0;
+    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 5; line-clamp: 5; overflow: hidden;
+  }
+  .reportaje-pie { margin: 1.5rem 0 0; }
+  .reportaje-pie::before { content: ""; display: inline-block; inline-size: 1.75rem; block-size: 1px; background: currentColor; vertical-align: middle; margin-inline-end: 0.8rem; }
+  .reportaje.sin-foto { justify-items: center; text-align: center; }
+  .reportaje.sin-foto .reportaje-texto { justify-self: center; max-inline-size: 44rem; }
+  @media (width < 52rem) {
+    .reportaje-foto { margin-inline: -1rem; }
+    .reportaje-foto img { aspect-ratio: 4 / 3; }
+  }
+
+  /* ================= Citas: los subrayados como citas destacadas ================= */
+  .citas { margin-block: clamp(4.5rem, 9vw, 8rem); padding-block: clamp(3.5rem, 7vw, 6rem); border-block: 1px solid var(--filete); }
+  .citas > .rv-titulo { margin-bottom: 2.5rem; }
+  .citas .rv-titulo::after { display: none; }
+  .citas figure { margin: 0; }
+  .citas blockquote.subrayado { margin: 0; padding: 0; border: 0; font-style: italic; line-height: 1.3; }
+  .citas blockquote.subrayado p { margin: 0; }
+  /* El subrayado de verdad: un filete fino terracota bajo el texto, sin rotulador */
+  .citas blockquote.subrayado mark {
+    background: none; padding: 0; color: inherit;
+    text-decoration: underline 1px color-mix(in srgb, var(--acento) 70%, transparent); text-underline-offset: 0.28em; text-decoration-skip-ink: auto;
+  }
+  .cita-destacada { max-inline-size: 58rem; margin-inline: auto; text-align: center; }
+  .cita-destacada blockquote.subrayado {
+    font-family: var(--f-titular); font-weight: 400; font-size: clamp(1.6rem, 1rem + 2.2vw, 3rem); line-height: 1.25; text-wrap: balance;
+  }
+  .cita-destacada blockquote.subrayado p { text-wrap: balance; }
+  .cita-destacada.larga blockquote.subrayado { font-size: clamp(1.35rem, 1rem + 1.3vw, 2.1rem); }
+  .cita-destacada blockquote::before {
+    content: "“"; display: block; font-family: var(--f-titular); font-style: normal; font-size: 6rem; line-height: 0.6; color: var(--acento); margin-bottom: 0.3rem;
+  }
+  .citas .firma-subrayado { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.3rem 0.8rem; margin-top: 2rem; }
+  .citas .firma-subrayado .retrato { grid-row: auto; align-self: center; }
+  .citas .firma-subrayado .donde { flex-basis: 100%; text-transform: none; letter-spacing: 0.02em; font-family: var(--f-texto); font-style: italic; font-weight: 400; font-size: 1rem; }
+  .citas-mas {
+    list-style: none; margin: clamp(3.5rem, 7vw, 5.5rem) 0 0; padding: 0;
+    display: grid; gap: 3rem 4rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  }
+  .citas-mas blockquote.subrayado { font-family: var(--f-texto); font-size: 1.35rem; line-height: 1.45; padding-inline-start: 1.4rem; border-inline-start: 1px solid var(--acento); }
+  .citas-mas .firma-subrayado { justify-content: start; padding-inline-start: 1.4rem; margin-top: 1rem; }
+  .citas-mas .firma-subrayado .donde { font-size: 0.95rem; }
+  .citas-mas blockquote.subrayado mark { text-decoration: none; }
+  .citas .firma-subrayado .donde a { text-decoration: none; }
+  .citas .firma-subrayado .donde a:hover { text-decoration: underline 1px; }
+
+  /* ================= Breves de la redacción: retícula pequeña ================= */
+  .breves { margin-block: clamp(4.5rem, 9vw, 8rem); }
+  .breves > .rv-titulo { margin-bottom: 3rem; }
+  .breves > .rv-titulo::after { display: none; }
+  .breves-reticula { display: grid; gap: 3.25rem 2.25rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 14.5rem), 1fr)); }
+  .breves .nota { border: 0; padding: 0; margin: 0; break-inside: auto; display: block; }
+  .breves .nota > img, .breves .nota:has(> img) > img {
+    display: block; inline-size: 100%; block-size: auto; aspect-ratio: 4 / 5; object-fit: cover; margin: 0 0 1.1rem; filter: none;
+  }
+  .breves .nota h3 { font-family: var(--f-titular); font-size: 1.22rem; font-weight: 400; line-height: 1.22; margin: 0.35rem 0 0.6rem; }
+  .breve-num { font-family: var(--f-titular); font-style: italic; font-weight: 400; font-size: 1.05rem; letter-spacing: 0; color: var(--acento); margin-inline-end: 0.35rem; }
+  .breve-fecha { color: var(--tenue); margin: 0; }
+  @media (width < 40rem) {
+    .breves-reticula { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.5rem 1rem; }
+    .breves .nota h3 { font-size: 1.05rem; }
+  }
+
+  /* ================= Los elegidos: página de color con retratos ================= */
+  .elegidos {
+    inline-size: 100vw; margin-inline: calc(50% - 50vw); margin-block: clamp(4.5rem, 9vw, 8rem) 0;
+    padding: clamp(4rem, 8vw, 7rem) var(--rv-margen); background: var(--papel-2);
+  }
+  .elegidos-cab { text-align: center; margin-bottom: clamp(3rem, 6vw, 4.5rem); }
+  .elegidos-cab .rv-titulo { margin-bottom: 1rem; }
+  .elegidos-cab .rv-titulo::after { display: none; }
+  .elegidos-cab .firma { margin: 0; }
+  .elegidos .elegidos-lista {
+    display: grid; gap: 4rem 3.5rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+    max-inline-size: 72rem; margin-inline: auto;
+  }
+  .elegidos .elegidos-lista li { border: 0; padding: 0; display: grid; justify-items: center; align-content: start; text-align: center; gap: 0.7rem; }
+  .elegidos .quien.con-retrato {
+    display: grid; justify-items: center; gap: 1rem; margin: 0;
+    font-family: var(--f-etiqueta); font-weight: 600; font-size: 0.66rem; letter-spacing: 0.32em; text-transform: uppercase;
+  }
+  .elegidos .quien a { text-decoration: none; }
+  .elegidos .cita { font-family: var(--f-texto); font-style: italic; font-size: 1.4rem; line-height: 1.35; max-inline-size: 28ch; margin: 0.3rem 0 0; }
+  .elegidos .cita::before { content: "“"; } .elegidos .cita::after { content: "”"; }
+  .elegidos h3 { font-family: var(--f-titular); font-size: 1.12rem; line-height: 1.25; margin: 0.4rem 0 0; max-inline-size: 26ch; }
+  .elegidos h3 a { text-decoration: none; }
+  .elegidos li > .firma { margin: 0; }
+  @media (width < 40rem) {
+    /* En el móvil, cada elegido en horizontal: retrato a la izquierda, su elección a la derecha */
+    .elegidos .elegidos-lista { gap: 2.5rem; }
+    .elegidos .elegidos-lista li { grid-template-columns: auto minmax(0, 1fr); justify-items: start; text-align: start; column-gap: 1.1rem; row-gap: 0.35rem; }
+    .elegidos .quien.con-retrato { display: contents; }
+    .elegidos .quien .retrato { grid-row: 1 / span 4; align-self: start; --lado: 4.25rem; }
+    .elegidos .quien a { grid-column: 2; }
+    .elegidos li > :not(.quien) { grid-column: 2; }
+    .elegidos .cita { font-size: 1.2rem; margin: 0; }
+  }
+  .elegidos-vacio { text-align: center; font-style: italic; font-size: 1.3rem; }
+
+  /* ================= Artículo: como un reportaje ================= */
+  .lectura { max-inline-size: 40rem; }
+  .lectura .antetitulo {
+    text-align: center; font-family: var(--f-etiqueta); font-weight: 600; font-size: 0.68rem; letter-spacing: 0.42em;
+    color: var(--acento); margin: clamp(1rem, 4vw, 3rem) 0 1.5rem;
+  }
+  .lectura h1 {
+    text-align: center; font-family: var(--f-titular); font-weight: 400; font-size: clamp(2.5rem, 1.2rem + 4.4vw, 5.6rem);
+    line-height: 1; letter-spacing: -0.02em; margin-inline: calc(50% - min(32rem, 50vw - 1rem)); margin-block: 0 1.5rem;
+  }
+  .lectura > .firma { border: 0; text-align: center; margin: 0 0 1rem; padding: 0; }
+  .lectura > .firma::after { content: ""; display: block; inline-size: 2.5rem; block-size: 1px; background: var(--acento); margin: 2rem auto 0; }
+  .lectura > .pista { text-align: center; margin: 0 0 3rem; }
+  .cuerpo { font-family: var(--f-texto); font-size: 1.32rem; line-height: 1.62; }
+  .cuerpo p { margin-block: 0 1.05em; }
+  /* Primer párrafo: entradilla del reportaje con capitular gigante */
+  .cuerpo > p.con-capitular { font-size: 1.12em; line-height: 1.55; }
+  .cuerpo > p.con-capitular::first-letter {
+    font-family: var(--f-titular); font-weight: 400; font-style: normal; font-size: 5.6em; line-height: 0.8;
+    margin: 0.04em 0.09em 0 0; color: var(--tinta);
+  }
+  .cuerpo :is(h2, h3, h4) { font-family: var(--f-titular); font-style: italic; font-weight: 400; font-size: 1.75rem; line-height: 1.15; margin: 2.2em 0 0.7em; }
+  .cuerpo h4 { font-size: 1.35rem; }
+  /* Citas destacadas: grandes, en cursiva fina, entre filetes */
+  .cuerpo blockquote {
+    border: 0; border-block: 1px solid var(--filete); padding: 1.6rem 0; margin: 2.6rem 0; text-align: center;
+    font-family: var(--f-titular); font-style: italic; font-size: clamp(1.35rem, 1rem + 1.2vw, 1.9rem); line-height: 1.32;
+  }
+  .cuerpo blockquote p { margin: 0 0 0.5em; text-wrap: balance; }
+  .cuerpo blockquote p:last-child { margin: 0; }
+  /* Las fotos del texto se salen de la columna, como en una revista */
+  .cuerpo figure, .cuerpo > p:has(> img:only-child) { margin-inline: calc(50% - min(30rem, 50vw - 1rem)); text-align: center; }
+  .cuerpo figure img, .cuerpo > p:has(> img:only-child) img { display: block; margin-inline: auto; max-block-size: 82svh; inline-size: auto; object-fit: contain; }
+  @media (width < 40rem) { .cuerpo { font-size: 1.24rem; } }
+  .cuerpo a { text-decoration-color: color-mix(in srgb, var(--acento) 55%, transparent); }
+  .cuerpo mark.marca-otro { text-decoration-thickness: 1px; text-underline-offset: 0.25em; }
+  .fin { color: var(--acento); font-size: 1.4rem; margin: 3rem 0; }
+  .seguir-original .tenue { font-style: italic; }
+
+  /* Correspondencia (final del artículo) */
+  .cartas-director { margin-top: clamp(4rem, 8vw, 6rem); }
+  .cartas-cab { border: 0; border-top: 1px solid var(--filete); padding: 2.5rem 0 0; margin-bottom: 2.5rem; }
+  .cartas-cab h2 { font-family: var(--f-titular); font-style: italic; font-weight: 400; text-transform: none; letter-spacing: -0.01em; font-size: clamp(2rem, 1.4rem + 2vw, 3.2rem); }
+  .cartas-cab .firma { margin-top: 0.8rem; }
+  .cartas-cuerpo { column-rule: 0; column-gap: 4rem; }
+  .carta-d { border-bottom-color: var(--filete); padding-bottom: 1.5rem; margin-bottom: 1.5rem; }
+  .carta-d h3 { font-weight: 600; font-size: 0.66rem; letter-spacing: 0.28em; }
+  .carta-texto { font-style: italic; font-size: 1.2rem; text-align: start; }
+  .carta-texto mark { background: none; text-decoration: underline 1px var(--acento); text-underline-offset: 0.25em; }
+  .carta-tuya h3 { font-family: var(--f-titular); font-style: italic; font-size: 1.5rem; letter-spacing: 0; text-transform: none; font-weight: 400; }
+  .sello { font-weight: 600; letter-spacing: 0.3em; font-size: 0.66rem; border-width: 1px; rotate: 0deg; padding: 0.5rem 0.8rem 0.4rem; }
+
+  /* ================= Miniatura de Ajustes: una cubierta en pequeño ================= */
+  .tm-pagina { position: relative; padding: 0; }
+  .tm-pagina .cabecera { position: absolute; inset: 0 0 auto; z-index: 2; color: var(--marfil); padding: 1.6rem 2rem 0; }
+  .tm-pagina .nombre { font-size: 10rem; font-weight: 500; letter-spacing: 0.035em; padding-inline-start: 0.035em; line-height: 0.86; margin: 0; }
+  .tm-pagina .lema { display: none !important; } /* la muestra trae display:block en línea */
+  .tm-pagina .franja { color: var(--marfil); border-block-end-color: color-mix(in srgb, var(--marfil) 45%, transparent); margin: 0.6rem 0 0; font-size: 0.9rem; justify-content: center; gap: 3rem; }
+  .tm-pagina .principal { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "c"; min-block-size: 37rem; border: 0; padding: 0; margin: 0; }
+  .tm-pagina .principal > * { grid-area: c; }
+  .tm-pagina .tm-foto {
+    aspect-ratio: auto; block-size: 100%; background:
+      linear-gradient(to top, rgb(14 10 8 / 0.82), rgb(14 10 8 / 0) 55%),
+      linear-gradient(to bottom, rgb(14 10 8 / 0.55), rgb(14 10 8 / 0) 40%),
+      radial-gradient(60% 75% at 68% 46%, #d9b29a, #8a5c46 42%, #3b2720 78%, #1d1513);
+  }
+  .tm-pagina .principal > span:first-child { z-index: 1; align-self: end; padding: 0 2.5rem 2.5rem; color: var(--marfil); }
+  .tm-pagina .principal .seccion { display: none; }
+  .tm-pagina .principal h2 { font-family: var(--f-titular); font-size: 4.6rem; line-height: 0.95; letter-spacing: -0.02em; margin: 0 0 0.8rem; }
+  .tm-pagina .entradilla { font-family: var(--f-texto); font-style: italic; font-size: 1.6rem; max-inline-size: 30ch; }
+}
+
+/* Retratos: platinotipia suave, sin trama; en tamaño medio y grande, un arco de galería */
+@scope ([data-tema="deco"]) to ([data-tema]:not([data-tema="deco"])) {
+  .retrato {
+    border: 0; margin: 4px; background: var(--papel-2);
+    box-shadow: none; outline: 1px solid color-mix(in srgb, var(--tinta) 30%, transparent); outline-offset: 3px;
+  }
+  .retrato-medio, .retrato-grande { aspect-ratio: 4 / 5; border-radius: 999px 999px 0.15rem 0.15rem; }
+  .retrato-medio { --lado: 5.5rem; }
+  .retrato img { filter: contrast(1.08) brightness(1.03) saturate(1.04); }
+  .retrato:has(img)::after { background: none; }
+  .retrato-iniciales { font-family: var(--f-titular); font-style: italic; font-weight: 400; color: var(--tinta); letter-spacing: 0; }
+}
